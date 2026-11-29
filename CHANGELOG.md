@@ -1,3 +1,14 @@
+## [2.20.0](https://github.com/amfakh/fakh-patches/compare/v2.19.0...v2.20.0) (2026-11-29)
+
+### New Features
+
+* **DopamineTV:** add support for `1.0.9` with Disable integrity check, Hide community and donation bar, Hide welcome popup, Remove trial limit and Spoof device ID ([c6304bd](https://github.com/amfakh/fakh-patches/commit/c6304bd29885c425311e3993855dbcef91d58782))
+* Facer, FlipSide, Muslim Pro and Radio Indonesia get Themed icon ([8c9523a](https://github.com/amfakh/fakh-patches/commit/8c9523af54725a23bc649e90e32a19f9a91475c0))
+
+### Bug Fixes
+
+* `GmsCore support` fixes push notifications and warns when microG RE is missing or battery-restricted ([2a19d0c](https://github.com/amfakh/fakh-patches/commit/2a19d0c39058aa2bb37018e3bbe4ea3c79337e5e)), closes [#19](https://github.com/amfakh/fakh-patches/issues/19)
+
 ## [2.19.0](https://github.com/amfakh/fakh-patches/compare/v2.18.2...v2.19.0) (2026-11-29)
 
 ### New Features
