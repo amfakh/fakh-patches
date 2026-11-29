@@ -1,6 +1,6 @@
 # Facer Watch Faces
 
-Patches for **Facer Watch Faces** (`com.jeremysteckling.facerrel`), version `7.0.82`:
+Patches for **Facer Watch Faces** (`com.jeremysteckling.facerrel`), version `7.0.82` (requires Morphe Manager `v2.9.0-dev.4` or later):
 - Phone: `7.0.82_11172253_mobile_receiver.phone` (`11172253`), APKM from APKMirror
 - Wear OS watch companion: `7.0.82_11172254_wear_receiver.watch` (`11172254`), APKM from APKMirror
 
