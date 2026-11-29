@@ -1,3 +1,9 @@
+## [2.20.1](https://github.com/amfakh/fakh-patches/compare/v2.20.0...v2.20.1) (2026-11-29)
+
+### Bug Fixes
+
+* **GitHub:** fix Conventional commits pill text on ellipsized titles ([06b7f92](https://github.com/amfakh/fakh-patches/commit/06b7f923de071c94759aa2ff91a740e9571866c0))
+
 ## [2.20.0](https://github.com/amfakh/fakh-patches/compare/v2.19.0...v2.20.0) (2026-11-29)
 
 ### New Features
