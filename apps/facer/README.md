@@ -1,4 +1,4 @@
-# Facer Watch Faces
+    # Facer Watch Faces
 
 Patches for **Facer Watch Faces** (`com.jeremysteckling.facerrel`), version `7.0.82`:
 - Phone: `7.0.82_11172253_mobile_receiver.phone` (`11172253`), APKM from APKMirror
@@ -21,6 +21,7 @@ Every patch is on by default. Morphe Manager groups them by category. `Premium u
 | Premium | Premium unlock | Phone, Watch | Unlocks Facer Premium, Facer Plus, and removes ads. |
 | Privacy | Disable analytics | Phone, Watch | Turns off Firebase Analytics, Crashlytics, Performance and Sessions, plus AppsFlyer. |
 | Theme | Dark mode | Phone | Follows the system dark theme across XML and Compose screens, including shimmers, headers, toolbars, Explore, Collection Detail, Watchbox, Settings, and Onboarding. |
+| Theme | Themed icon | Phone | Adds the themed (monochrome) app icon of Android 13 and later, which follows the wallpaper colors. |
 
 ## Wear OS companion note
 
