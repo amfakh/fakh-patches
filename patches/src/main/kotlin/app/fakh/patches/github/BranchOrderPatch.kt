@@ -8,6 +8,7 @@ package app.fakh.patches.github
 import app.fakh.patches.github.shared.Constants.COMPATIBILITY_GITHUB
 import app.fakh.patches.github.shared.Constants.PIN_IMPORTANT_BRANCHES
 import app.fakh.patches.github.shared.Constants.PIN_RECENT_BRANCHES
+import app.fakh.patches.shared.methodsWith
 import app.fakh.patches.shared.register
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels

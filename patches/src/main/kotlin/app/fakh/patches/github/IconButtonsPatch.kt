@@ -5,6 +5,7 @@
 
 package app.fakh.patches.github
 
+import app.fakh.patches.shared.methodsWith
 import app.fakh.patches.shared.register
 import app.fakh.patches.github.shared.Constants.ICON_ONLY_BUTTONS
 import app.fakh.patches.github.shared.Constants.ICON_ONLY_LIST_BUTTON

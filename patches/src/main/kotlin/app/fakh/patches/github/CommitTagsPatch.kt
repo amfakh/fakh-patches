@@ -7,6 +7,9 @@ package app.fakh.patches.github
 
 import app.fakh.patches.github.shared.Constants.SHOW_COMMIT_TAGS
 import app.fakh.patches.github.shared.Constants.COMPATIBILITY_GITHUB
+import app.fakh.patches.shared.classesPrinting
+import app.fakh.patches.shared.methodsWith
+import app.fakh.patches.shared.printingStart
 import app.fakh.patches.shared.register
 import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions

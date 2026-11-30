@@ -5,6 +5,8 @@
 
 package app.fakh.patches.github
 
+import app.fakh.patches.shared.classesPrinting
+import app.fakh.patches.shared.methodsWith
 import app.fakh.patches.shared.register
 import app.fakh.patches.github.shared.Constants.DIM_BOTS_AND_AGENTS
 import app.fakh.patches.github.shared.Constants.COMPATIBILITY_GITHUB

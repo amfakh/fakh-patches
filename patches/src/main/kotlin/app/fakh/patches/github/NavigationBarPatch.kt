@@ -12,6 +12,7 @@ import app.fakh.patches.github.shared.Constants.GLASS_NAVBAR
 import app.fakh.patches.github.shared.Constants.HIDE_NAV_BAR_LABELS
 import app.fakh.patches.github.shared.Constants.NAV_RIGHT
 import app.fakh.patches.github.shared.Constants.SMALLER_NAVBAR
+import app.fakh.patches.shared.methodsWith
 import app.fakh.patches.shared.register
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions

@@ -5,6 +5,9 @@
 
 package app.fakh.patches.github
 
+import app.fakh.patches.shared.classesPrinting
+import app.fakh.patches.shared.methodsWith
+import app.fakh.patches.shared.printingStart
 import app.fakh.patches.shared.register
 import app.fakh.patches.github.shared.Constants.COLLAPSE_BOTS_AND_AGENTS
 import app.fakh.patches.github.shared.Constants.HIDE_LOW_QUALITY

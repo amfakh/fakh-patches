@@ -5,6 +5,7 @@
 
 package app.fakh.patches.github
 
+import app.fakh.patches.shared.methodsWith
 import app.fakh.patches.shared.register
 import app.fakh.patches.github.shared.Constants.SHOW_REPOSITORY_AGE
 import app.fakh.patches.github.shared.Constants.COMPATIBILITY_GITHUB
