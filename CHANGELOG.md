@@ -1,3 +1,26 @@
+## [2.21.0](https://github.com/amfakh/fakh-patches/compare/v2.20.2...v2.21.0) (2026-11-30)
+
+This release focuses on privacy, expanding analytics blocking and device fingerprinting protection across apps, alongside up to 6x faster patching for GitHub.
+
+### New Features
+
+* **IDN:** add Block device fingerprinting ([82bf1f0](https://github.com/amfakh/fakh-patches/commit/82bf1f05c16f81d6cd96e355db4ea33c62ae437c))
+* **LinkedIn:** add Block device fingerprinting and block more trackers in Disable analytics ([3a6e715](https://github.com/amfakh/fakh-patches/commit/3a6e715637727f1e448595094c1b1cfffa3c645c))
+* **LinkedIn:** block Bitmovin video analytics in Disable analytics ([e78ed6e](https://github.com/amfakh/fakh-patches/commit/e78ed6e7eda6787a13e51feb1f0055d946744cb3))
+* Jira, Confluence, Windy and FOMO Indonesia get Disable analytics ([0669b05](https://github.com/amfakh/fakh-patches/commit/0669b05eccd96010d304c2422f59ded63b620b28))
+* BARDI Smart Home and SYNC by Krisbow get Disable analytics; Smart Life and Tuya Smart block Tuya stats ([cb0d824](https://github.com/amfakh/fakh-patches/commit/cb0d824c66c4a964177baeed396c5fcb8ba30763))
+* Genius, Mazii: Japanese Dictionary, Muslim Pro, Todaii: Learn German A1-C1 and Windy block Facebook App Events ([cb0d824](https://github.com/amfakh/fakh-patches/commit/cb0d824c66c4a964177baeed396c5fcb8ba30763))
+* **Facer:** block AppsFlyer and Google Analytics in Disable analytics ([cb0d824](https://github.com/amfakh/fakh-patches/commit/cb0d824c66c4a964177baeed396c5fcb8ba30763))
+* **Radio Indonesia:** block myTuner telemetry in Disable analytics ([cb0d824](https://github.com/amfakh/fakh-patches/commit/cb0d824c66c4a964177baeed396c5fcb8ba30763))
+* **Mazii: Japanese Dictionary:** block TikTok analytics in Disable analytics ([82bf1f0](https://github.com/amfakh/fakh-patches/commit/82bf1f05c16f81d6cd96e355db4ea33c62ae437c))
+* **DopamineTV:** add Hide watermark ([add5c70](https://github.com/amfakh/fakh-patches/commit/add5c70b1950f709886cb9e9c5e06063bc02f55e))
+* **GitHub:** add settings backup and diagnostic report ([830a1c6](https://github.com/amfakh/fakh-patches/commit/830a1c6ee866155e2912fc1ab516daf8164bcaf0))
+* **GitHub:** patching takes up to 6x less time (30s to 5s in Manager) ([b3a4ffe](https://github.com/amfakh/fakh-patches/commit/b3a4ffe3b854ff8bbd43d16898728ca36486820a))
+
+### Bug Fixes
+
+* **IDN:** hide the package banner frame instead of the love letter card ([2a9252b](https://github.com/amfakh/fakh-patches/commit/2a9252b35d033998b0bcb8ad9b74a81524507f11))
+
 ## [2.20.2](https://github.com/amfakh/fakh-patches/compare/v2.20.1...v2.20.2) (2026-11-30)
 
 ### Bug Fixes
