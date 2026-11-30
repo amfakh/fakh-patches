@@ -51,6 +51,16 @@ private object AdEngagementFingerprint : Fingerprint(
     returnType = "V",
 )
 
+/**
+ * Bitmovin's HttpClient.post(url, body, Callback, Boolean): every request of the Bitmovin video analytics SDK that
+ * LinkedIn Live videos use. The app leaves randomizeUserId off, so the events carry ANDROID_ID as the user ID.
+ */
+private object BitmovinPostFingerprint : Fingerprint(
+    definingClass = "Lcom/bitmovin/analytics/utils/HttpClient;",
+    name = "post",
+    returnType = "V",
+)
+
 /** FlagshipAdvertisingIdProvider.fetchAdvertisingIdInfo(): reads the advertising ID from Play services into prefs. */
 private object FetchAdvertisingIdFingerprint : Fingerprint(
     definingClass = "Lcom/linkedin/android/infra/app/FlagshipAdvertisingIdProvider;",
@@ -77,7 +87,7 @@ private object TrackerAdTrackingLimitedFingerprint : Fingerprint(
 @Suppress("unused")
 val blockTrackingPatch = patch(
     name = "Disable analytics",
-    description = "Stops most LinkedIn analytics events, ad conversion tracking and the advertising ID from being sent.",
+    description = "Stops most LinkedIn analytics events, video analytics, ad conversion tracking and the advertising ID from being sent.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_LINKEDIN)
@@ -93,6 +103,7 @@ val blockTrackingPatch = patch(
             ProtoSendEventFingerprint,
             AdConversionFingerprint,
             AdEngagementFingerprint,
+            BitmovinPostFingerprint,
             FetchAdvertisingIdFingerprint,
         ).forEach {
             it.method.addInstructionsWithLabels(

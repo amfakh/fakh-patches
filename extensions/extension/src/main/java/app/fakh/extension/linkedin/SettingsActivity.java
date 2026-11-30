@@ -439,7 +439,7 @@ public final class SettingsActivity extends Activity {
         chat.header("Privacy");
         if (Settings.isBlockTrackingIncluded()) {
             chat.toggle(Settings.BLOCK_TRACKING, true, "Disable analytics",
-                    "Stop most analytics events, ad conversion tracking and the advertising ID. Turn off if something breaks.");
+                    "Stop most analytics events, video analytics, ad conversion tracking and the advertising ID. Turn off if something breaks.");
         }
         if (Settings.isBlockFingerprintingIncluded()) {
             chat.toggle(Settings.BLOCK_FINGERPRINTING, true, "Block device fingerprinting",
