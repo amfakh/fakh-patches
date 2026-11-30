@@ -27,10 +27,57 @@ private object QueueMetricFingerprint : Fingerprint(
     parameters = listOf("L", "L", "L", "Ljava/util/concurrent/CopyOnWriteArraySet;"),
 )
 
+/**
+ * LiTrackerExtensionKt.sendEvent(LiTracker, TrackingEventBuilder, PageInstance, ...): the proto events (page
+ * navigations, generic clicks and impressions) are built here and routed to the tracking API without MetricQueue.
+ */
+private object ProtoSendEventFingerprint : Fingerprint(
+    definingClass = "Lcom/linkedin/tracking/grpc/extensions/LiTrackerExtensionKt;",
+    name = "sendEvent",
+    returnType = "V",
+)
+
+/** AttributionTrackerImpl.convert(WebView, WebResourceRequest): records an ad conversion seen in the in-app browser. */
+private object AdConversionFingerprint : Fingerprint(
+    definingClass = "Lcom/linkedin/android/ads/attribution/AttributionTrackerImpl;",
+    name = "convert",
+    returnType = "V",
+)
+
+/** AttributionTrackerImpl.save(UnifiedSponsoredMetadata, CustomTrackingEventBuilder): records a sponsored engagement. */
+private object AdEngagementFingerprint : Fingerprint(
+    definingClass = "Lcom/linkedin/android/ads/attribution/AttributionTrackerImpl;",
+    name = "save",
+    returnType = "V",
+)
+
+/** FlagshipAdvertisingIdProvider.fetchAdvertisingIdInfo(): reads the advertising ID from Play services into prefs. */
+private object FetchAdvertisingIdFingerprint : Fingerprint(
+    definingClass = "Lcom/linkedin/android/infra/app/FlagshipAdvertisingIdProvider;",
+    name = "fetchAdvertisingIdInfo",
+    returnType = "V",
+)
+
+/** Tracker.getAdvertiserId(): the advertising ID put in the header of every tracking event. */
+private object TrackerAdvertiserIdFingerprint : Fingerprint(
+    definingClass = "Lcom/linkedin/android/litrackinglib/metric/Tracker;",
+    name = "getAdvertiserId",
+    returnType = "Ljava/lang/String;",
+    parameters = listOf(),
+)
+
+/** Tracker.isAdTrackingLimited(): sent next to the advertising ID. */
+private object TrackerAdTrackingLimitedFingerprint : Fingerprint(
+    definingClass = "Lcom/linkedin/android/litrackinglib/metric/Tracker;",
+    name = "isAdTrackingLimited",
+    returnType = "Z",
+    parameters = listOf(),
+)
+
 @Suppress("unused")
 val blockTrackingPatch = patch(
     name = "Disable analytics",
-    description = "Stops most LinkedIn analytics events from being sent.",
+    description = "Stops most LinkedIn analytics events, ad conversion tracking and the advertising ID from being sent.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_LINKEDIN)
@@ -40,17 +87,48 @@ val blockTrackingPatch = patch(
     execute {
         register(BLOCK_TRACKING)
 
-        QueueMetricFingerprint.method.apply {
-            // At method entry every local register is free, so v0 can be used as scratch.
+        // Every hooked method has a free local at entry, so v0 is scratch. These return nothing, so they end early.
+        listOf(
+            QueueMetricFingerprint,
+            ProtoSendEventFingerprint,
+            AdConversionFingerprint,
+            AdEngagementFingerprint,
+            FetchAdvertisingIdFingerprint,
+        ).forEach {
+            it.method.addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static { }, $EXTENSION_PACKAGE/TrackingPatch;->blockTracking()Z
+                    move-result v0
+                    if-eqz v0, :original
+                    return-void
+                """,
+                ExternalLabel("original", it.method.getInstruction(0))
+            )
+        }
+
+        TrackerAdvertiserIdFingerprint.method.apply {
+            addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static { }, $EXTENSION_PACKAGE/TrackingPatch;->advertiserId()Ljava/lang/String;
+                    move-result-object v0
+                    if-eqz v0, :original
+                    return-object v0
+                """,
+                ExternalLabel("original", getInstruction(0))
+            )
+        }
+        TrackerAdTrackingLimitedFingerprint.method.apply {
             addInstructionsWithLabels(
                 0,
                 """
                     invoke-static { }, $EXTENSION_PACKAGE/TrackingPatch;->blockTracking()Z
                     move-result v0
-                    if-eqz v0, :queue
-                    return-void
+                    if-eqz v0, :original
+                    return v0
                 """,
-                ExternalLabel("queue", getInstruction(0))
+                ExternalLabel("original", getInstruction(0))
             )
         }
     }

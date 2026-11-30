@@ -63,6 +63,7 @@ public final class Settings {
     static final String MARK_READ_AFTER_REPLY = "mark_read_after_reply";
     static final String BLOCK_TRACKING = "block_tracking";
     static final String ANONYMOUS_PROFILE_VIEWING = "anonymous_profile_viewing";
+    static final String BLOCK_FINGERPRINTING = "block_fingerprinting";
     static final String DISABLE_DOUBLE_TAP_LIKE = "disable_double_tap_like";
     static final String SWIPE_TABS = "swipe_tabs";
     static final String KEEP_FEED = "keep_feed";
@@ -391,6 +392,14 @@ public final class Settings {
     /** Off by default. */
     static boolean anonymousProfileViewing() {
         return Features.on(ANONYMOUS_PROFILE_VIEWING);
+    }
+
+    public static boolean isBlockFingerprintingIncluded() {
+        return Features.has(BLOCK_FINGERPRINTING);
+    }
+
+    static boolean blockFingerprinting() {
+        return Features.on(BLOCK_FINGERPRINTING);
     }
 
     public static boolean isSwipeTabsIncluded() {
