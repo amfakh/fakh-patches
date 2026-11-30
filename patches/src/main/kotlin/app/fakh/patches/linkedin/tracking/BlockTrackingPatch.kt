@@ -44,6 +44,23 @@ private object AdConversionFingerprint : Fingerprint(
     returnType = "V",
 )
 
+/**
+ * AttributionTrackerSenderImpl.sendEvent(CustomTrackingEventBuilder): queues an ad measurement event for
+ * linkedin-measure.com. It answers whether the event was taken.
+ */
+private object AdMeasurementFingerprint : Fingerprint(
+    definingClass = "Lcom/linkedin/android/ads/attribution/impl/tracker/AttributionTrackerSenderImpl;",
+    name = "sendEvent",
+    returnType = "Z",
+)
+
+/** MetricsSensor.startPeriodicUploadToNetwork(): uploads the app's counters to /sensorCollect. */
+private object MetricsUploadFingerprint : Fingerprint(
+    definingClass = "Lcom/linkedin/android/tracking/sensor/MetricsSensor;",
+    name = "startPeriodicUploadToNetwork",
+    returnType = "V",
+)
+
 /** AttributionTrackerImpl.save(UnifiedSponsoredMetadata, CustomTrackingEventBuilder): records a sponsored engagement. */
 private object AdEngagementFingerprint : Fingerprint(
     definingClass = "Lcom/linkedin/android/ads/attribution/AttributionTrackerImpl;",
@@ -87,7 +104,7 @@ private object TrackerAdTrackingLimitedFingerprint : Fingerprint(
 @Suppress("unused")
 val blockTrackingPatch = patch(
     name = "Disable analytics",
-    description = "Stops most LinkedIn analytics events, video analytics, ad conversion tracking and the advertising ID from being sent.",
+    description = "Stops most LinkedIn analytics events, video analytics, ad conversion and measurement tracking, performance counters and the advertising ID from being sent.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_LINKEDIN)
@@ -105,6 +122,7 @@ val blockTrackingPatch = patch(
             AdEngagementFingerprint,
             BitmovinPostFingerprint,
             FetchAdvertisingIdFingerprint,
+            MetricsUploadFingerprint,
         ).forEach {
             it.method.addInstructionsWithLabels(
                 0,
@@ -130,8 +148,9 @@ val blockTrackingPatch = patch(
                 ExternalLabel("original", getInstruction(0))
             )
         }
-        TrackerAdTrackingLimitedFingerprint.method.apply {
-            addInstructionsWithLabels(
+        // Both answer true while blocked: ad tracking is limited, and the measurement event counts as taken.
+        listOf(TrackerAdTrackingLimitedFingerprint.method, AdMeasurementFingerprint.method).forEach { method ->
+            method.addInstructionsWithLabels(
                 0,
                 """
                     invoke-static { }, $EXTENSION_PACKAGE/TrackingPatch;->blockTracking()Z
@@ -139,7 +158,7 @@ val blockTrackingPatch = patch(
                     if-eqz v0, :original
                     return v0
                 """,
-                ExternalLabel("original", getInstruction(0))
+                ExternalLabel("original", method.getInstruction(0))
             )
         }
     }

@@ -7,6 +7,7 @@ package app.fakh.patches.mazii
 
 import app.fakh.patches.mazii.shared.Constants.COMPATIBILITY_MAZII
 import app.fakh.patches.shared.disableFacebookAppEvents
+import app.fakh.patches.shared.facebookAppEventsPatch
 import app.fakh.patches.shared.firebase.firebaseManifestPatch
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
@@ -31,7 +32,7 @@ val disableAnalyticsPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_MAZII)
     category("Privacy")
-    dependsOn(firebaseManifestPatch(), analyticsManifestPatch)
+    dependsOn(firebaseManifestPatch(), analyticsManifestPatch, facebookAppEventsPatch)
 
     execute {
         // MaziiApplication starts the TikTok Business SDK with or without Premium. Never initialized, it tracks nothing.

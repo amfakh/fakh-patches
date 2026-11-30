@@ -6,6 +6,7 @@
 package app.fakh.patches.windy
 
 import app.fakh.patches.shared.disableFacebookAppEvents
+import app.fakh.patches.shared.facebookAppEventsPatch
 import app.fakh.patches.shared.firebase.firebaseManifestPatch
 import app.fakh.patches.windy.shared.Constants.COMPATIBILITY_WINDY
 import app.fakh.patches.windy.shared.JsPatch
@@ -51,7 +52,7 @@ val disableAnalyticsPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_WINDY)
     category("Privacy")
-    dependsOn(firebaseManifestPatch(), webReportsPatch)
+    dependsOn(firebaseManifestPatch(), webReportsPatch, facebookAppEventsPatch)
 
     execute {
         var stopped = 0

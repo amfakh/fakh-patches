@@ -34,10 +34,18 @@ private object SendFingerprint : Fingerprint(
     parameters = listOf("Ljava/lang/String;", "Lcom/microsoft/fraudprotection/androidsdk/FPCompletionHandler;"),
 )
 
+/** PreLoginFingerprintingHeaderWebView.createWebView(): a hidden page that fingerprints the device before sign-in. */
+private object PreLoginFingerprintFingerprint : Fingerprint(
+    definingClass = "Lcom/linkedin/android/antiabuse/preLoginFingerprinting/PreLoginFingerprintingHeaderWebView;",
+    name = "createWebView",
+    returnType = "V",
+)
+
 @Suppress("unused")
 val blockFingerprintingPatch = patch(
     name = "Block device fingerprinting",
-    description = "Stops the Microsoft Fraud Protection SDK from collecting and sending a device fingerprint.",
+    description = "Stops the Microsoft Fraud Protection SDK and the hidden pre-sign-in page from collecting and sending a " +
+        "device fingerprint.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_LINKEDIN)
@@ -59,6 +67,20 @@ val blockFingerprintingPatch = patch(
                     return-void
                 """,
                 ExternalLabel("create", getInstruction(0))
+            )
+        }
+        // Without the page no fingerprint header is saved, and sign-in requests go out without it.
+        PreLoginFingerprintFingerprint.method.apply {
+            addInstructionsWithLabels(
+                0,
+                """
+                    const/4 v0, 0x0
+                    invoke-static { v0 }, $EXTENSION_PACKAGE/TrackingPatch;->blockFingerprint(Ljava/lang/Object;)Z
+                    move-result v0
+                    if-eqz v0, :load
+                    return-void
+                """,
+                ExternalLabel("load", getInstruction(0))
             )
         }
         SendFingerprint.method.apply {
