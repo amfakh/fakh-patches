@@ -11,6 +11,7 @@ import app.fakh.patches.github.shared.Constants.ICON_ONLY_LIST_BUTTON
 import app.fakh.patches.github.shared.Constants.COMPATIBILITY_GITHUB
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -176,13 +177,10 @@ val iconOnlyButtonsPatch = patch(
 
     execute {
         register(ICON_ONLY_BUTTONS)
-        val contents = mutableListOf<Pair<String, String>>()
-        classDefForEach { classDef ->
-            classDef.methods.forEach { method ->
-                val instructions = method.implementation?.instructions?.toList() ?: return@forEach
-                if (buttonContent(instructions) != null) contents += classDef.type to method.name
-            }
-        }
+        // The content upper-cases its text, so only the methods that call toUpperCase are looked at.
+        val contents = methodsWith(methodCall(definingClass = STRING, name = "toUpperCase")) { method, _ ->
+            buttonContent(method.instructions) != null
+        }.map { (classDef, method) -> classDef.type to method.name }
         if (contents.isEmpty()) throw PatchException("Button content not found")
         contents.forEach { (type, name) ->
             val method = mutableClassDefBy(type).methods.first {

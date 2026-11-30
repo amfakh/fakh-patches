@@ -9,6 +9,7 @@ import app.fakh.patches.github.shared.Constants.COMPATIBILITY_GITHUB
 import app.fakh.patches.github.shared.Constants.HIDE_DIFF_SIGNS
 import app.fakh.patches.shared.register
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -80,14 +81,10 @@ val hideDiffSignsPatch = patch(
         // Hook classic diff line ViewHolders that bind HTML and then look up the diff line background color.
         var hookedHolders = 0
         val targets = mutableListOf<Pair<String, String>>()
-        classDefForEach { classDef ->
-            classDef.methods.forEach { method ->
-                val calls = method.instructions.mapNotNull { it.method }
-                if (calls.any { it.smali == binder.smali } && calls.any { it.smali == bgColor.smali }) {
-                    targets += classDef.type to method.name + method.parameterTypes.joinToString("")
-                }
+        methodsWith(methodCall(binder)) { method, _ -> method.instructions.any { it.method == bgColor } }
+            .forEach { (classDef, method) ->
+                targets += classDef.type to method.name + method.parameterTypes.joinToString("")
             }
-        }
         targets.forEach { (type, sig) ->
             val method = mutableClassDefBy(type).methods.first {
                 it.name + it.parameterTypes.joinToString("") == sig

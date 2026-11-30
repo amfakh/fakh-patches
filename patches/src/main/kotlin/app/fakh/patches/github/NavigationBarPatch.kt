@@ -221,10 +221,12 @@ private fun addExtraTabs(tabType: String) {
     // is saved as the one to start on, and where a tap is logged. That call becomes a nop, so the code after it, a
     // return, runs instead: the tab is not saved, so the app starts on the last of its own tabs, and is not logged.
     val throws = mutableListOf<Triple<String, String, Int>>()
-    classDefForEach { classDef ->
-        for (method in classDef.methods) {
-            if (classDef.type == screens.single().first && method.name == screens.single().second) continue
-            method.throwAfterTabWhen(builtIn)?.let { throws += Triple(classDef.type, method.name + method.parameterTypes, it) }
+    // Only the methods that read a tab's singleton can have such a `when`.
+    val readers = builtIn.flatMap { methodsWith(fieldAccess(type = it, opcode = Opcode.SGET_OBJECT)) }.distinct()
+    readers.forEach { (classDef, method) ->
+        if (classDef.type == screens.single().first && method.name == screens.single().second) return@forEach
+        method.throwAfterTabWhen(builtIn)?.let {
+            throws += Triple(classDef.type, method.name + method.parameterTypes, it)
         }
     }
     if (throws.size != 2) throw PatchException("Tab when throws not found: $throws")
