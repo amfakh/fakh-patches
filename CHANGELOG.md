@@ -1,3 +1,9 @@
+## [2.20.2](https://github.com/amfakh/fakh-patches/compare/v2.20.1...v2.20.2) (2026-11-30)
+
+### Bug Fixes
+
+* **detikcom:** add Fix push notifications, clear app data once after updating ([a9d54ca](https://github.com/amfakh/fakh-patches/commit/a9d54ca69e207842120e94e640408b2c71a3e813)), closes [#20](https://github.com/amfakh/fakh-patches/issues/20)
+
 ## [2.20.1](https://github.com/amfakh/fakh-patches/compare/v2.20.0...v2.20.1) (2026-11-29)
 
 ### Bug Fixes
