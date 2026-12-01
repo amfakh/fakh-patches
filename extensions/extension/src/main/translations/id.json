@@ -222,7 +222,7 @@
   "Show repository age": "Tampilkan umur repository",
   "Repositories": "Repository",
   "Overview": "Ringkasan",
-  "Icon-only Add to list button": "Tombol Add to list hanya ikon",
+  "Icon-only Star and Add to list buttons": "Tombol Star dan Add to list hanya ikon",
   "Pin important branches": "Sematkan branch penting",
   "develop, main, master, and staging.": "develop, main, master, dan staging.",
   "Branches": "Branch",

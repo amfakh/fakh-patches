@@ -222,7 +222,7 @@
   "Show repository age": "แสดงอายุของรีโพซิทอรี",
   "Repositories": "รีโพซิทอรี",
   "Overview": "ภาพรวม",
-  "Icon-only Add to list button": "ปุ่มเพิ่มในรายการแบบไอคอนอย่างเดียว",
+  "Icon-only Star and Add to list buttons": "ปุ่มติดดาวและเพิ่มในรายการแบบไอคอนอย่างเดียว",
   "Pin important branches": "ปักหมุดบรานช์สำคัญ",
   "develop, main, master, and staging.": "develop, main, master และ staging",
   "Branches": "บรานช์",

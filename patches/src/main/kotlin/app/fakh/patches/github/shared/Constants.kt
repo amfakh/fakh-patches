@@ -79,7 +79,7 @@ object Constants {
         group = "Overview",
     )
     val ICON_ONLY_LIST_BUTTON = Feature(
-        "fakh_icon_only_list_button", "Icon-only Add to list button", "Repositories", restart = false,
+        "fakh_icon_only_list_button", "Icon-only Star and Add to list buttons", "Repositories", restart = false,
         group = "Overview",
     )
     val PIN_IMPORTANT_BRANCHES = Feature(
