@@ -259,6 +259,8 @@
   "Spaces and tabs.": "Espacios y tabulaciones.",
   "Hide + and - diff signs": "Ocultar los signos + y - del diff",
   "Since diffs are already color-coded.": "Porque los diffs ya se distinguen por color.",
+  "Disable line wrapping in the editor": "Desactivar el ajuste de línea en el editor",
+  "Long lines scroll sideways.": "Las líneas largas se desplazan en horizontal.",
   "Linkify code": "Enlaces en el código",
   "Makes URLs and owner/repo#123 clickable.": "Permite tocar las URL y owner/repo#123.",
   "Add Preview menu to HTML files": "Añadir menú de vista previa a archivos HTML",

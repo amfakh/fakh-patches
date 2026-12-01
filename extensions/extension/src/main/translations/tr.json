@@ -259,6 +259,8 @@
   "Spaces and tabs.": "Boşluklar ve sekmeler.",
   "Hide + and - diff signs": "Diff’teki + ve - işaretlerini gizle",
   "Since diffs are already color-coded.": "Diff’ler zaten renklerle ayrıldığı için.",
+  "Disable line wrapping in the editor": "Düzenleyicide satır kaydırmayı kapat",
+  "Long lines scroll sideways.": "Uzun satırlar yana kaydırılır.",
   "Linkify code": "Koddaki bağlantıları etkinleştir",
   "Makes URLs and owner/repo#123 clickable.": "URL’leri ve owner/repo#123’ü tıklanabilir yapar.",
   "Add Preview menu to HTML files": "HTML dosyalarına Önizleme menüsü ekle",

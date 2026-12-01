@@ -11,9 +11,11 @@ Settings gets a **Patches** card with a **Fakh Patches** row. It opens the patch
 and downloads), with a switch or a setting for each patch in the bundle. Titles and lists, Repositories,
 Comments and markdown and Files and downloads have headers within. **Disable analytics** has no switch,
 because it changes the app's manifest. Every switch starts on, except **Pitch black**,
-**Hide navigation bar labels** and **Background blur**.
+**Hide navigation bar labels**, **Background blur** and
+**Disable line wrapping in the editor**.
 
-With **Override tab width**, **Show whitespace marks**, **Hide + and - diff signs** or **Linkify code** applied,
+With **Override tab width**, **Show whitespace marks**, **Hide + and - diff signs**, **Linkify code** or
+**Disable line wrapping in the editor** applied,
 GitHub's **Code options** settings screen also lists those switches under **Fakh Patches**, with a tab width slider
 while **Override tab width** is on (off means the app's 8, and on again brings back the last width and scrolls to the slider). Its preview stays
 at the bottom of the screen and shows code as the switches set it.
@@ -51,6 +53,7 @@ at the bottom of the screen and shows code as the switches set it.
 | Feature | Linkify user location | The location on a profile opens in Google Maps, or the app you use for its links, when tapped. |
 | Feature | Home header text | The Home header shows your username instead of **Home**. You can pick your username (default), your name or **Home**. |
 | Feature | Hide + and - diff signs | The **+** and **-** at the start of diff lines are hidden, and the code stays aligned. |
+| Feature | Disable line wrapping in the editor | Lines stay on one row while you edit a file, and long ones scroll sideways with a swipe, which then no longer moves the cursor. The editor then uses the app's native text field. |
 | Feature | Collapse bot and agent comments | Comments by bots and agents such as Copilot start collapsed behind **Show bot comment**; tap it to read one. Descriptions of issues and pull requests stay open. |
 | Feature | Preview hidden comments | A hidden comment of an issue, pull request or review shows its first line under the reason it is hidden. Discussions stay as they are. |
 | Feature | Add collapsible section | The markdown toolbars get a button that puts a collapsible `<details>` section around the selected text. Android 10 and later. |

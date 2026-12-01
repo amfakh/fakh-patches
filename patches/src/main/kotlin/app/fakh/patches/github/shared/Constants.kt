@@ -164,6 +164,10 @@ object Constants {
         "fakh_hide_diff_signs", "Hide + and - diff signs", "Code", restart = false,
         description = "Since diffs are already color-coded.",
     )
+    val DISABLE_EDITOR_WRAPPING = Feature(
+        "fakh_editor_no_wrap", "Disable line wrapping in the editor", "Code", restart = false, default = false,
+        description = "Long lines scroll sideways.",
+    )
 
     val LINKIFY_CODE = Feature(
         "fakh_linkify_code", "Linkify code", "Code", restart = false,

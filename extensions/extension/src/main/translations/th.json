@@ -259,6 +259,8 @@
   "Spaces and tabs.": "ช่องว่างและแท็บ",
   "Hide + and - diff signs": "ซ่อนเครื่องหมาย + และ - ใน diff",
   "Since diffs are already color-coded.": "เพราะ diff แยกด้วยสีอยู่แล้ว",
+  "Disable line wrapping in the editor": "ปิดการตัดบรรทัดในตัวแก้ไข",
+  "Long lines scroll sideways.": "บรรทัดยาวเลื่อนไปด้านข้างได้",
   "Linkify code": "ทำลิงก์ในโค้ด",
   "Makes URLs and owner/repo#123 clickable.": "ทำให้แตะ URL และ owner/repo#123 ได้",
   "Add Preview menu to HTML files": "เพิ่มเมนูแสดงตัวอย่างให้ไฟล์ HTML",

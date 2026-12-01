@@ -259,6 +259,8 @@
   "Spaces and tabs.": "Spaces and tabs.",
   "Hide + and - diff signs": "Hide + and - diff signs",
   "Since diffs are already color-coded.": "Since diffs are already color-coded.",
+  "Disable line wrapping in the editor": "Disable line wrapping in the editor",
+  "Long lines scroll sideways.": "Long lines scroll sideways.",
   "Linkify code": "Linkify code",
   "Makes URLs and owner/repo#123 clickable.": "Makes URLs and owner/repo#123 clickable.",
   "Add Preview menu to HTML files": "Add Preview menu to HTML files",

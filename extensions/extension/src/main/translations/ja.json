@@ -259,6 +259,8 @@
   "Spaces and tabs.": "スペースとタブ。",
   "Hide + and - diff signs": "差分の + と - 記号を非表示",
   "Since diffs are already color-coded.": "差分はすでに色分けされているためです。",
+  "Disable line wrapping in the editor": "エディタの行の折り返しを無効にする",
+  "Long lines scroll sideways.": "長い行は横にスクロールします。",
   "Linkify code": "コード内をリンク化",
   "Makes URLs and owner/repo#123 clickable.": "URL と owner/repo#123 をタップできるようにします。",
   "Add Preview menu to HTML files": "HTML ファイルにプレビューメニューを追加",

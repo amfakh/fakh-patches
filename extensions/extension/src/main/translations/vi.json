@@ -259,6 +259,8 @@
   "Spaces and tabs.": "Dấu cách và tab.",
   "Hide + and - diff signs": "Ẩn dấu + và - trong diff",
   "Since diffs are already color-coded.": "Vì diff đã được phân biệt bằng màu.",
+  "Disable line wrapping in the editor": "Tắt ngắt dòng trong trình chỉnh sửa",
+  "Long lines scroll sideways.": "Dòng dài cuộn theo chiều ngang.",
   "Linkify code": "Tạo liên kết trong mã",
   "Makes URLs and owner/repo#123 clickable.": "Cho phép nhấn vào URL và owner/repo#123.",
   "Add Preview menu to HTML files": "Thêm menu Xem trước cho tệp HTML",

@@ -259,6 +259,8 @@
   "Spaces and tabs.": "Spasi dan tab.",
   "Hide + and - diff signs": "Sembunyikan tanda + dan - di diff",
   "Since diffs are already color-coded.": "Karena diff sudah dibedakan warnanya.",
+  "Disable line wrapping in the editor": "Matikan line wrapping di editor",
+  "Long lines scroll sideways.": "Baris panjang bisa digeser ke samping.",
   "Linkify code": "Link di kode bisa diklik",
   "Makes URLs and owner/repo#123 clickable.": "URL dan owner/repo#123 bisa diklik.",
   "Add Preview menu to HTML files": "Tambah menu Preview di file HTML",

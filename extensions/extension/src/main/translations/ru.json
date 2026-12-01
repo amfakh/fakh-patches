@@ -259,6 +259,8 @@
   "Spaces and tabs.": "Пробелы и табуляции.",
   "Hide + and - diff signs": "Скрывать знаки + и - в diff",
   "Since diffs are already color-coded.": "Ведь diff уже выделен цветом.",
+  "Disable line wrapping in the editor": "Отключить перенос строк в редакторе",
+  "Long lines scroll sideways.": "Длинные строки прокручиваются вбок.",
   "Linkify code": "Ссылки в коде",
   "Makes URLs and owner/repo#123 clickable.": "Делает URL и owner/repo#123 нажимаемыми.",
   "Add Preview menu to HTML files": "Меню предпросмотра для HTML-файлов",
