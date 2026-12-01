@@ -222,7 +222,7 @@
   "Show repository age": "Depo yaşını göster",
   "Repositories": "Depolar",
   "Overview": "Genel bakış",
-  "Icon-only Star and Add to list buttons": "Yalnızca simgeli Yıldızla ve Listeye ekle düğmeleri",
+  "Icon-only repository buttons": "Yalnızca simgeli depo düğmeleri",
   "Pin important branches": "Önemli dalları sabitle",
   "develop, main, master, and staging.": "develop, main, master ve staging.",
   "Branches": "Dallar",

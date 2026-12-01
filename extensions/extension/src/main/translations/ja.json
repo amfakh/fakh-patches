@@ -222,7 +222,7 @@
   "Show repository age": "リポジトリの経過年数を表示",
   "Repositories": "リポジトリ",
   "Overview": "概要",
-  "Icon-only Star and Add to list buttons": "「スター」と「リストに追加」ボタンをアイコンのみに",
+  "Icon-only repository buttons": "リポジトリのボタンをアイコンのみに",
   "Pin important branches": "重要なブランチを固定",
   "develop, main, master, and staging.": "develop、main、master、staging。",
   "Branches": "ブランチ",

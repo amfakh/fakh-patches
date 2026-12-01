@@ -335,8 +335,8 @@ private fun MutableMethod.decideText(upperAt: Int, paddingAt: Int) {
 }
 
 @Suppress("unused")
-val iconOnlyListButtonPatch = patch(
-    name = "Icon-only Star and Add to list buttons",
+val iconOnlyRepositoryButtonsPatch = patch(
+    name = "Icon-only repository buttons",
     description = "Shows the Star and Add to list buttons of a repository without their text, as small as the icon " +
         "buttons beside them.",
     default = true,

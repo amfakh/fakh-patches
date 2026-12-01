@@ -222,7 +222,7 @@
   "Show repository age": "Показывать возраст репозитория",
   "Repositories": "Репозитории",
   "Overview": "Обзор",
-  "Icon-only Star and Add to list buttons": "Кнопки «Звезда» и добавления в список только со значком",
+  "Icon-only repository buttons": "Кнопки репозитория только со значком",
   "Pin important branches": "Закреплять важные ветки",
   "develop, main, master, and staging.": "develop, main, master и staging.",
   "Branches": "Ветки",

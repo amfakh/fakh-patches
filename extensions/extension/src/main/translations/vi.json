@@ -222,7 +222,7 @@
   "Show repository age": "Hiện tuổi của kho mã",
   "Repositories": "Kho mã",
   "Overview": "Tổng quan",
-  "Icon-only Star and Add to list buttons": "Nút Gắn sao và Thêm vào danh sách chỉ có biểu tượng",
+  "Icon-only repository buttons": "Nút kho lưu trữ chỉ có biểu tượng",
   "Pin important branches": "Ghim nhánh quan trọng",
   "develop, main, master, and staging.": "develop, main, master và staging.",
   "Branches": "Nhánh",

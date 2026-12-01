@@ -64,7 +64,7 @@ at the bottom of the screen and shows code as the switches set it.
 | Feature | Conventional commits | In commit lists, the inbox, the activity list on Home, and the lists and pages of issues and pull requests, a title such as `feat(auth): add login` shows a **Feature** label, a gray `auth:` and the rest of the title. Ticket keys such as `[ABC-12]` or `abc-12:` may come first and stay in front of the label. |
 | Feature | Draw Mermaid diagrams | Mermaid code blocks in READMEs, issues, pull requests and comments show as diagrams, drawn by a copy of Mermaid inside the app. Tap one to open it full screen, where you can zoom and drag it. |
 | Feature | Icon-only floating buttons | The floating **Comment**, **New session**, **Finish your review**, **Re-run**, **Cancel workflow**, **Fix with Copilot** and **Commit changes** buttons show without their text, so they cover less of the screen. Screen readers still read the label. |
-| Feature | Icon-only Star and Add to list buttons | The **Star** and **Add to list** buttons of a repository show only their icon, as small as the buttons beside them. **Add to list** also does when it would name the lists the repository is in. Screen readers still read the labels. |
+| Feature | Icon-only repository buttons | The **Star** and **Add to list** buttons of a repository show only their icon, as small as the buttons beside them. **Add to list** also does when it would name the lists the repository is in. Screen readers still read the labels. |
 
 The app draws its screens with both Views and Jetpack Compose, so the patch recolors both: resource
 colors for the Views, and the Compose palettes and schemes when the app starts. Markdown and README

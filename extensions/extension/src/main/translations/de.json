@@ -222,7 +222,7 @@
   "Show repository age": "Alter des Repositorys anzeigen",
   "Repositories": "Repositorys",
   "Overview": "Übersicht",
-  "Icon-only Star and Add to list buttons": "„Stern“ und „Zur Liste hinzufügen“ nur als Symbol",
+  "Icon-only repository buttons": "Repository-Schaltflächen nur mit Symbol",
   "Pin important branches": "Wichtige Branches anheften",
   "develop, main, master, and staging.": "develop, main, master und staging.",
   "Branches": "Branches",
