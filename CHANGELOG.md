@@ -1,3 +1,15 @@
+## [2.22.0](https://github.com/amfakh/fakh-patches/compare/v2.21.0...v2.22.0) (2026-12-01)
+
+### New Features
+
+* **GitHub:** add Disable line wrapping in the editor ([5c7477a](https://github.com/amfakh/fakh-patches/commit/5c7477a15414b7cc3ed71c0359feac12cc654104)), closes [#21](https://github.com/amfakh/fakh-patches/issues/21)
+* **KOMPAS.com:** add Fix push notifications ([4b79916](https://github.com/amfakh/fakh-patches/commit/4b79916f7424cc11bd01b2c00aca09c1a1dfb3a7)), closes [#22](https://github.com/amfakh/fakh-patches/issues/22)
+* Smart Life and Tuya Smart get Hide Nearby Devices popup, off until switched on ([769252a](https://github.com/amfakh/fakh-patches/commit/769252a0a925542fa9c67370f236bdd7b3283eb8)), closes [#23](https://github.com/amfakh/fakh-patches/issues/23)
+
+### Bug Fixes
+
+* **GitHub:** rename `Icon-only Add to list button` to `Icon-only repository buttons`, now also covering Star ([7646b65](https://github.com/amfakh/fakh-patches/commit/7646b659db8883123f09868b232e32d3f95dd701))
+
 ## [2.21.0](https://github.com/amfakh/fakh-patches/compare/v2.20.2...v2.21.0) (2026-11-30)
 
 This release focuses on privacy, expanding analytics blocking and device fingerprinting protection across apps, alongside up to 6x faster patching for GitHub.
