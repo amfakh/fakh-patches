@@ -281,6 +281,7 @@
   "Hide Plus button": "Plusボタンを非表示",
   "Hide Recommended for you": "「あなたへのおすすめ」を非表示",
   "Hide AI ask bar": "AI質問バーを非表示",
+  "Hide Nearby Devices popup": "付近のデバイスのポップアップを非表示",
   "Hide Explore tab": "「探す」タブを非表示",
   "Hide Mall tab": "「モール」タブを非表示",
   "Hide Rewards Hub": "Rewards Hubを非表示",
@@ -294,6 +295,7 @@
   "Me": "マイページ",
   "Ads": "広告",
   "Force dark on device control panels that have no dark mode. Applies when you open a panel, and only in dark mode.": "ダークモードのないデバイス操作パネルを強制的にダーク表示にします。パネルを開いたときに適用され、ダークモードのときだけ有効です。",
+  "Opens a device without asking for the nearby devices permission.": "付近のデバイスの権限を求めずにデバイスを開きます。",
   "Background blur": "背景のぼかし",
   "Liquid Glass navigation bar": "Liquid Glass ナビゲーションバー",
   "A floating, translucent navigation bar.": "浮いたような半透明のナビゲーションバー。"

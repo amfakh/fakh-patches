@@ -281,6 +281,7 @@
   "Hide Plus button": "Masquer le bouton Plus",
   "Hide Recommended for you": "Masquer « Recommandé pour vous »",
   "Hide AI ask bar": "Masquer la barre de questions IA",
+  "Hide Nearby Devices popup": "Masquer la fenêtre Appareils à proximité",
   "Hide Explore tab": "Masquer l’onglet Explorer",
   "Hide Mall tab": "Masquer l’onglet Boutique",
   "Hide Rewards Hub": "Masquer Rewards Hub",
@@ -294,6 +295,7 @@
   "Me": "Moi",
   "Ads": "Publicités",
   "Force dark on device control panels that have no dark mode. Applies when you open a panel, and only in dark mode.": "Force le mode sombre dans les panneaux de commande d’appareils qui n’en ont pas. S’applique à l’ouverture d’un panneau, et seulement en mode sombre.",
+  "Opens a device without asking for the nearby devices permission.": "Ouvre un appareil sans demander l'autorisation Appareils à proximité.",
   "Background blur": "Flou d’arrière-plan",
   "Liquid Glass navigation bar": "Barre de navigation Liquid Glass",
   "A floating, translucent navigation bar.": "Une barre de navigation flottante et translucide."

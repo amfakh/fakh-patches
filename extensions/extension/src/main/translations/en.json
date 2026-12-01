@@ -281,6 +281,7 @@
   "Hide Plus button": "Hide Plus button",
   "Hide Recommended for you": "Hide Recommended for you",
   "Hide AI ask bar": "Hide AI ask bar",
+  "Hide Nearby Devices popup": "Hide Nearby Devices popup",
   "Hide Explore tab": "Hide Explore tab",
   "Hide Mall tab": "Hide Mall tab",
   "Hide Rewards Hub": "Hide Rewards Hub",
@@ -294,6 +295,7 @@
   "Me": "Me",
   "Ads": "Ads",
   "Force dark on device control panels that have no dark mode. Applies when you open a panel, and only in dark mode.": "Force dark on device control panels that have no dark mode. Applies when you open a panel, and only in dark mode.",
+  "Opens a device without asking for the nearby devices permission.": "Opens a device without asking for the nearby devices permission.",
   "Background blur": "Background blur",
   "Liquid Glass navigation bar": "Liquid Glass navigation bar",
   "A floating, translucent navigation bar.": "A floating, translucent navigation bar."

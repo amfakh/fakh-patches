@@ -281,6 +281,7 @@
   "Hide Plus button": "Plus düğmesini gizle",
   "Hide Recommended for you": "“Senin için önerilenler”i gizle",
   "Hide AI ask bar": "Yapay zekâ soru çubuğunu gizle",
+  "Hide Nearby Devices popup": "Yakındaki cihazlar açılır penceresini gizle",
   "Hide Explore tab": "Keşfet sekmesini gizle",
   "Hide Mall tab": "Mağaza sekmesini gizle",
   "Hide Rewards Hub": "Rewards Hub’ı gizle",
@@ -294,6 +295,7 @@
   "Me": "Ben",
   "Ads": "Reklamlar",
   "Force dark on device control panels that have no dark mode. Applies when you open a panel, and only in dark mode.": "Koyu modu olmayan cihaz kontrol panellerinde koyu temayı zorlar. Bir panel açıldığında ve yalnızca koyu modda geçerlidir.",
+  "Opens a device without asking for the nearby devices permission.": "Yakındaki cihazlar iznini istemeden cihazı açar.",
   "Background blur": "Arka plan bulanıklığı",
   "Liquid Glass navigation bar": "Liquid Glass gezinme çubuğu",
   "A floating, translucent navigation bar.": "Yüzen, yarı saydam bir gezinme çubuğu."

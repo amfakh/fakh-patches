@@ -281,6 +281,7 @@
   "Hide Plus button": "Ẩn nút Plus",
   "Hide Recommended for you": "Ẩn Đề xuất cho bạn",
   "Hide AI ask bar": "Ẩn thanh hỏi AI",
+  "Hide Nearby Devices popup": "Ẩn cửa sổ Thiết bị ở gần",
   "Hide Explore tab": "Ẩn thẻ Khám phá",
   "Hide Mall tab": "Ẩn thẻ Cửa hàng",
   "Hide Rewards Hub": "Ẩn Rewards Hub",
@@ -294,6 +295,7 @@
   "Me": "Tôi",
   "Ads": "Quảng cáo",
   "Force dark on device control panels that have no dark mode. Applies when you open a panel, and only in dark mode.": "Buộc chế độ tối trong các bảng điều khiển thiết bị không có chế độ tối. Áp dụng khi mở bảng, và chỉ khi đang ở chế độ tối.",
+  "Opens a device without asking for the nearby devices permission.": "Mở thiết bị mà không hỏi quyền thiết bị ở gần.",
   "Background blur": "Làm mờ nền",
   "Liquid Glass navigation bar": "Thanh điều hướng Liquid Glass",
   "A floating, translucent navigation bar.": "Thanh điều hướng nổi, trong mờ."
