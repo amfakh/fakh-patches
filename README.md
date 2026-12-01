@@ -25,6 +25,7 @@ Each app has its own README with the full patch list.
 | FOMO Indonesia | `id.anon.android` | `9.0.64` | XAPK from APKPure | [apps/fomo](apps/fomo/README.md) |
 | Genius | `com.genius.android` | `8.2.3.5414` | APK from APKMirror | [apps/genius](apps/genius/README.md) |
 | GitHub | `com.github.android` | `1.285.0` | APKM from APKMirror | [apps/github](apps/github/README.md) |
+| Goodreads | `com.goodreads` | `2.78.0 Build 4` | APKM from APKMirror | [apps/goodreads](apps/goodreads/README.md) |
 | IDN | `com.idntimes.idntimes` | `6.69.1`, `6.70.0` | XAPK or APKS from APKPure or APKCube | [apps/idn](apps/idn/README.md) |
 | Jira | `com.atlassian.android.jira.core` | `2026.22.0`, `2026.22.1` | APKM from APKMirror | [apps/jira](apps/jira/README.md) |
 | KOMPAS.com | `com.ertanto.kompas.official` | `9.8.7`, `9.8.9` | XAPK from APKPure | [apps/kompas](apps/kompas/README.md) |

@@ -23,6 +23,7 @@ packages=(
   flipside:com.dinoster.flipside
   fomo:id.anon.android
   github:com.github.android
+  goodreads:com.goodreads
   idn:com.idntimes.idntimes
   jira:com.atlassian.android.jira.core
   kompas:com.ertanto.kompas.official
