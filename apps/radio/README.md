@@ -10,6 +10,8 @@ All of them are enabled by default. Morphe Manager groups them by category.
 | Category | Patch | What it does |
 |---|---|---|
 | Feature | Faster startup | Stops the splash screen from waiting up to 5 seconds on the Firebase Remote Config fetch, which happens about once a day or whenever the network is slow. The fetch still finishes in the background. |
+| Feature | Hide welcome screen | Removes the "Congratulations! You've chosen the best radio experience" dialog, which shows the data sharing notice on every launch until its button is tapped. |
+| Feature | Hide rating prompt | Removes the "Do you enjoy using this app?" screen. |
 | Feature | Song info in media notification | Shows the song title and its album art in the media notification and the system media player (lock screen, quick settings, Samsung Now Bar), instead of the station name with no picture. The station moves to the album line. |
 | Premium | Premium unlock | Unlocks the lifetime premium client-side: no visual ads, and the music equalizer (EQ button in the mini player). Also keeps every ad network from starting at all, so none of them runs in the background. |
 | Privacy | Disable data collection SDKs | Stops the SDKs that collect location, Wi-Fi and mobile network data to sell or share with third parties. |
@@ -109,7 +111,7 @@ premium hides every ad slot, so nothing in the UI looks for these SDKs afterward
 With [morphe-desktop](https://github.com/MorpheApp/morphe-cli/releases) (needs Java 21):
 
 ```bash
-java -jar morphe-desktop-1.19.1-all.jar patch -p patches/build/libs/patches-<version>.mpp -o radio-patched.apk Radio+Streaming+Indonesia_4.2.30_APKPure.xapk
+java -jar morphe-desktop-1.19.1-all.jar patch -p patches/build/libs/patches-<version>.mpp -o radio-patched.apk Radio-Streaming-Indonesia_4.4.0_apkcube.apks
 ```
 
 ## Getting the APK
