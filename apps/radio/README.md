@@ -91,9 +91,11 @@ On top of those there is **AppHarbr**, an ad quality service that inspects the a
 and reports on them.
 
 **Premium unlock** skips the ad manager's setup step, which initializes every network, and the
-AppHarbr start. Ten of these SDKs also start themselves from a content
-provider before the app's own code runs; the patch disables those providers in the manifest, and
-removes Unity's entry from `androidx.startup`. This only works together with the unlock itself:
+AppHarbr start. It also cuts the three ways the networks start without that step: AdMob's
+`MobileAds.initialize` (which starts the mediated networks), XMediator's start and the CloudX and
+Bigo init calls. Several SDKs start themselves before the app's own code runs, from a content
+provider, a boot receiver or a service; the patch disables those in the manifest, and removes the
+Unity and CloudX entries from `androidx.startup`. This only works together with the unlock itself:
 premium hides every ad slot, so nothing in the UI looks for these SDKs afterwards.
 
 ### What is left on purpose
