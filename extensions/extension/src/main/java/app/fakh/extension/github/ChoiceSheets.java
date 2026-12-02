@@ -6,8 +6,13 @@
 package app.fakh.extension.github;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
@@ -17,14 +22,20 @@ import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.view.View;
+import android.view.ViewGroup;
 
+import java.io.File;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import app.fakh.extension.shared.Features;
@@ -46,9 +57,12 @@ final class ChoiceSheets {
     static final String OVERRIDE_TAB_WIDTH = "fakh_tab_width";
     static final String HOME_HEADER_TEXT = HomeHeaderText.KEY;
     static final String PIN_RECENT_BRANCHES = BranchOrder.RECENT_FEATURE;
+    static final String FILE_ICON_THEME = "fakh_file_icon_theme";
     private static final int[] RECENT_COUNTS = {0, 3, 5, 10, 15};
     private static final int[] TAB_WIDTHS = {2, 4, 8};
     private static final String[] HOME_MODES = {HomeHeaderText.MODE_USERNAME, HomeHeaderText.MODE_NAME, HomeHeaderText.MODE_HOME};
+    /** The Fakh Patches page that holds the saved icon themes. */
+    static final String FILE_ICON_THEME_PAGE = "File icon theme";
     private static final String SETTINGS_FRAGMENT = "com.github.android.settings.SettingsFragment";
     private static final String TAG = "FakhPatches";
 
@@ -63,7 +77,8 @@ final class ChoiceSheets {
     /** Whether the row with this key opens a sheet instead of being a switch. */
     static boolean opens(String key) {
         return NAV_TABS.equals(key) || NAV_POSITION.equals(key) || DOWNLOAD_LOCATION.equals(key)
-                || OVERRIDE_TAB_WIDTH.equals(key) || HOME_HEADER_TEXT.equals(key) || PIN_RECENT_BRANCHES.equals(key);
+                || OVERRIDE_TAB_WIDTH.equals(key) || HOME_HEADER_TEXT.equals(key) || PIN_RECENT_BRANCHES.equals(key)
+                || FILE_ICON_THEME.equals(key);
     }
 
     /** The Settings fragment, which the sheets are shown from. */
@@ -83,6 +98,7 @@ final class ChoiceSheets {
             else if (OVERRIDE_TAB_WIDTH.equals(key)) openTabWidth();
             else if (HOME_HEADER_TEXT.equals(key)) openHomeHeaderText();
             else if (PIN_RECENT_BRANCHES.equals(key)) openRecentBranches();
+            else if (FILE_ICON_THEME.equals(key)) PatchMenu.openPage(from, FILE_ICON_THEME_PAGE);
             else openPosition();
         } catch (RuntimeException error) {
             Log.w(TAG, "Choice sheet", error);
@@ -290,6 +306,461 @@ final class ChoiceSheets {
                 colors[0], text, secondary, content, null);
     }
 
+    /** The first color with a little of the second over it. */
+    private static int blend(int base, int over) {
+        return Color.rgb((Color.red(base) * 92 + Color.red(over) * 8) / 100,
+                (Color.green(base) * 92 + Color.green(over) * 8) / 100,
+                (Color.blue(base) * 92 + Color.blue(over) * 8) / 100);
+    }
+
+    /** The name of the icon theme in use, or Off. */
+    private static String fileIconThemeName() {
+        String id = Features.text(FILE_ICON_THEME, "");
+        SavedTheme theme = id.isEmpty() ? null : SavedTheme.read(new File(FileIcons.root(), id));
+        return theme == null ? I18n.tr("Off") : theme.displayName;
+    }
+
+    /** Offers a restart, since icons already handed out keep the old theme until then. */
+    private static void markThemeChanged() {
+        Activity from = activity.get();
+        if (from != null) MaterialYou.showRestartBar(from);
+    }
+
+    /** The files and folders a card shows the icons of, in the order of the grid. */
+    private static final String[][] SAMPLES = {
+            {"src", "d"}, {"README.md", "f"}, {".gitignore", "f"},
+            {"package.json", "f"}, {"tsconfig.json", "f"}, {"build.gradle", "f"},
+    };
+
+    /**
+     * The sheet of the file icon theme: the link of an extension on open-vsx.org to save, and a grid of the themes
+     * saved on the phone, each a card with a preview of its icons and how many of them the names of files and folders
+     * can pick. The first card is the app's own icons. A tap chooses a card, a long press offers to delete it.
+     */
+    static void buildThemePage(Activity from) {
+        if (from == null) return;
+        activity = new WeakReference<>(from);
+        int[] colors = colors(from);
+        int text = colors[1];
+        int secondary = colors[2];
+        int accent = colors[3];
+        float density = from.getResources().getDisplayMetrics().density;
+        int padH = Math.round(16 * density);
+        int padV = Math.round(12 * density);
+
+        LinearLayout content = new LinearLayout(from);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(padH, 0, padH, padV);
+
+        LinearLayout add = new LinearLayout(from);
+        add.setOrientation(LinearLayout.HORIZONTAL);
+        add.setGravity(Gravity.CENTER_VERTICAL);
+        EditText input = new EditText(from);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        input.setOnEditorActionListener((view, action, event) -> {
+            ((android.view.inputmethod.InputMethodManager) from.getSystemService(Context.INPUT_METHOD_SERVICE))
+                    .hideSoftInputFromWindow(view.getWindowToken(), 0);
+            return true;
+        });
+        input.setHint("Open VSX link");
+        input.setTextColor(text);
+        input.setHintTextColor(secondary);
+        input.setBackgroundTintList(ColorStateList.valueOf(accent));
+        add.addView(input, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView install = pill(from, I18n.tr("Paste"), accent, Color.WHITE, density, padH, padV);
+        LinearLayout.LayoutParams installParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        installParams.setMarginStart(padH);
+        add.addView(install, installParams);
+        content.addView(add);
+
+        LinearLayout browse = new LinearLayout(from);
+        browse.setPadding(0, padV, 0, 0);
+        TextView chip = pill(from, "Open VSX \u2197", blend(colors[0], text), text,
+                density, Math.round(14 * density), Math.round(8 * density));
+        chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        chip.setOnClickListener(v -> from.startActivity(new android.content.Intent(
+                android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://open-vsx.org/search?q=icon-theme"))));
+        browse.addView(chip);
+        content.addView(browse);
+
+        TextView status = new TextView(from);
+        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        status.setTextColor(secondary);
+        status.setPadding(0, padV / 2, 0, padV / 2);
+        content.addView(status);
+
+        LinearLayout grid = new LinearLayout(from);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        content.addView(grid);
+
+        Runnable[] refresh = new Runnable[1];
+        refresh[0] = () -> fillThemeGrid(from, grid, colors, refresh[0]);
+        refresh[0].run();
+
+        // With nothing typed the button pastes the clipboard, with a link in the field it installs it.
+        input.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                install.setText(I18n.tr(s.toString().trim().isEmpty() ? "Paste" : "Install"));
+            }
+        });
+        install.setOnClickListener(v -> {
+            String link = input.getText().toString().trim();
+            if (link.isEmpty()) {
+                android.content.ClipData clip = ((android.content.ClipboardManager) from
+                        .getSystemService(Context.CLIPBOARD_SERVICE)).getPrimaryClip();
+                if (clip != null && clip.getItemCount() > 0 && clip.getItemAt(0).getText() != null) {
+                    input.setText(clip.getItemAt(0).getText().toString().trim());
+                }
+                return;
+            }
+            install.setEnabled(false);
+            status.setText(I18n.tr("Installing..."));
+            new Thread(() -> {
+                String error = null;
+                String id = null;
+                try {
+                    id = IconThemeInstaller.install(link, FileIcons.root());
+                } catch (java.io.IOException | RuntimeException e) {
+                    error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                }
+                String failure = error;
+                String saved = id;
+                from.runOnUiThread(() -> {
+                    install.setEnabled(true);
+                    if (failure != null) {
+                        status.setText(I18n.f("Could not install the theme: %1$s", failure));
+                        return;
+                    }
+                    status.setText("");
+                    input.setText("");
+                    // A new theme only joins the list. The theme in use stays, unless this install replaced its files.
+                    if (saved.equals(Features.text(FILE_ICON_THEME, ""))) {
+                        FileIcons.use(new File(FileIcons.root(), saved));
+                        markThemeChanged();
+                    }
+                    refresh[0].run();
+                });
+            }).start();
+        });
+
+        TextView hint = new TextView(from);
+        hint.setText(I18n.tr("Choose the icons for files and folders. Add more themes with a link from Open VSX."));
+        hint.setTextColor(secondary);
+        hint.setTextSize(14);
+        hint.setPadding(padH, padV, padH, padV);
+        ScrollView scroll = new ScrollView(from);
+        scroll.addView(content);
+        LinearLayout column = new LinearLayout(from);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.addView(hint);
+        column.addView(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        showOnPage(from, column, 0);
+    }
+
+    /**
+     * Puts a layout in place of the empty list of the Settings page, which keeps the app's toolbar, back button and
+     * transition. The list is built a little after the page, so this waits for it.
+     */
+    private static void showOnPage(Activity from, View column, int attempt) {
+        ViewGroup root = from.findViewById(android.R.id.content);
+        View list = root == null ? null : root.findViewById(
+                from.getResources().getIdentifier("recycler_view", "id", from.getPackageName()));
+        if (list == null || !(list.getParent() instanceof ViewGroup)) {
+            if (attempt < 20 && root != null) root.postDelayed(() -> showOnPage(from, column, attempt + 1), 50);
+            return;
+        }
+        ViewGroup parent = (ViewGroup) list.getParent();
+        list.setVisibility(View.GONE);
+        column.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), list.getPaddingBottom());
+        parent.addView(column, parent.indexOfChild(list) + 1, list.getLayoutParams());
+    }
+
+    /** Fills the grid with the card of the app's icons and the card of each saved theme, two to a row. */
+    private static void fillThemeGrid(Activity from, LinearLayout grid, int[] colors, Runnable refresh) {
+        grid.removeAllViews();
+        float density = from.getResources().getDisplayMetrics().density;
+        boolean light = (from.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                != Configuration.UI_MODE_NIGHT_YES;
+        List<SavedTheme> saved = SavedTheme.list(FileIcons.root());
+        String active = Features.text(FILE_ICON_THEME, "");
+        boolean known = false;
+        for (SavedTheme theme : saved) known |= theme.id.equals(active);
+        int icon = Math.round(28 * density);
+
+        List<View> cards = new ArrayList<>();
+        // The app's own icons: a blue folder and gray files, as its file list draws them.
+        List<Drawable> own = new ArrayList<>();
+        for (int i = 0; i < SAMPLES.length; i++) {
+            boolean folder = i < 3;
+            Drawable drawable = from.getDrawable(from.getResources().getIdentifier(
+                    folder ? "ic_file_directory_fill_24" : "ic_file_24", "drawable", from.getPackageName()));
+            if (drawable != null) {
+                drawable = drawable.mutate();
+                drawable.setTint(folder ? 0xFF54AEFF : 0xFF8B949E);
+            }
+            own.add(drawable);
+        }
+        cards.add(themeCard(from, colors, I18n.tr("GitHub's icons"), I18n.tr("Default"), null, own, !known,
+                v -> chooseTheme(from, null, refresh), null));
+
+        for (SavedTheme theme : saved) {
+            List<Drawable> previews = new ArrayList<>();
+            for (String[] sample : SAMPLES) {
+                Bitmap bitmap = FileIcons.preview(theme.dir, sample[0], sample[1].equals("d"), light, icon);
+                previews.add(bitmap == null ? null : new BitmapDrawable(from.getResources(), bitmap));
+            }
+            File logoFile = theme.logo();
+            Bitmap logo = logoFile == null ? null : BitmapFactory.decodeFile(logoFile.getPath());
+            cards.add(themeCard(from, colors, theme.displayName,
+                    theme.publisher(), logo, previews,
+                    theme.id.equals(active), v -> chooseTheme(from, theme, refresh), v -> {
+                        confirmDelete(from, colors, theme, logo, refresh);
+                        return true;
+                    }));
+        }
+
+        int gap = Math.round(12 * density);
+        for (int i = 0; i < cards.size(); i += 2) {
+            LinearLayout row = new LinearLayout(from);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int j = 0; j < 2; j++) {
+                View card = i + j < cards.size() ? cards.get(i + j) : new View(from);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                if (j == 1) params.setMarginStart(gap);
+                row.addView(card, params);
+            }
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            rowParams.bottomMargin = gap;
+            grid.addView(row, rowParams);
+        }
+    }
+
+    /** Asks, in a card at the bottom of the screen, whether to remove a saved theme from the phone. */
+    private static void confirmDelete(Activity from, int[] colors, SavedTheme theme, Bitmap logo, Runnable refresh) {
+        float density = from.getResources().getDisplayMetrics().density;
+        int pad = Math.round(24 * density);
+        Dialog dialog = new Dialog(from);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+        LinearLayout card = new LinearLayout(from);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(pad, pad, pad, pad);
+        GradientDrawable shape = new GradientDrawable();
+        shape.setCornerRadius(28 * density);
+        shape.setColor(blend(colors[0], colors[1]));
+        card.setBackground(shape);
+
+        LinearLayout head = new LinearLayout(from);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        if (logo != null) {
+            ImageView mark = new ImageView(from);
+            mark.setImageBitmap(logo);
+            int side = Math.round(40 * density);
+            LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(side, side);
+            markParams.setMarginEnd(Math.round(14 * density));
+            head.addView(mark, markParams);
+        }
+        LinearLayout names = new LinearLayout(from);
+        names.setOrientation(LinearLayout.VERTICAL);
+        TextView name = new TextView(from);
+        name.setText(theme.displayName);
+        name.setTextColor(colors[1]);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        names.addView(name);
+        for (String detail : new String[]{theme.name, I18n.f("%1$d of %2$d icons mapped", theme.mapped, theme.total)}) {
+            TextView line = new TextView(from);
+            line.setText(detail);
+            line.setTextColor(colors[2]);
+            line.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            names.addView(line);
+        }
+        head.addView(names, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(head);
+
+
+        LinearLayout buttons = new LinearLayout(from);
+        buttons.setGravity(Gravity.END);
+        buttons.setPadding(0, Math.round(20 * density), 0, 0);
+        int padH = Math.round(20 * density);
+        int padV = Math.round(10 * density);
+        TextView cancel = pill(from, I18n.tr("Cancel"), Color.TRANSPARENT, colors[1], density, padH, padV);
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        TextView delete = pill(from, I18n.tr("Delete"), 0xFFD1242F, Color.WHITE, density, padH, padV);
+        delete.setOnClickListener(v -> {
+            dialog.dismiss();
+            deleteTheme(from, theme, refresh);
+        });
+        buttons.addView(cancel);
+        LinearLayout.LayoutParams deleteParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        deleteParams.setMarginStart(Math.round(8 * density));
+        buttons.addView(delete, deleteParams);
+        card.addView(buttons);
+
+        dialog.setContentView(card);
+        android.view.Window window = dialog.getWindow();
+        window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        window.setGravity(Gravity.BOTTOM);
+        window.setLayout(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        android.view.WindowManager.LayoutParams params = window.getAttributes();
+        params.horizontalMargin = 0;
+        params.y = Math.round(16 * density);
+        params.dimAmount = 0.6f;
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        window.setAttributes(params);
+        dialog.show();
+    }
+
+    /** Switches to a saved theme, or to the app's icons for null. */
+    private static void chooseTheme(Activity from, SavedTheme theme, Runnable refresh) {
+        String id = theme == null ? "" : theme.id;
+        if (id.equals(Features.text(FILE_ICON_THEME, ""))) return;
+        Features.setText(FILE_ICON_THEME, id);
+        FileIcons.use(theme == null ? null : theme.dir);
+        refreshSummary(FILE_ICON_THEME);
+        markThemeChanged();
+        refresh.run();
+    }
+
+    /** Removes a saved theme from the phone. */
+    private static void deleteTheme(Activity from, SavedTheme theme, Runnable refresh) {
+        if (theme.id.equals(Features.text(FILE_ICON_THEME, ""))) chooseTheme(from, null, () -> { });
+        IconThemeInstaller.deleteTree(theme.dir);
+        refresh.run();
+    }
+
+    /**
+     * One card of the grid: a panel with the preview icons, then the name with the logo of the extension and a line under it.
+     * The chosen card has an accent border and a check on its panel.
+     */
+    private static View themeCard(Activity from, int[] colors, String title, String subtitle, Bitmap logo,
+            List<Drawable> icons, boolean chosen, View.OnClickListener tap, View.OnLongClickListener hold) {
+        float density = from.getResources().getDisplayMetrics().density;
+        int surface = colors[0];
+        int text = colors[1];
+        int secondary = colors[2];
+        int accent = colors[3];
+        int pad = Math.round(8 * density);
+
+        LinearLayout card = new LinearLayout(from);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(pad, pad, pad, pad);
+        GradientDrawable frame = new GradientDrawable();
+        frame.setCornerRadius(24 * density);
+        frame.setColor(Color.TRANSPARENT);
+        frame.setStroke(Math.round(2 * density), chosen ? accent : Color.TRANSPARENT);
+        card.setBackground(frame);
+        card.setOnClickListener(tap);
+        if (hold != null) card.setOnLongClickListener(hold);
+
+        // The panel is the sheet's color with a little of the text color over it.
+        FrameLayout panel = new FrameLayout(from);
+        GradientDrawable panelShape = new GradientDrawable();
+        panelShape.setCornerRadius(18 * density);
+        panelShape.setColor(blend(surface, text));
+        panel.setBackground(panelShape);
+        LinearLayout previews = new LinearLayout(from);
+        previews.setOrientation(LinearLayout.VERTICAL);
+        previews.setGravity(Gravity.CENTER);
+        previews.setPadding(0, Math.round(14 * density), 0, Math.round(14 * density));
+        int icon = Math.round(28 * density);
+        for (int row = 0; row < 2; row++) {
+            LinearLayout line = new LinearLayout(from);
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            for (int column = 0; column < 3; column++) {
+                ImageView view = new ImageView(from);
+                Drawable drawable = icons.get(row * 3 + column);
+                if (drawable != null) view.setImageDrawable(drawable);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, icon, 1f);
+                params.topMargin = row == 1 ? Math.round(14 * density) : 0;
+                line.addView(view, params);
+            }
+            previews.addView(line);
+        }
+        panel.addView(previews);
+        if (chosen) {
+            TextView check = new TextView(from);
+            check.setText("\u2713");
+            check.setTextColor(Color.WHITE);
+            check.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            check.setGravity(Gravity.CENTER);
+            GradientDrawable badge = new GradientDrawable();
+            badge.setShape(GradientDrawable.OVAL);
+            badge.setColor(accent);
+            check.setBackground(badge);
+            int size = Math.round(24 * density);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.END);
+            params.setMargins(0, Math.round(6 * density), Math.round(6 * density), 0);
+            panel.addView(check, params);
+        }
+        card.addView(panel);
+
+        LinearLayout name = new LinearLayout(from);
+        name.setOrientation(LinearLayout.HORIZONTAL);
+        name.setGravity(Gravity.CENTER_VERTICAL);
+        name.setPadding(Math.round(4 * density), Math.round(10 * density), 0, 0);
+        if (logo != null) {
+            ImageView mark = new ImageView(from);
+            mark.setImageBitmap(logo);
+            mark.setClipToOutline(true);
+            mark.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 5 * density);
+                }
+            });
+            LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(Math.round(20 * density), Math.round(20 * density));
+            markParams.setMarginEnd(Math.round(8 * density));
+            name.addView(mark, markParams);
+        }
+        TextView heading = new TextView(from);
+        heading.setText(title);
+        heading.setTextColor(text);
+        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        heading.setSingleLine(true);
+        heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.addView(heading, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(name);
+
+        TextView line = new TextView(from);
+        line.setText(chosen && hold == null ? I18n.tr("In use") : subtitle);
+        line.setTextColor(secondary);
+        line.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        line.setPadding(Math.round(4 * density), Math.round(2 * density), 0, 0);
+        card.addView(line);
+        return card;
+    }
+
+    /** A rounded button: filled with [fill] unless it is 0, in which case it is plain text. */
+    private static TextView pill(Context context, String label, int fill, int color, float density, int padH, int padV) {
+        TextView button = new TextView(context);
+        button.setText(label);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        button.setTextColor(color);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(padH, padV, padH, padV);
+        if (fill != 0) {
+            GradientDrawable shape = new GradientDrawable();
+            shape.setColor(fill);
+            shape.setCornerRadius(12 * density);
+            button.setBackground(shape);
+        }
+        return button;
+    }
+
     /** The sheet of what the Home header shows: Username, Name, or Home. */
     private static void openHomeHeaderText() {
         Activity from = activity.get();
@@ -348,6 +819,7 @@ final class ChoiceSheets {
         if (DOWNLOAD_LOCATION.equals(key)) return NativeAssetDownload.location();
         if (OVERRIDE_TAB_WIDTH.equals(key)) return spaces(MarkdownSettings.pickedTabWidth());
         if (PIN_RECENT_BRANCHES.equals(key)) return recent(BranchOrder.recentCount());
+        if (FILE_ICON_THEME.equals(key)) return fileIconThemeName();
         if (HOME_HEADER_TEXT.equals(key)) {
             String mode = HomeHeaderText.mode();
             if (HomeHeaderText.MODE_NAME.equals(mode)) return I18n.tr("Name");

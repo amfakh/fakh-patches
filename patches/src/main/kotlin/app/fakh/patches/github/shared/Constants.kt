@@ -192,4 +192,7 @@ object Constants {
         "fakh_download_count", "Show download count for assets", "Files and downloads", restart = false,
         group = "Download count",
     )
+    val FILE_ICON_THEME = Feature(
+        "fakh_file_icon_theme", "File icon theme", "Files and downloads", group = "Icons",
+    )
 }

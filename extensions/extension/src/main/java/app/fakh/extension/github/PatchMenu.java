@@ -47,6 +47,10 @@ public final class PatchMenu {
     public static boolean build(Object screen, Context context) {
         String page = page(context);
         if (page == null) return false;
+        if (ChoiceSheets.FILE_ICON_THEME_PAGE.equals(page)) {
+            ChoiceSheets.buildThemePage(MaterialYou.activity(context));
+            return true;
+        }
         try {
             Method row = helper("fakhRow");
             if (page.isEmpty()) {
@@ -107,9 +111,13 @@ public final class PatchMenu {
 
     /** Opens the page of the row {@code key} over the current screen. */
     static void open(Context context, String key) {
+        openPage(context, key.substring(OPENS.length()));
+    }
+
+    /** Opens the page named {@code page} over the current screen. */
+    static void openPage(Context context, String page) {
         try {
-            Intent intent = new Intent(context, Class.forName(SETTINGS_ACTIVITY))
-                    .putExtra(PAGE, key.substring(OPENS.length()));
+            Intent intent = new Intent(context, Class.forName(SETTINGS_ACTIVITY)).putExtra(PAGE, page);
             if (MaterialYou.activity(context) == null) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
         } catch (ClassNotFoundException error) {
