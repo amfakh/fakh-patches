@@ -31,6 +31,7 @@ packages=(
   linkedin:com.linkedin.android
   radio:com.appmind.radios.id
   smartlife:com.tuya.smartlife
+  todaii:mobi.eup.jpnews
   tuya:com.tuya.smart
   warunglife:com.neopawstudio.warunglife
   windy:com.windyty.android

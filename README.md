@@ -37,7 +37,7 @@ Each app has its own README with the full patch list.
 | SYNC by Krisbow | `com.kawanlama.smartklic` | `3.1.2` | XAPK from APKPure | [apps/smartlife](apps/smartlife/README.md) |
 | Todaii Super | `com.eup.todaiisuper` | `1.1.5` | XAPK from APKPure | [apps/todaiisuper](apps/todaiisuper/README.md) |
 | Todaii: Learn German A1-C1 | `mobi.eup.easygerman` | `2.8.2`, `2.8.3` | XAPK from APKPure | [apps/todaiigerman](apps/todaiigerman/README.md) |
-| Todaii: Learn Japanese N5-N1 | `mobi.eup.jpnews` | `5.6.0` | APKM from APKMirror | [apps/todaii](apps/todaii/README.md) |
+| Todaii: Learn Japanese N5-N1 | `mobi.eup.jpnews` | `5.6.1` | APKM from APKMirror | [apps/todaii](apps/todaii/README.md) |
 | Tuya Smart | `com.tuya.smart` | `7.12.3-870`, `7.12.6-872`, `7.13.0-875`, `7.13.3-877` | APKM from APKMirror | [apps/smartlife](apps/smartlife/README.md) |
 | Warung Life Simulator | `com.neopawstudio.warunglife` | `1.3` | APKS from APKCube | [apps/warunglife](apps/warunglife/README.md) |
 | Windy | `com.windyty.android` | `51.3.2`, `51.4.4` | APKM from APKMirror | [apps/windy](apps/windy/README.md) |
