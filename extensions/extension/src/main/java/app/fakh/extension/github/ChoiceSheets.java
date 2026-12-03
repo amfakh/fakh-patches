@@ -558,8 +558,17 @@ final class ChoiceSheets {
         }
         ViewGroup parent = (ViewGroup) list.getParent();
         list.setVisibility(View.GONE);
-        column.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), list.getPaddingBottom());
+        column.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), 0);
+        // The list's bottom padding goes inside the scrolling part, so the grid still shows under the system bars.
+        View scroll = column.findViewWithTag(PAGE_TAG);
+        if (scroll instanceof ViewGroup) {
+            ((ViewGroup) scroll).setClipToPadding(false);
+            scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(), scroll.getPaddingRight(),
+                    Math.max(scroll.getPaddingBottom(), list.getPaddingBottom()));
+        }
         parent.addView(column, parent.indexOfChild(list) + 1, list.getLayoutParams());
+        // A restart bar drawn before the column was there padded the hidden list; it pads the column now.
+        column.post(() -> MaterialYou.refreshRestartBar(from));
     }
 
     /** Fills the grid with the card of the app's icons and the card of each saved theme, two to a row. */

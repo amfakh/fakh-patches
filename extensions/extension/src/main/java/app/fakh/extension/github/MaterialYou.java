@@ -577,6 +577,11 @@ public final class MaterialYou {
         keepRestartBar(activity);
     }
 
+    /** Draws the restart bar again, when a change waits for a restart, so it pads what the screen shows now. */
+    static void refreshRestartBar(Activity activity) {
+        if (restartPending) keepRestartBar(activity);
+    }
+
     /** Draws the restart bar over a Settings screen and pads its list, so the last row can scroll above the bar. */
     private static void keepRestartBar(Activity activity) {
         ViewGroup root = activity.findViewById(android.R.id.content);
@@ -592,9 +597,14 @@ public final class MaterialYou {
             // A page of the extension hides the list and scrolls its own column.
             if (list != null && list.getVisibility() == View.GONE) list = root.findViewWithTag(ChoiceSheets.PAGE_TAG);
             if (list == null) return;
+            // How far the bar reaches into the list, from the list's own bottom, which may end above the navigation bar.
+            int[] listAt = new int[2];
+            int[] barAt = new int[2];
+            list.getLocationInWindow(listAt);
+            bar.getLocationInWindow(barAt);
             list.setClipToPadding(false);
             list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(),
-                    Math.max(list.getPaddingBottom(), root.getHeight() - bar.getTop()));
+                    Math.max(list.getPaddingBottom(), listAt[1] + list.getHeight() - barAt[1]));
         });
     }
 
