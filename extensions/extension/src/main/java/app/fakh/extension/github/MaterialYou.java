@@ -526,6 +526,9 @@ public final class MaterialYou {
 
             @Override
             public void onActivityResumed(Activity activity) {
+                // A recreated screen gets the system's white scrim behind the three-button navigation bar, which a
+                // cold start does not have; the page's own background shows there instead.
+                activity.getWindow().setNavigationBarContrastEnforced(false);
                 // The palettes were built for the mode the process started in; the other mode needs a restart.
                 if (startedDark != null && startedDark != app.fakh.extension.shared.MaterialYou.night(activity)
                         && !CodeThemes.choice(false).equals(CodeThemes.choice(true))) {
