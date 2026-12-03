@@ -230,7 +230,7 @@ final class ChoiceSheets {
      * The colors a sheet is drawn in: the raised surface of the app's own sheets, then the primary and secondary text
      * and the accent.
      */
-    private static int[] colors(Activity from) {
+    static int[] colors(Activity from) {
         TypedArray theme = from.obtainStyledAttributes(new int[] {android.R.attr.colorBackground,
                 android.R.attr.textColorPrimary, android.R.attr.textColorSecondary, android.R.attr.colorAccent});
         int raised = from.getResources().getIdentifier("backgroundElevatedPrimary", "color", from.getPackageName());
@@ -242,7 +242,7 @@ final class ChoiceSheets {
     }
 
     /** Sets the summary of the row [key] to what it should show now. */
-    private static void refreshSummary(String key) {
+    static void refreshSummary(String key) {
         try {
             WeakReference<Object> row = rows.get(key);
             if (row == null || row.get() == null) return;
@@ -310,24 +310,19 @@ final class ChoiceSheets {
     }
 
     /** The first color with a little of the second over it. */
-    private static int blend(int base, int over) {
+    static int blend(int base, int over) {
         return Color.rgb((Color.red(base) * 92 + Color.red(over) * 8) / 100,
                 (Color.green(base) * 92 + Color.green(over) * 8) / 100,
                 (Color.blue(base) * 92 + Color.blue(over) * 8) / 100);
     }
 
     /** The name of the icon theme in use, or Off. */
-    private static String fileIconThemeName() {
+    static String fileIconThemeName() {
         String id = Features.text(FILE_ICON_THEME, "");
         SavedTheme theme = id.isEmpty() ? null : SavedTheme.read(new File(FileIcons.root(), id));
         return theme == null ? I18n.tr("Off") : theme.displayName;
     }
 
-    /** Offers a restart, since icons already handed out keep the old theme until then. */
-    private static void markThemeChanged() {
-        Activity from = activity.get();
-        if (from != null) MaterialYou.showRestartBar(from);
-    }
 
     /** The files and folders a card shows the icons of, in the order of the grid. */
     private static final String[][] SAMPLES = {
@@ -335,15 +330,21 @@ final class ChoiceSheets {
             {"package.json", "f"}, {"tsconfig.json", "f"}, {"build.gradle", "f"},
     };
 
+    /** Installs the extension a link points to and returns the id of its folder. */
+    interface Installer {
+        String install(String link) throws java.io.IOException;
+    }
+
     /**
-     * The sheet of the file icon theme: the link of an extension on open-vsx.org to save, and a grid of the themes
-     * saved on the phone, each a card with a preview of its icons and how many of them the names of files and folders
-     * can pick. The first card is the app's own icons. A tap chooses a card, a long press offers to delete it.
+     * The field for the link of an extension, with a button that pastes the clipboard while the field is empty and
+     * installs the link once it holds one, a shortcut to search Open VSX, and a line for the outcome.
+     *
+     * @param search    The Open VSX search the shortcut opens.
+     * @param installer What installs a link, off the main thread.
+     * @param installed What runs on the main thread with the id of an installed extension, and returns the line to show.
      */
-    static void buildThemePage(Activity from) {
-        if (from == null) return;
-        activity = new WeakReference<>(from);
-        int[] colors = colors(from);
+    static View linkInput(Activity from, int[] colors, String search, Installer installer,
+            java.util.function.Function<String, String> installed) {
         int text = colors[1];
         int secondary = colors[2];
         int accent = colors[3];
@@ -353,8 +354,6 @@ final class ChoiceSheets {
 
         LinearLayout content = new LinearLayout(from);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(padH, 0, padH, padV);
-
         LinearLayout add = new LinearLayout(from);
         add.setOrientation(LinearLayout.HORIZONTAL);
         add.setGravity(Gravity.CENTER_VERTICAL);
@@ -385,7 +384,7 @@ final class ChoiceSheets {
                 density, Math.round(14 * density), Math.round(8 * density));
         chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         chip.setOnClickListener(v -> from.startActivity(new android.content.Intent(
-                android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://open-vsx.org/search?q=icon-theme"))));
+                android.content.Intent.ACTION_VIEW, android.net.Uri.parse(search))));
         browse.addView(chip);
         content.addView(browse);
 
@@ -394,14 +393,6 @@ final class ChoiceSheets {
         status.setTextColor(secondary);
         status.setPadding(0, padV / 2, 0, padV / 2);
         content.addView(status);
-
-        LinearLayout grid = new LinearLayout(from);
-        grid.setOrientation(LinearLayout.VERTICAL);
-        content.addView(grid);
-
-        Runnable[] refresh = new Runnable[1];
-        refresh[0] = () -> fillThemeGrid(from, grid, colors, refresh[0]);
-        refresh[0].run();
 
         // With nothing typed the button pastes the clipboard, with a link in the field it installs it.
         input.addTextChangedListener(new android.text.TextWatcher() {
@@ -434,7 +425,7 @@ final class ChoiceSheets {
                 String error = null;
                 String id = null;
                 try {
-                    id = IconThemeInstaller.install(link, FileIcons.root());
+                    id = installer.install(link);
                 } catch (java.io.IOException | RuntimeException e) {
                     error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
                 }
@@ -446,7 +437,6 @@ final class ChoiceSheets {
                         status.setText(I18n.f("Could not install the theme: %1$s", failure));
                         return;
                     }
-                    status.setText("");
                     input.setText("");
                     // A new theme only joins the list. The theme in use stays, unless this install replaced its files.
                     if (saved.equals(Features.text(FILE_ICON_THEME, ""))) {
@@ -457,13 +447,25 @@ final class ChoiceSheets {
                 });
             }).start();
         });
+        return content;
+    }
 
+    /** Shows a page of a hint over a scrolling column of [parts], in place of the Settings list. */
+    static void showPage(Activity from, String hintText, View... parts) {
+        float density = from.getResources().getDisplayMetrics().density;
+        int padH = Math.round(16 * density);
+        int padV = Math.round(12 * density);
+        LinearLayout content = new LinearLayout(from);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(padH, 0, padH, padV);
+        for (View part : parts) content.addView(part);
         TextView hint = new TextView(from);
-        hint.setText(I18n.tr("Choose the icons for files and folders. Add more themes with a link from Open VSX."));
-        hint.setTextColor(secondary);
+        hint.setText(hintText);
+        hint.setTextColor(colors(from)[2]);
         hint.setTextSize(14);
         hint.setPadding(padH, padV, padH, padV);
         ScrollView scroll = new ScrollView(from);
+        scroll.setTag(PAGE_TAG);
         scroll.addView(content);
         LinearLayout column = new LinearLayout(from);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -491,7 +493,7 @@ final class ChoiceSheets {
     }
 
     /** Fills the grid with the card of the app's icons and the card of each saved theme, two to a row. */
-    private static void fillThemeGrid(Activity from, LinearLayout grid, int[] colors, Runnable refresh) {
+    static void fillThemeGrid(Activity from, LinearLayout grid, int[] colors, Runnable refresh) {
         grid.removeAllViews();
         float density = from.getResources().getDisplayMetrics().density;
         boolean light = (from.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -515,8 +517,9 @@ final class ChoiceSheets {
             }
             own.add(drawable);
         }
-        cards.add(themeCard(from, colors, I18n.tr("GitHub's icons"), I18n.tr("Default"), null, own, !known,
-                v -> chooseTheme(from, null, refresh), null));
+        int panel = blend(colors[0], colors[1]);
+        cards.add(themeCard(from, colors, I18n.tr("GitHub's icons"), I18n.tr("Default"), null, iconPreview(from, own),
+                panel, !known, v -> chooseTheme(from, null, refresh), null));
 
         for (SavedTheme theme : saved) {
             List<Drawable> previews = new ArrayList<>();
@@ -527,14 +530,19 @@ final class ChoiceSheets {
             File logoFile = theme.logo();
             Bitmap logo = logoFile == null ? null : BitmapFactory.decodeFile(logoFile.getPath());
             cards.add(themeCard(from, colors, theme.displayName,
-                    theme.publisher(), logo, previews,
+                    theme.publisher(), logo, iconPreview(from, previews), panel,
                     theme.id.equals(active), v -> chooseTheme(from, theme, refresh), v -> {
                         confirmDelete(from, colors, theme, logo, refresh);
                         return true;
                     }));
         }
 
-        int gap = Math.round(12 * density);
+        addCardRows(from, grid, cards);
+    }
+
+    /** Adds cards to a grid, two to a row. */
+    static void addCardRows(Activity from, LinearLayout grid, List<View> cards) {
+        int gap = Math.round(12 * from.getResources().getDisplayMetrics().density);
         for (int i = 0; i < cards.size(); i += 2) {
             LinearLayout row = new LinearLayout(from);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -645,12 +653,36 @@ final class ChoiceSheets {
         refresh.run();
     }
 
+    /** The six icons of an icon theme card, in two rows of three. */
+    private static View iconPreview(Activity from, List<Drawable> icons) {
+        float density = from.getResources().getDisplayMetrics().density;
+        LinearLayout previews = new LinearLayout(from);
+        previews.setOrientation(LinearLayout.VERTICAL);
+        previews.setGravity(Gravity.CENTER);
+        previews.setPadding(0, Math.round(14 * density), 0, Math.round(14 * density));
+        int icon = Math.round(28 * density);
+        for (int row = 0; row < 2; row++) {
+            LinearLayout line = new LinearLayout(from);
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            for (int column = 0; column < 3; column++) {
+                ImageView view = new ImageView(from);
+                Drawable drawable = icons.get(row * 3 + column);
+                if (drawable != null) view.setImageDrawable(drawable);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, icon, 1f);
+                params.topMargin = row == 1 ? Math.round(14 * density) : 0;
+                line.addView(view, params);
+            }
+            previews.addView(line);
+        }
+        return previews;
+    }
+
     /**
-     * One card of the grid: a panel with the preview icons, then the name with the logo of the extension and a line under it.
+     * One card of the grid: a panel with a preview, then the name with the logo of the extension and a line under it.
      * The chosen card has an accent border and a check on its panel.
      */
-    private static View themeCard(Activity from, int[] colors, String title, String subtitle, Bitmap logo,
-            List<Drawable> icons, boolean chosen, View.OnClickListener tap, View.OnLongClickListener hold) {
+    static View themeCard(Activity from, int[] colors, String title, String subtitle, Bitmap logo,
+            View preview, int panelColor, boolean chosen, View.OnClickListener tap, View.OnLongClickListener hold) {
         float density = from.getResources().getDisplayMetrics().density;
         int surface = colors[0];
         int text = colors[1];
@@ -673,27 +705,10 @@ final class ChoiceSheets {
         FrameLayout panel = new FrameLayout(from);
         GradientDrawable panelShape = new GradientDrawable();
         panelShape.setCornerRadius(18 * density);
-        panelShape.setColor(blend(surface, text));
+        panelShape.setColor(panelColor);
+        panelShape.setStroke(Math.round(density), (text & 0xFFFFFF) | 0x33000000);
         panel.setBackground(panelShape);
-        LinearLayout previews = new LinearLayout(from);
-        previews.setOrientation(LinearLayout.VERTICAL);
-        previews.setGravity(Gravity.CENTER);
-        previews.setPadding(0, Math.round(14 * density), 0, Math.round(14 * density));
-        int icon = Math.round(28 * density);
-        for (int row = 0; row < 2; row++) {
-            LinearLayout line = new LinearLayout(from);
-            line.setOrientation(LinearLayout.HORIZONTAL);
-            for (int column = 0; column < 3; column++) {
-                ImageView view = new ImageView(from);
-                Drawable drawable = icons.get(row * 3 + column);
-                if (drawable != null) view.setImageDrawable(drawable);
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, icon, 1f);
-                params.topMargin = row == 1 ? Math.round(14 * density) : 0;
-                line.addView(view, params);
-            }
-            previews.addView(line);
-        }
-        panel.addView(previews);
+        panel.addView(preview);
         if (chosen) {
             TextView check = new TextView(from);
             check.setText("\u2713");
@@ -748,7 +763,7 @@ final class ChoiceSheets {
     }
 
     /** A rounded button: filled with [fill] unless it is 0, in which case it is plain text. */
-    private static TextView pill(Context context, String label, int fill, int color, float density, int padH, int padV) {
+    static TextView pill(Context context, String label, int fill, int color, float density, int padH, int padV) {
         TextView button = new TextView(context);
         button.setText(label);
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
