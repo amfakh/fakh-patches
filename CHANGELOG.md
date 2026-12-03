@@ -3,7 +3,7 @@
 ### New Features
 
 * **GitHub:** add Start page to open on Issues or Pull requests ([b93ee7c](https://github.com/amfakh/fakh-patches/commit/b93ee7cfdd1273d8b9ce915d4c4d35c7b9c8294b)), closes [#28](https://github.com/amfakh/fakh-patches/issues/28)
-* **GitHub:** add File icon theme with a saved themes library ([16539cf](https://github.com/amfakh/fakh-patches/commit/16539cf1c14f31b1e897edf31fe196b1567bffb6)), closes [#26](https://github.com/amfakh/fakh-patches/issues/26)
+* **GitHub:** add File icon theme to use icon themes from Open VSX, with a saved themes library ([16539cf](https://github.com/amfakh/fakh-patches/commit/16539cf1c14f31b1e897edf31fe196b1567bffb6)), closes [#26](https://github.com/amfakh/fakh-patches/issues/26)
 
 ### Bug Fixes
 
