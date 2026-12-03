@@ -484,8 +484,13 @@ final class ChoiceSheets {
         from.recreate();
     }
 
-    /** Shows a page of a hint over a scrolling column of [parts], in place of the Settings list. */
-    static void showPage(Activity from, String hintText, View... parts) {
+    /**
+     * Shows a page of a hint, then a fixed part that stays in view, then a scrolling column of [parts], in place of the
+     * Settings list.
+     *
+     * @param fixed What stays under the hint while the rest scrolls, or null.
+     */
+    static void showPage(Activity from, String hintText, View fixed, View... parts) {
         float density = from.getResources().getDisplayMetrics().density;
         int padH = Math.round(16 * density);
         int padV = Math.round(12 * density);
@@ -516,6 +521,10 @@ final class ChoiceSheets {
         LinearLayout column = new LinearLayout(from);
         column.setOrientation(LinearLayout.VERTICAL);
         column.addView(hint);
+        if (fixed != null) {
+            fixed.setPadding(padH, 0, padH, 0);
+            column.addView(fixed);
+        }
         column.addView(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         showOnPage(from, column, 0);
     }

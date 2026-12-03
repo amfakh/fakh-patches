@@ -62,18 +62,21 @@ final class ThemePage {
         int[] colors = ChoiceSheets.colors(from);
         LinearLayout sections = new LinearLayout(from);
         sections.setOrientation(LinearLayout.VERTICAL);
+        // The link field and the tabs stay in view; the grid under them scrolls.
+        LinearLayout header = new LinearLayout(from);
+        header.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout tabsRow = new LinearLayout(from);
+        tabsRow.setOrientation(LinearLayout.VERTICAL);
         Runnable[] refresh = new Runnable[1];
-        refresh[0] = () -> fill(from, sections, colors, refresh[0]);
+        refresh[0] = () -> fill(from, sections, tabsRow, colors, refresh[0]);
         refresh[0].run();
         String hint = I18n.tr("Add more themes with a link from Open VSX Repository.");
-        if (!Features.has(CodeThemes.KEY) && !Features.has(ChoiceSheets.FILE_ICON_THEME)) {
-            ChoiceSheets.showPage(from, hint, sections);
-            paint(sections);
-            return;
+        if (Features.has(CodeThemes.KEY) || Features.has(ChoiceSheets.FILE_ICON_THEME)) {
+            header.addView(ChoiceSheets.linkInput(from, colors, "https://open-vsx.org/search?q=theme", ThemePage::install,
+                    saved -> installed(from, saved, refresh[0])));
         }
-        View input = ChoiceSheets.linkInput(from, colors, "https://open-vsx.org/search?q=theme", ThemePage::install,
-                saved -> installed(from, saved, refresh[0]));
-        ChoiceSheets.showPage(from, hint, input, sections);
+        header.addView(tabsRow);
+        ChoiceSheets.showPage(from, hint, header, sections);
         paint(sections);
     }
 
@@ -214,8 +217,9 @@ final class ThemePage {
     /** The tab in view: 0 light mode, 1 dark mode, 2 file icons; null until the page opens on the mode in use. */
     private static Integer tab;
 
-    /** Fills the page: a row of tabs, then the grid of the tab in view (Pitch black goes under dark mode). */
-    private static void fill(Activity from, LinearLayout sections, int[] base, Runnable refresh) {
+    /** Fills the page: the row of tabs, which stays in view, and the grid of the tab in view (Pitch black goes under dark mode). */
+    private static void fill(Activity from, LinearLayout sections, LinearLayout tabsRow, int[] base,
+            Runnable refresh) {
         sections.removeAllViews();
         List<CodeThemes.Theme> saved = Features.has(CodeThemes.KEY) ? CodeThemes.list() : new ArrayList<>();
         boolean wallpaper = Features.has(MaterialYou.MATERIAL_YOU) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
@@ -234,7 +238,8 @@ final class ThemePage {
         names.add(I18n.tr("Light mode"));
         names.add(I18n.tr("Dark mode"));
         if (icons) names.add(I18n.tr("File icons"));
-        sections.addView(tabs(from, colors, names, refresh));
+        tabsRow.removeAllViews();
+        tabsRow.addView(tabs(from, colors, names, refresh));
 
         LinearLayout grid = new LinearLayout(from);
         grid.setOrientation(LinearLayout.VERTICAL);
