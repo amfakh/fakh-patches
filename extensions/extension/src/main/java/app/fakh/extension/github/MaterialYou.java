@@ -357,6 +357,7 @@ public final class MaterialYou {
      */
     public static Context wrap(Context base) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return base;
+        if (startedDark == null) startedDark = app.fakh.extension.shared.MaterialYou.night(base);
         watchActivities(base);
         int layout = base.getResources().getConfiguration().screenLayout;
         Configuration override = new Configuration();
@@ -424,6 +425,8 @@ public final class MaterialYou {
     /** The Black setting each activity was created with. */
     private static final Map<Activity, Boolean> CREATED_BLACK = new WeakHashMap<>();
     private static boolean watching;
+    /** Whether the system was in dark mode when the process started, or null before the first activity. */
+    private static Boolean startedDark;
     /** Whether a change waits for a restart, which ends this process and with it the flag. */
     private static boolean restartPending;
 
@@ -442,10 +445,16 @@ public final class MaterialYou {
 
             @Override
             public void onActivityResumed(Activity activity) {
+                // The palettes were built for the mode the process started in; the other mode needs a restart.
+                if (startedDark != null && startedDark != app.fakh.extension.shared.MaterialYou.night(activity)
+                        && !CodeThemes.choice(false).equals(CodeThemes.choice(true))) {
+                    restartPending = true;
+                }
                 Boolean black = CREATED_BLACK.get(activity);
                 if (black != null && black != isAmoled(activity)) {
                     activity.recreate();
-                } else if (restartPending && PatchMenu.SETTINGS_ACTIVITY.equals(activity.getClass().getName())) {
+                } else if (restartPending && (startedDark != app.fakh.extension.shared.MaterialYou.night(activity)
+                        || PatchMenu.SETTINGS_ACTIVITY.equals(activity.getClass().getName()))) {
                     // A new screen is not attached yet, and the bar needs its insets.
                     activity.getWindow().getDecorView().post(() -> keepRestartBar(activity));
                 }
