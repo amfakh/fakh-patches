@@ -10,6 +10,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -106,8 +107,27 @@ public final class RestartBar {
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
         int margin = Math.round(16 * density);
-        params.setMargins(margin, margin, margin, margin + bottom);
+        params.setMargins(margin, margin, margin, margin + Math.max(bottom, bottomInset(root)));
         root.addView(bar, params);
         return bar;
+    }
+
+    /**
+     * How far the navigation bar, its buttons or a taskbar reach over the bottom of a view that is drawn edge to edge;
+     * 0 for a view that ends above them.
+     *
+     * @param view a view attached to its window
+     * @return the overlap in pixels
+     */
+    public static int bottomInset(View view) {
+        WindowInsets insets = view.getRootWindowInsets();
+        if (insets == null) return 0;
+        int bars = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R
+                ? insets.getSystemWindowInsetBottom()
+                : Math.max(insets.getInsets(WindowInsets.Type.navigationBars()).bottom,
+                        insets.getInsets(WindowInsets.Type.tappableElement()).bottom);
+        int[] at = new int[2];
+        view.getLocationInWindow(at);
+        return Math.max(0, bars - (view.getRootView().getHeight() - at[1] - view.getHeight()));
     }
 }
