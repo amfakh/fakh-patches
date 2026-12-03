@@ -1,3 +1,14 @@
+## [2.24.0](https://github.com/amfakh/fakh-patches/compare/v2.23.0...v2.24.0) (2026-12-03)
+
+### New Features
+
+* **GitHub:** add Start page to open on Issues or Pull requests ([b93ee7c](https://github.com/amfakh/fakh-patches/commit/b93ee7cfdd1273d8b9ce915d4c4d35c7b9c8294b)), closes [#28](https://github.com/amfakh/fakh-patches/issues/28)
+* **GitHub:** add File icon theme with a saved themes library ([16539cf](https://github.com/amfakh/fakh-patches/commit/16539cf1c14f31b1e897edf31fe196b1567bffb6)), closes [#26](https://github.com/amfakh/fakh-patches/issues/26)
+
+### Bug Fixes
+
+* Smart Life and Tuya Smart hide the ad banners that Hide ads missed ([ae9306c](https://github.com/amfakh/fakh-patches/commit/ae9306c88ad3bcd58e12117ec8c59f05afc686e6)), closes [#27](https://github.com/amfakh/fakh-patches/issues/27)
+
 ## [2.23.0](https://github.com/amfakh/fakh-patches/compare/v2.22.0...v2.23.0) (2026-12-02)
 
 ### New Features
