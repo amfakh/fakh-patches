@@ -274,10 +274,10 @@ private fun Instruction.isColorLiteral() =
 
 
 /**
- * Lets the extension recolor the app, as the Material You and Pitch black switches say: each switch acts only with the
- * patch that adds it applied.
+ * Lets the extension recolor the app, as the Theme page says: Material You, a color theme and Pitch black each act
+ * only with the patch that adds it applied.
  */
-private val themeColorsPatch = patch {
+internal val themeColorsPatch = patch {
     dependsOn(materialYouResourcePatch, githubSettingsPatch)
     extendWith("extensions/extension.mpe")
 
