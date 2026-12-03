@@ -578,8 +578,10 @@ public final class MaterialYou {
     private static void keepRestartBar(Activity activity) {
         ViewGroup root = activity.findViewById(android.R.id.content);
         if (root == null) return;
+        boolean night = app.fakh.extension.shared.MaterialYou.night(activity);
+        // The theme's accent, or the wallpaper's, in the tone a dark bar takes; null keeps the default blue.
         View bar = RestartBar.keep(activity, navigationBarHeight(root),
-                isMaterialYou(app.fakh.extension.shared.MaterialYou.night(activity)));
+                system(activity, android.R.color.system_accent1_200, night));
         if (bar == null) return;
         bar.post(() -> {
             ViewGroup list = root.findViewById(activity.getResources()

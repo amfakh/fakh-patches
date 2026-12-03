@@ -55,6 +55,17 @@ public final class RestartBar {
      * @return the bar, or null when the activity has no content view
      */
     public static View keep(Activity activity, int bottom, boolean dynamic) {
+        return keep(activity, bottom, dynamic
+                ? MaterialYou.wallpaper(true) ? (Integer) activity.getColor(android.R.color.system_accent1_200) : null
+                : null);
+    }
+
+    /**
+     * Like {@link #keep(Activity, int, boolean)}, with the Restart action in a color of the caller's choosing.
+     *
+     * @param action the color of the Restart action, or null for the default blue
+     */
+    public static View keep(Activity activity, int bottom, Integer action) {
         ViewGroup root = activity.findViewById(android.R.id.content);
         if (root == null) return null;
         View old = root.findViewWithTag(TAG);
@@ -65,8 +76,7 @@ public final class RestartBar {
         // highest surface container in the dark one, so the bar never lights up a dark screen.
         int surface = night ? 0xFF36343B : 0xFF322F35;
         int text = night ? 0xFFE6E0E9 : 0xFFF5EFF7;
-        // The inverse primary of a dark bar is the wallpaper's tone 80, in both themes.
-        int action = MaterialYou.wallpaper(dynamic) ? activity.getColor(android.R.color.system_accent1_200) : 0xFF8AB4F8;
+        int actionColor = action != null ? action : 0xFF8AB4F8;
 
         LinearLayout bar = new LinearLayout(activity);
         bar.setTag(TAG);
@@ -88,7 +98,7 @@ public final class RestartBar {
         restart.setText(I18n.tr("Restart"));
         restart.setTextSize(14);
         restart.setAllCaps(true);
-        restart.setTextColor(action);
+        restart.setTextColor(actionColor);
         restart.setPadding(Math.round(12 * density), Math.round(12 * density), Math.round(12 * density), Math.round(12 * density));
         restart.setOnClickListener(v -> AppRuntime.restart(activity));
         bar.addView(restart);
