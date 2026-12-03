@@ -1,3 +1,18 @@
+## [2.25.0](https://github.com/amfakh/fakh-patches/compare/v2.24.0...v2.25.0) (2026-12-03)
+
+### New Features
+
+* **GitHub:** Custom Themes now covers VS Code color themes as well (not just file icons) via Open VSX ([64c3dca](https://github.com/amfakh/fakh-patches/commit/64c3dcabcf807d557b3a3c80f5c04a7f152893f4))
+* **GitHub:** the Theme page holds light mode, dark mode and file icon themes ([1aba8eb](https://github.com/amfakh/fakh-patches/commit/1aba8ebbf86948f19307a0515e202babe8405bf0))
+* **GitHub:** an Open VSX link installs every theme and icon it holds ([ebeab07](https://github.com/amfakh/fakh-patches/commit/ebeab0724e02a3e0ab00a50f6b6fab44fa905f83))
+* **GitHub:** offer a restart when the phone switches between light and dark ([bfb973a](https://github.com/amfakh/fakh-patches/commit/bfb973a438c581a43b6250533f26e6bb8f921537))
+
+### Bug Fixes
+
+* **GitHub:** Copy diagnostic report no longer closes the app ([fb71ca5](https://github.com/amfakh/fakh-patches/commit/fb71ca50874e54806e51393ae1ff8b7be5310005)), closes [#30](https://github.com/amfakh/fakh-patches/issues/30)
+* **GitHub:** the repository header and release cards follow the theme ([a654252](https://github.com/amfakh/fakh-patches/commit/a65425246efb94441cc15be726bf2406dc5b68eb))
+* GitHub, Smart Life, Tuya Smart, BARDI Smart Home, SYNC by Krisbow, Jira, Confluence, LinkedIn and FOMO Indonesia keep settings sheets and the restart bar above the taskbar ([6372acd](https://github.com/amfakh/fakh-patches/commit/6372acdacf1ffe865308fcf200f82c1245690121)), closes [#29](https://github.com/amfakh/fakh-patches/issues/29)
+
 ## [2.24.0](https://github.com/amfakh/fakh-patches/compare/v2.23.0...v2.24.0) (2026-12-03)
 
 ### New Features
