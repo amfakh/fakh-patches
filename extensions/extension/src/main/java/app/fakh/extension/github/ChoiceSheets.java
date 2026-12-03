@@ -419,6 +419,22 @@ final class ChoiceSheets {
         status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         status.setTextColor(secondary);
         status.setTag("fakh_status");
+        // The line takes room only while it says something.
+        status.setVisibility(View.GONE);
+        status.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                status.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+            }
+        });
         status.setPadding(0, padV / 2, 0, padV / 2);
         content.addView(status);
 
