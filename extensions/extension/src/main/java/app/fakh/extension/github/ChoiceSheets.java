@@ -59,12 +59,16 @@ final class ChoiceSheets {
     static final String PIN_RECENT_BRANCHES = BranchOrder.RECENT_FEATURE;
     static final String FILE_ICON_THEME = "fakh_file_icon_theme";
     static final String START_PAGE = StartPage.KEY;
+    /** The row of the Theme page, which stands for the rows of every theme patch. */
+    static final String THEME = "fakh_theme";
     private static final int[] RECENT_COUNTS = {0, 3, 5, 10, 15};
     private static final int[] TAB_WIDTHS = {2, 4, 8};
     private static final String[] START_PAGES = {StartPage.HOME, StartPage.ISSUES, StartPage.PULLS};
     private static final String[] HOME_MODES = {HomeHeaderText.MODE_USERNAME, HomeHeaderText.MODE_NAME, HomeHeaderText.MODE_HOME};
-    /** The Fakh Patches page that holds the saved icon themes. */
-    static final String FILE_ICON_THEME_PAGE = "File icon theme";
+    /** The Fakh Patches page of the colors and the file icons. */
+    static final String THEME_PAGE = "Theme";
+    /** The tag of the scrolling column of a page, which the restart bar pads like the Settings list. */
+    static final String PAGE_TAG = "fakh_page";
     private static final String SETTINGS_FRAGMENT = "com.github.android.settings.SettingsFragment";
     private static final String TAG = "FakhPatches";
 
@@ -80,7 +84,7 @@ final class ChoiceSheets {
     static boolean opens(String key) {
         return NAV_TABS.equals(key) || NAV_POSITION.equals(key) || DOWNLOAD_LOCATION.equals(key)
                 || OVERRIDE_TAB_WIDTH.equals(key) || HOME_HEADER_TEXT.equals(key) || PIN_RECENT_BRANCHES.equals(key)
-                || FILE_ICON_THEME.equals(key) || START_PAGE.equals(key);
+                || THEME.equals(key) || START_PAGE.equals(key);
     }
 
     /** The Settings fragment, which the sheets are shown from. */
@@ -101,7 +105,7 @@ final class ChoiceSheets {
             else if (HOME_HEADER_TEXT.equals(key)) openHomeHeaderText();
             else if (PIN_RECENT_BRANCHES.equals(key)) openRecentBranches();
             else if (START_PAGE.equals(key)) openStartPage();
-            else if (FILE_ICON_THEME.equals(key)) PatchMenu.openPage(from, FILE_ICON_THEME_PAGE);
+            else if (THEME.equals(key)) PatchMenu.openPage(from, THEME_PAGE);
             else openPosition();
         } catch (RuntimeException error) {
             Log.w(TAG, "Choice sheet", error);
@@ -438,12 +442,7 @@ final class ChoiceSheets {
                         return;
                     }
                     input.setText("");
-                    // A new theme only joins the list. The theme in use stays, unless this install replaced its files.
-                    if (saved.equals(Features.text(FILE_ICON_THEME, ""))) {
-                        FileIcons.use(new File(FileIcons.root(), saved));
-                        markThemeChanged();
-                    }
-                    refresh[0].run();
+                    status.setText(installed.apply(saved));
                 });
             }).start();
         });
@@ -635,14 +634,14 @@ final class ChoiceSheets {
         dialog.show();
     }
 
-    /** Switches to a saved theme, or to the app's icons for null. */
+    /** Switches to a saved theme, or to the app's icons for null; icons already handed out keep theirs until a restart. */
     private static void chooseTheme(Activity from, SavedTheme theme, Runnable refresh) {
         String id = theme == null ? "" : theme.id;
         if (id.equals(Features.text(FILE_ICON_THEME, ""))) return;
         Features.setText(FILE_ICON_THEME, id);
         FileIcons.use(theme == null ? null : theme.dir);
-        refreshSummary(FILE_ICON_THEME);
-        markThemeChanged();
+        refreshSummary(THEME);
+        MaterialYou.showRestartBar(from);
         refresh.run();
     }
 
@@ -859,7 +858,7 @@ final class ChoiceSheets {
         if (DOWNLOAD_LOCATION.equals(key)) return NativeAssetDownload.location();
         if (OVERRIDE_TAB_WIDTH.equals(key)) return spaces(MarkdownSettings.pickedTabWidth());
         if (PIN_RECENT_BRANCHES.equals(key)) return recent(BranchOrder.recentCount());
-        if (FILE_ICON_THEME.equals(key)) return fileIconThemeName();
+        if (THEME.equals(key)) return ThemePage.summary();
         if (START_PAGE.equals(key)) return StartPage.choice(StartPage.page());
         if (HOME_HEADER_TEXT.equals(key)) {
             String mode = HomeHeaderText.mode();

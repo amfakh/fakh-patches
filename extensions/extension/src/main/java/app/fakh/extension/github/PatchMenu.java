@@ -11,6 +11,8 @@ import android.content.Intent;
 import android.util.Log;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -33,6 +35,9 @@ public final class PatchMenu {
     static final String SETTINGS_ACTIVITY = "com.github.android.settings.SettingsActivity";
     private static final String SETTINGS_FRAGMENT = "com.github.android.settings.SettingsFragment";
     private static final String TAG = "FakhPatches";
+    /** The features of the theme patches, which the Theme page holds instead of a row each. */
+    private static final Set<String> THEME_FEATURES = new HashSet<>(Arrays.asList(
+            MaterialYou.MATERIAL_YOU, MaterialYou.AMOLED, ChoiceSheets.FILE_ICON_THEME, CodeThemes.KEY));
 
     private PatchMenu() {
     }
@@ -47,8 +52,8 @@ public final class PatchMenu {
     public static boolean build(Object screen, Context context) {
         String page = page(context);
         if (page == null) return false;
-        if (ChoiceSheets.FILE_ICON_THEME_PAGE.equals(page)) {
-            ChoiceSheets.buildThemePage(MaterialYou.activity(context));
+        if (ChoiceSheets.THEME_PAGE.equals(page)) {
+            ThemePage.build(MaterialYou.activity(context));
             return true;
         }
         try {
@@ -69,8 +74,20 @@ public final class PatchMenu {
             // What the rows go into: the screen, or the header of their group.
             Object parent = screen;
             String group = "";
+            boolean themeRow = false;
             for (Features.Feature feature : Features.all()) {
                 if (!feature.section.equals(page)) continue;
+                // The theme patches share one row, which opens the Theme page.
+                if (THEME_FEATURES.contains(feature.id)) {
+                    if (!themeRow) {
+                        parent = helper("fakhHeader").invoke(null, screen, I18n.tr("Theme"), false);
+                        group = "Theme";
+                        row.invoke(null, parent, ChoiceSheets.THEME, I18n.tr("Custom Themes and File Icons"),
+                                ChoiceSheets.summary(ChoiceSheets.THEME), null);
+                    }
+                    themeRow = true;
+                    continue;
+                }
                 if (!feature.group.equals(group)) {
                     // A divider goes between two groups, not above the first.
                     parent = helper("fakhHeader").invoke(null, screen, I18n.tr(feature.group), !group.isEmpty());
