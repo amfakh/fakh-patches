@@ -574,11 +574,6 @@ public final class MaterialYou {
         keepRestartBar(activity);
     }
 
-    /** Draws the restart bar again in its own colors, when a change waits for a restart. */
-    static void refreshRestartBar(Activity activity) {
-        if (restartPending) keepRestartBar(activity);
-    }
-
     /** Draws the restart bar over a Settings screen and pads its list, so the last row can scroll above the bar. */
     private static void keepRestartBar(Activity activity) {
         ViewGroup root = activity.findViewById(android.R.id.content);
