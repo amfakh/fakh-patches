@@ -449,6 +449,16 @@ final class ChoiceSheets {
         return content;
     }
 
+    /** Where the page scrolled to before it was recreated, put back once the new one is laid out. */
+    private static int pageScroll;
+
+    /** Recreates the screen and keeps the page where it is scrolled. */
+    static void recreatePage(Activity from) {
+        View scroll = from.findViewById(android.R.id.content).findViewWithTag(PAGE_TAG);
+        pageScroll = scroll == null ? 0 : scroll.getScrollY();
+        from.recreate();
+    }
+
     /** Shows a page of a hint over a scrolling column of [parts], in place of the Settings list. */
     static void showPage(Activity from, String hintText, View... parts) {
         float density = from.getResources().getDisplayMetrics().density;
@@ -466,6 +476,18 @@ final class ChoiceSheets {
         ScrollView scroll = new ScrollView(from);
         scroll.setTag(PAGE_TAG);
         scroll.addView(content);
+        int restore = pageScroll;
+        if (restore > 0) {
+            scroll.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                    if (content.getHeight() == 0) return;
+                    scroll.removeOnLayoutChangeListener(this);
+                    pageScroll = 0;
+                    scroll.scrollTo(0, restore);
+                }
+            });
+        }
         LinearLayout column = new LinearLayout(from);
         column.setOrientation(LinearLayout.VERTICAL);
         column.addView(hint);

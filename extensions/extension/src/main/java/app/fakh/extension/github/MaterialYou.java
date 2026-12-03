@@ -413,7 +413,7 @@ public final class MaterialYou {
     static void setPitchBlack(Activity activity, boolean on) {
         Features.set(AMOLED, on);
         setAmoled(on);
-        activity.recreate();
+        ChoiceSheets.recreatePage(activity);
     }
 
     /** Whether the dark backgrounds are black. */
