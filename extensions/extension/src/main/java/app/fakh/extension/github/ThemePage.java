@@ -283,15 +283,16 @@ final class ThemePage {
         return row;
     }
 
-    /** Chooses what a mode looks like, which applies after a restart. */
+    /** Chooses what a mode looks like: backgrounds apply at once, the rest after a restart. */
     private static void choose(Activity from, boolean dark, String choice, Runnable refresh) {
         CodeThemes.Theme chosen = CodeThemes.chosen(dark);
         String current = chosen != null ? chosen.id : CodeThemes.materialYou(dark) ? CodeThemes.MATERIAL_YOU : "";
         if (current.equals(choice)) return;
         CodeThemes.choose(dark, choice);
         ChoiceSheets.refreshSummary(ChoiceSheets.THEME);
+        MaterialYou.reapply();
         MaterialYou.showRestartBar(from);
-        refresh.run();
+        ChoiceSheets.recreatePage(from);
     }
 
     /**

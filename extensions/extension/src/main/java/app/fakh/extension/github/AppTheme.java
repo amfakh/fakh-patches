@@ -71,6 +71,13 @@ public final class AppTheme {
         return themes[dark ? 1 : 0];
     }
 
+    /** Forgets the themes and the colors built from them, so the next screen reads the choices again. */
+    static synchronized void reset() {
+        themes = null;
+        built = false;
+        loader = null;
+    }
+
     /**
      * Adds the themes' XML colors to a context's resources.
      *

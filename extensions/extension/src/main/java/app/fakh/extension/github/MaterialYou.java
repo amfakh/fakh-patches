@@ -144,6 +144,33 @@ public final class MaterialYou {
         }
     }
 
+    /** A light and dark scheme pair with the fields it had before any recoloring, to recolor again when the theme changes. */
+    private static final class Scheme {
+        final Object light;
+        final Object dark;
+        final Field[] fields;
+        final long[] lightOriginal;
+        final long[] darkOriginal;
+
+        Scheme(Object light, Object dark, Field[] fields) throws ReflectiveOperationException {
+            this.light = light;
+            this.dark = dark;
+            this.fields = fields;
+            lightOriginal = new long[fields.length];
+            darkOriginal = new long[fields.length];
+            for (int i = 0; i < fields.length; i++) {
+                fields[i].setAccessible(true);
+                lightOriginal[i] = fields[i].getLong(light);
+                darkOriginal[i] = fields[i].getLong(dark);
+            }
+        }
+    }
+
+    private static final List<Scheme> SCHEMES = new ArrayList<>();
+    /** Bumped when the theme changes, so screens created before it are recreated when they come back. */
+    private static int generation;
+    private static final Map<Activity, Integer> CREATED_GENERATION = new WeakHashMap<>();
+
     /** Every dark canvas and card field of the schemes, to switch AMOLED black while the app runs. */
     private static final List<AmoledField> AMOLED_FIELDS = new ArrayList<>();
 
@@ -172,9 +199,50 @@ public final class MaterialYou {
         boolean black = isAmoled(context);
         Integer lightAccent = system(context, android.R.color.system_accent1_600, false);
         Integer darkAccent = system(context, android.R.color.system_accent1_200, true);
+        List<Field> fields = new ArrayList<>();
         for (Field field : light.getClass().getDeclaredFields()) {
-            if (field.getType() != long.class || Modifier.isStatic(field.getModifiers())) continue;
-            remap(context, light, field, dark, field, black, lightAccent, darkAccent);
+            if (field.getType() == long.class && !Modifier.isStatic(field.getModifiers())) fields.add(field);
+        }
+        try {
+            synchronized (SCHEMES) {
+                SCHEMES.add(new Scheme(light, dark, fields.toArray(new Field[0])));
+            }
+        } catch (ReflectiveOperationException ignored) {
+        }
+        for (Field field : fields) remap(context, light, field, dark, field, black, lightAccent, darkAccent);
+    }
+
+    /**
+     * Applies the chosen themes to what a running app can still change: every scheme goes back to its original
+     * colors and is recolored, and the caches of the choices and of the XML colors are dropped, so the screens
+     * created from now on read the new ones. Accents copied from the palettes at startup, and what was built
+     * from them, wait for a restart.
+     */
+    static void reapply() {
+        Context context = AppRuntime.application();
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        generation++;
+        materialYou = null;
+        AppTheme.reset();
+        synchronized (AMOLED_FIELDS) {
+            AMOLED_FIELDS.clear();
+        }
+        boolean black = isAmoled(context);
+        Integer lightAccent = system(context, android.R.color.system_accent1_600, false);
+        Integer darkAccent = system(context, android.R.color.system_accent1_200, true);
+        synchronized (SCHEMES) {
+            for (Scheme scheme : SCHEMES) {
+                try {
+                    for (int i = 0; i < scheme.fields.length; i++) {
+                        scheme.fields[i].setLong(scheme.light, scheme.lightOriginal[i]);
+                        scheme.fields[i].setLong(scheme.dark, scheme.darkOriginal[i]);
+                    }
+                } catch (ReflectiveOperationException ignored) {
+                }
+                for (Field field : scheme.fields) {
+                    remap(context, scheme.light, field, scheme.dark, field, black, lightAccent, darkAccent);
+                }
+            }
         }
     }
 
@@ -453,6 +521,7 @@ public final class MaterialYou {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
                 CREATED_BLACK.put(activity, isAmoled(activity));
+                CREATED_GENERATION.put(activity, generation);
             }
 
             @Override
@@ -463,7 +532,8 @@ public final class MaterialYou {
                     restartPending = true;
                 }
                 Boolean black = CREATED_BLACK.get(activity);
-                if (black != null && black != isAmoled(activity)) {
+                Integer created = CREATED_GENERATION.get(activity);
+                if (black != null && black != isAmoled(activity) || created != null && created != generation) {
                     activity.recreate();
                 } else if (restartPending && (startedDark != app.fakh.extension.shared.MaterialYou.night(activity)
                         || PatchMenu.SETTINGS_ACTIVITY.equals(activity.getClass().getName()))) {
