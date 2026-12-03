@@ -399,22 +399,21 @@ final class ChoiceSheets {
         TextView install = pill(from, I18n.tr("Paste"), accent, Color.WHITE, density, padH, padV);
         input.setTag("fakh_input");
         install.setTag("fakh_install");
-        LinearLayout.LayoutParams installParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        installParams.setMarginStart(padH);
-        add.addView(install, installParams);
-        content.addView(add);
-
-        LinearLayout browse = new LinearLayout(from);
-        browse.setPadding(0, padV, 0, 0);
         TextView chip = pill(from, "Open VSX \u2197", blend(colors[0], text), text,
-                density, Math.round(14 * density), Math.round(8 * density));
+                density, Math.round(12 * density), padV);
         chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         chip.setTag("fakh_chip");
         chip.setOnClickListener(v -> from.startActivity(new android.content.Intent(
                 android.content.Intent.ACTION_VIEW, android.net.Uri.parse(search))));
-        browse.addView(chip);
-        content.addView(browse);
+        LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        chipParams.setMarginStart(padH / 2);
+        add.addView(chip, chipParams);
+        LinearLayout.LayoutParams installParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        installParams.setMarginStart(padH / 2);
+        add.addView(install, installParams);
+        content.addView(add);
 
         TextView status = new TextView(from);
         status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
