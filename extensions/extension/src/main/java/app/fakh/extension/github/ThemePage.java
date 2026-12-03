@@ -20,6 +20,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -67,11 +68,68 @@ final class ThemePage {
         String hint = I18n.tr("Add more themes with a link from Open VSX Repository.");
         if (!Features.has(CodeThemes.KEY) && !Features.has(ChoiceSheets.FILE_ICON_THEME)) {
             ChoiceSheets.showPage(from, hint, sections);
+            paint(sections);
             return;
         }
         View input = ChoiceSheets.linkInput(from, colors, "https://open-vsx.org/search?q=theme", ThemePage::install,
                 saved -> installed(from, saved, refresh[0]));
         ChoiceSheets.showPage(from, hint, input, sections);
+        paint(sections);
+    }
+
+    /** Whether the system is in dark mode. */
+    private static boolean systemDark(Activity from) {
+        return (from.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /**
+     * The colors the page is drawn in under a color tab of the other mode, as a preview of what is chosen there: the
+     * theme's, the wallpaper's or GitHub's own. Under any other tab the app's own, with {@code preview[0]} false.
+     */
+    private static int[] tabColors(Activity from, int[] colors, boolean[] preview) {
+        boolean dark = tab != null && tab == 1;
+        preview[0] = tab != null && tab < 2 && dark != systemDark(from);
+        if (!preview[0]) return colors;
+        CodeThemes.Theme theme = CodeThemes.chosen(dark);
+        if (theme != null) {
+            int fg = theme.foreground;
+            int bg = theme.background;
+            return new int[]{bg, fg, mix(fg, bg, 60), theme.accent};
+        }
+        if (CodeThemes.materialYou(dark) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return dark
+                    ? new int[]{from.getColor(android.R.color.system_neutral1_900), from.getColor(android.R.color.system_neutral1_100),
+                            from.getColor(android.R.color.system_neutral2_300), from.getColor(android.R.color.system_accent1_200)}
+                    : new int[]{from.getColor(android.R.color.system_neutral1_10), from.getColor(android.R.color.system_neutral1_900),
+                            from.getColor(android.R.color.system_neutral2_700), from.getColor(android.R.color.system_accent1_600)};
+        }
+        return dark ? new int[]{0xFF0D1117, 0xFFE6EDF3, 0xFF9198A1, 0xFF4493F8}
+                : new int[]{0xFFFFFFFF, 0xFF1F2328, 0xFF59636E, 0xFF0969DA};
+    }
+
+    /** [percent] of [over] over [base]. */
+    private static int mix(int over, int base, int percent) {
+        return 0xFF000000 | ((android.graphics.Color.red(over) * percent + android.graphics.Color.red(base) * (100 - percent)) / 100) << 16
+                | ((android.graphics.Color.green(over) * percent + android.graphics.Color.green(base) * (100 - percent)) / 100) << 8
+                | ((android.graphics.Color.blue(over) * percent + android.graphics.Color.blue(base) * (100 - percent)) / 100);
+    }
+
+    /** Paints the page in the colors it was last filled with: the background only for a preview of the other mode. */
+    private static void paint(LinearLayout sections) {
+        if (!(sections.getTag() instanceof Object[])) return;
+        Object[] state = (Object[]) sections.getTag();
+        int[] page = (int[]) state[0];
+        boolean preview = (Boolean) state[1];
+        android.view.ViewParent parent = sections.getParent();
+        while (parent != null && !(parent instanceof ScrollView)) parent = parent.getParent();
+        if (parent == null || !(((ScrollView) parent).getParent() instanceof LinearLayout)) return;
+        LinearLayout column = (LinearLayout) ((ScrollView) parent).getParent();
+        if (preview) column.setBackgroundColor(page[0]);
+        else column.setBackground(null);
+        View hint = column.getChildAt(0);
+        if (hint instanceof TextView) ((TextView) hint).setTextColor(page[2]);
+        ChoiceSheets.restyle(column, page);
     }
 
     /** What the row of the page shows: a line for light mode, dark mode and, with its patch, the file icons. */
@@ -157,7 +215,7 @@ final class ThemePage {
     private static Integer tab;
 
     /** Fills the page: a row of tabs, then the grid of the tab in view (Pitch black goes under dark mode). */
-    private static void fill(Activity from, LinearLayout sections, int[] colors, Runnable refresh) {
+    private static void fill(Activity from, LinearLayout sections, int[] base, Runnable refresh) {
         sections.removeAllViews();
         List<CodeThemes.Theme> saved = Features.has(CodeThemes.KEY) ? CodeThemes.list() : new ArrayList<>();
         boolean wallpaper = Features.has(MaterialYou.MATERIAL_YOU) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
@@ -167,6 +225,11 @@ final class ThemePage {
                     == android.content.res.Configuration.UI_MODE_NIGHT_YES ? 1 : 0;
         }
         if (tab == 2 && !icons) tab = 0;
+        // A tab of the other mode previews its chosen theme on the whole page.
+        boolean[] preview = new boolean[1];
+        int[] colors = tabColors(from, base, preview);
+        sections.setTag(new Object[]{colors, preview[0]});
+        paint(sections);
         List<String> names = new ArrayList<>();
         names.add(I18n.tr("Light mode"));
         names.add(I18n.tr("Dark mode"));

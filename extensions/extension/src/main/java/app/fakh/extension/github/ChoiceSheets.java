@@ -245,6 +245,27 @@ final class ChoiceSheets {
         return colors;
     }
 
+    /** Draws the field, buttons and status of a link input again in other colors, as {@link #colors} lists them. */
+    static void restyle(View root, int[] colors) {
+        EditText input = root.findViewWithTag("fakh_input");
+        if (input != null) {
+            input.setTextColor(colors[1]);
+            input.setHintTextColor(colors[2]);
+            input.setBackgroundTintList(ColorStateList.valueOf(colors[3]));
+        }
+        TextView install = root.findViewWithTag("fakh_install");
+        if (install != null && install.getBackground() instanceof GradientDrawable) {
+            ((GradientDrawable) install.getBackground()).setColor(colors[3]);
+        }
+        TextView chip = root.findViewWithTag("fakh_chip");
+        if (chip != null && chip.getBackground() instanceof GradientDrawable) {
+            ((GradientDrawable) chip.getBackground()).setColor(blend(colors[0], colors[1]));
+            chip.setTextColor(colors[1]);
+        }
+        TextView status = root.findViewWithTag("fakh_status");
+        if (status != null) status.setTextColor(colors[2]);
+    }
+
     /** Sets the summary of the row [key] to what it should show now. */
     static void refreshSummary(String key) {
         try {
@@ -376,6 +397,8 @@ final class ChoiceSheets {
         input.setBackgroundTintList(ColorStateList.valueOf(accent));
         add.addView(input, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         TextView install = pill(from, I18n.tr("Paste"), accent, Color.WHITE, density, padH, padV);
+        input.setTag("fakh_input");
+        install.setTag("fakh_install");
         LinearLayout.LayoutParams installParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         installParams.setMarginStart(padH);
@@ -387,6 +410,7 @@ final class ChoiceSheets {
         TextView chip = pill(from, "Open VSX \u2197", blend(colors[0], text), text,
                 density, Math.round(14 * density), Math.round(8 * density));
         chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        chip.setTag("fakh_chip");
         chip.setOnClickListener(v -> from.startActivity(new android.content.Intent(
                 android.content.Intent.ACTION_VIEW, android.net.Uri.parse(search))));
         browse.addView(chip);
@@ -395,6 +419,7 @@ final class ChoiceSheets {
         TextView status = new TextView(from);
         status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         status.setTextColor(secondary);
+        status.setTag("fakh_status");
         status.setPadding(0, padV / 2, 0, padV / 2);
         content.addView(status);
 
