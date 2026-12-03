@@ -58,8 +58,10 @@ final class ChoiceSheets {
     static final String HOME_HEADER_TEXT = HomeHeaderText.KEY;
     static final String PIN_RECENT_BRANCHES = BranchOrder.RECENT_FEATURE;
     static final String FILE_ICON_THEME = "fakh_file_icon_theme";
+    static final String START_PAGE = StartPage.KEY;
     private static final int[] RECENT_COUNTS = {0, 3, 5, 10, 15};
     private static final int[] TAB_WIDTHS = {2, 4, 8};
+    private static final String[] START_PAGES = {StartPage.HOME, StartPage.ISSUES, StartPage.PULLS};
     private static final String[] HOME_MODES = {HomeHeaderText.MODE_USERNAME, HomeHeaderText.MODE_NAME, HomeHeaderText.MODE_HOME};
     /** The Fakh Patches page that holds the saved icon themes. */
     static final String FILE_ICON_THEME_PAGE = "File icon theme";
@@ -78,7 +80,7 @@ final class ChoiceSheets {
     static boolean opens(String key) {
         return NAV_TABS.equals(key) || NAV_POSITION.equals(key) || DOWNLOAD_LOCATION.equals(key)
                 || OVERRIDE_TAB_WIDTH.equals(key) || HOME_HEADER_TEXT.equals(key) || PIN_RECENT_BRANCHES.equals(key)
-                || FILE_ICON_THEME.equals(key);
+                || FILE_ICON_THEME.equals(key) || START_PAGE.equals(key);
     }
 
     /** The Settings fragment, which the sheets are shown from. */
@@ -98,6 +100,7 @@ final class ChoiceSheets {
             else if (OVERRIDE_TAB_WIDTH.equals(key)) openTabWidth();
             else if (HOME_HEADER_TEXT.equals(key)) openHomeHeaderText();
             else if (PIN_RECENT_BRANCHES.equals(key)) openRecentBranches();
+            else if (START_PAGE.equals(key)) openStartPage();
             else if (FILE_ICON_THEME.equals(key)) PatchMenu.openPage(from, FILE_ICON_THEME_PAGE);
             else openPosition();
         } catch (RuntimeException error) {
@@ -786,6 +789,28 @@ final class ChoiceSheets {
                 null, colors[0], colors[1], colors[2], rows, null);
     }
 
+    /** The sheet of the screen the app opens on: Home, Issues or Pull requests, chosen with a tap, which also closes it. */
+    private static void openStartPage() {
+        Activity from = activity.get();
+        if (from == null) return;
+        int[] colors = colors(from);
+        String[] labels = new String[START_PAGES.length];
+        int chosen = 0;
+        for (int i = 0; i < START_PAGES.length; i++) {
+            labels[i] = StartPage.choice(START_PAGES[i]);
+            if (START_PAGES[i].equals(StartPage.page())) chosen = i;
+        }
+        TabSheet[] sheet = new TabSheet[1];
+        View rows = TabSheet.radioRows(from, labels, chosen, colors[1], colors[3], colors[2], index -> {
+            Features.setText(START_PAGE, START_PAGES[index]);
+            if (sheet[0] != null) sheet[0].close();
+            refreshSummary(START_PAGE);
+        });
+        sheet[0] = TabSheet.show(from, from.findViewById(android.R.id.content), I18n.tr("Start page"),
+                I18n.tr("The screen the app opens on when you start it from the launcher."), colors[0], colors[1],
+                colors[2], rows, null);
+    }
+
     /** The sheet of how many recently pushed branches the branch picker lists first. */
     private static void openRecentBranches() {
         Activity from = activity.get();
@@ -820,6 +845,7 @@ final class ChoiceSheets {
         if (OVERRIDE_TAB_WIDTH.equals(key)) return spaces(MarkdownSettings.pickedTabWidth());
         if (PIN_RECENT_BRANCHES.equals(key)) return recent(BranchOrder.recentCount());
         if (FILE_ICON_THEME.equals(key)) return fileIconThemeName();
+        if (START_PAGE.equals(key)) return StartPage.choice(StartPage.page());
         if (HOME_HEADER_TEXT.equals(key)) {
             String mode = HomeHeaderText.mode();
             if (HomeHeaderText.MODE_NAME.equals(mode)) return I18n.tr("Name");

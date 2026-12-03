@@ -23,13 +23,17 @@ object Constants {
     // The rows of the Fakh Patches pages, a page per section and a header per group, in this order. A row is a switch,
     // except the ones the extension opens a sheet for: the navigation bar tabs, the landscape position, the Home header
     // text, the recent branches, the tab width and the download folder.
-    val MATERIAL_YOU = Feature("fakh_material_you", "Material You", "Appearance")
-    val PITCH_BLACK = Feature("fakh_amoled", "Pitch black", "Appearance", restart = false, default = false)
+    val MATERIAL_YOU = Feature("fakh_material_you", "Material You", "Appearance", group = "Theme")
+    val PITCH_BLACK = Feature(
+        "fakh_amoled", "Pitch black", "Appearance", restart = false, default = false, group = "Theme",
+    )
     val ICON_ONLY_BUTTONS = Feature(
         "fakh_icon_only_buttons", "Icon-only floating buttons", "Appearance", restart = false,
-        description = "Floating buttons such as Comment show without their text.",
+        description = "Floating buttons such as Comment show without their text.", group = "FAB",
     )
-    val HOME_HEADER_TEXT = Feature("fakh_home_title", "Home header text", "Appearance")
+    val HOME_HEADER_TEXT = Feature("fakh_home_title", "Home header text", "Appearance", group = "Home")
+    val START_PAGE = Feature("fakh_start_page", "Start page", "Appearance", restart = false, group = "Home")
+    val FILE_ICON_THEME = Feature("fakh_file_icon_theme", "File icon theme", "Appearance", group = "File icon")
 
     val NAV_TABS = Feature("fakh_nav_tabs", "Navigation bar tabs", "Navigation bar")
     val HIDE_NAV_BAR_LABELS = Feature(
@@ -191,8 +195,5 @@ object Constants {
     val SHOW_ASSET_DOWNLOAD_COUNT = Feature(
         "fakh_download_count", "Show download count for assets", "Files and downloads", restart = false,
         group = "Download count",
-    )
-    val FILE_ICON_THEME = Feature(
-        "fakh_file_icon_theme", "File icon theme", "Files and downloads", group = "Icons",
     )
 }
