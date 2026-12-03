@@ -118,7 +118,7 @@ final class ThemePage {
         }
         if (inUse) MaterialYou.showRestartBar(from);
         refresh.run();
-        return I18n.tr("Installed") + ": " + String.join(" \u00b7 ", all(id));
+        return I18n.tr("Installed") + "\n" + String.join("\n", all(id));
     }
 
     /** Everything an install brought: the color themes, then the icon theme. */
