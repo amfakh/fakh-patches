@@ -754,7 +754,7 @@ final class ChoiceSheets {
         card.addView(name);
 
         TextView line = new TextView(from);
-        line.setText(chosen && hold == null ? I18n.tr("In use") : subtitle);
+        line.setText(chosen ? I18n.tr("In use") : subtitle);
         line.setTextColor(secondary);
         line.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         line.setPadding(Math.round(4 * density), Math.round(2 * density), 0, 0);
