@@ -82,7 +82,7 @@ public final class PatchMenu {
                     if (!themeRow) {
                         parent = helper("fakhHeader").invoke(null, screen, I18n.tr("Theme"), false);
                         group = "Theme";
-                        row.invoke(null, parent, ChoiceSheets.THEME, I18n.tr("Custom Themes and File Icons"),
+                        row.invoke(null, parent, ChoiceSheets.THEME, I18n.tr("Custom Themes"),
                                 ChoiceSheets.summary(ChoiceSheets.THEME), null);
                     }
                     themeRow = true;
@@ -118,6 +118,8 @@ public final class PatchMenu {
     public static String title(Context context, String original) {
         String page = page(context);
         if (page == null) return original;
+        // The Theme page is titled like the row that opens it.
+        if (ChoiceSheets.THEME_PAGE.equals(page)) return I18n.tr("Custom Themes");
         return page.isEmpty() ? TITLE : I18n.tr(page);
     }
 
