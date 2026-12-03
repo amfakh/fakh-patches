@@ -409,6 +409,18 @@ public final class MaterialYou {
         ChoiceSheets.settings(fragment);
     }
 
+    /** Saves the Pitch black switch and applies it right away, by recreating the screen it was switched on. */
+    static void setPitchBlack(Activity activity, boolean on) {
+        Features.set(AMOLED, on);
+        setAmoled(on);
+        activity.recreate();
+    }
+
+    /** Whether the dark backgrounds are black. */
+    static boolean pitchBlack() {
+        return Features.on(AMOLED);
+    }
+
     /** Turns the remembered dark canvas and card fields black, or back to their normal color. */
     private static void setAmoled(boolean on) {
         amoled = on;
