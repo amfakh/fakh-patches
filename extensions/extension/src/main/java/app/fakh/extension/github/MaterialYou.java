@@ -514,6 +514,8 @@ public final class MaterialYou {
         bar.post(() -> {
             ViewGroup list = root.findViewById(activity.getResources()
                     .getIdentifier("recycler_view", "id", activity.getPackageName()));
+            // A page of the extension hides the list and scrolls its own column.
+            if (list != null && list.getVisibility() == View.GONE) list = root.findViewWithTag(ChoiceSheets.PAGE_TAG);
             if (list == null) return;
             list.setClipToPadding(false);
             list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(),
