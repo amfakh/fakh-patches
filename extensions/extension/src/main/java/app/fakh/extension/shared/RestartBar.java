@@ -61,6 +61,22 @@ public final class RestartBar {
     }
 
     /**
+     * Draws a bar that is on the screen again in other colors, such as those a page previews.
+     *
+     * @param surface the background of the bar
+     * @param text    the color of the message
+     * @param action  the color of the Restart action
+     */
+    public static void restyle(Activity activity, int surface, int text, int action) {
+        ViewGroup root = activity.findViewById(android.R.id.content);
+        View bar = root == null ? null : root.findViewWithTag(TAG);
+        if (!(bar instanceof LinearLayout) || ((LinearLayout) bar).getChildCount() < 2) return;
+        if (bar.getBackground() instanceof GradientDrawable) ((GradientDrawable) bar.getBackground()).setColor(surface);
+        ((TextView) ((LinearLayout) bar).getChildAt(0)).setTextColor(text);
+        ((TextView) ((LinearLayout) bar).getChildAt(1)).setTextColor(action);
+    }
+
+    /**
      * Like {@link #keep(Activity, int, boolean)}, with the Restart action in a color of the caller's choosing.
      *
      * @param action the color of the Restart action, or null for the default blue

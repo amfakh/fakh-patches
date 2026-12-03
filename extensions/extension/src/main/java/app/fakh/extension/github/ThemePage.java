@@ -34,6 +34,7 @@ import java.util.Map;
 
 import app.fakh.extension.shared.Features;
 import app.fakh.extension.shared.I18n;
+import app.fakh.extension.shared.RestartBar;
 
 /**
  * The Theme page: the link of a VS Code extension to save, then what light mode and dark mode look like (GitHub's
@@ -59,6 +60,7 @@ final class ThemePage {
     /** Fills the Settings page with the field for a link and the parts of the patches that were applied. */
     static void build(Activity from) {
         if (from == null) return;
+        barsSaved = false;
         int[] colors = ChoiceSheets.colors(from);
         LinearLayout sections = new LinearLayout(from);
         sections.setOrientation(LinearLayout.VERTICAL);
@@ -133,6 +135,52 @@ final class ThemePage {
         View hint = column.getChildAt(0);
         if (hint instanceof TextView) ((TextView) hint).setTextColor(page[2]);
         ChoiceSheets.restyle(column, page);
+        Activity activity = MaterialYou.activity(column.getContext());
+        if (activity != null) bars(activity, preview, page);
+    }
+
+    // What the app bar, its title and its back arrow had before a preview colored them.
+    private static boolean barsSaved;
+    private static android.graphics.drawable.Drawable appBarOriginal;
+    private static ColorStateList titleOriginal;
+    private static ColorStateList iconOriginal;
+
+    /**
+     * Colors the app bar, its title and back arrow, and the restart bar the same way, or puts them back when the page
+     * shows the mode in use. The status bar and gesture areas belong to the system and keep their colors.
+     */
+    private static void bars(Activity activity, boolean preview, int[] page) {
+        View appBar = activity.findViewById(activity.getResources().getIdentifier("app_bar_layout", "id", activity.getPackageName()));
+        TextView title = activity.findViewById(activity.getResources().getIdentifier("toolbar_title", "id", activity.getPackageName()));
+        android.widget.ImageView icon = firstIcon(activity.findViewById(
+                activity.getResources().getIdentifier("toolbar", "id", activity.getPackageName())));
+        if (!barsSaved) {
+            barsSaved = true;
+            appBarOriginal = appBar == null ? null : appBar.getBackground();
+            titleOriginal = title == null ? null : title.getTextColors();
+            iconOriginal = icon == null ? null : icon.getImageTintList();
+        }
+        if (preview) {
+            if (appBar != null) appBar.setBackgroundColor(page[0]);
+            if (title != null) title.setTextColor(page[1]);
+            if (icon != null) icon.setImageTintList(ColorStateList.valueOf(page[1]));
+            RestartBar.restyle(activity, mix(page[1], page[0], 12), page[1], page[3]);
+        } else {
+            if (appBar != null) appBar.setBackground(appBarOriginal);
+            if (title != null && titleOriginal != null) title.setTextColor(titleOriginal);
+            if (icon != null) icon.setImageTintList(iconOriginal);
+            MaterialYou.refreshRestartBar(activity);
+        }
+    }
+
+    /** The first image button of a toolbar, which is its back arrow. */
+    private static android.widget.ImageView firstIcon(View toolbar) {
+        if (!(toolbar instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) toolbar;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if (group.getChildAt(i) instanceof android.widget.ImageView) return (android.widget.ImageView) group.getChildAt(i);
+        }
+        return null;
     }
 
     /** What the row of the page shows: a line for light mode, dark mode and, with its patch, the file icons. */
