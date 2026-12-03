@@ -531,7 +531,7 @@ final class ChoiceSheets {
             cards.add(themeCard(from, colors, theme.displayName,
                     theme.publisher(), logo, iconPreview(from, previews), panel,
                     theme.id.equals(active), v -> chooseTheme(from, theme, refresh), v -> {
-                        confirmDelete(from, colors, theme, logo, refresh);
+                        ThemePage.confirmIcons(from, colors, theme, logo, refresh);
                         return true;
                     }));
         }
@@ -558,8 +558,9 @@ final class ChoiceSheets {
         }
     }
 
-    /** Asks, in a card at the bottom of the screen, whether to remove a saved theme from the phone. */
-    private static void confirmDelete(Activity from, int[] colors, SavedTheme theme, Bitmap logo, Runnable refresh) {
+    /** Asks, in a card at the bottom of the screen, whether to remove a saved extension from the phone. */
+    static void confirmDelete(Activity from, int[] colors, String title, String[] details, Bitmap logo,
+            Runnable onDelete) {
         float density = from.getResources().getDisplayMetrics().density;
         int pad = Math.round(24 * density);
         Dialog dialog = new Dialog(from);
@@ -586,11 +587,11 @@ final class ChoiceSheets {
         LinearLayout names = new LinearLayout(from);
         names.setOrientation(LinearLayout.VERTICAL);
         TextView name = new TextView(from);
-        name.setText(theme.displayName);
+        name.setText(title);
         name.setTextColor(colors[1]);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         names.addView(name);
-        for (String detail : new String[]{theme.name, I18n.f("%1$d of %2$d icons mapped", theme.mapped, theme.total)}) {
+        for (String detail : details) {
             TextView line = new TextView(from);
             line.setText(detail);
             line.setTextColor(colors[2]);
@@ -608,10 +609,10 @@ final class ChoiceSheets {
         int padV = Math.round(10 * density);
         TextView cancel = pill(from, I18n.tr("Cancel"), Color.TRANSPARENT, colors[1], density, padH, padV);
         cancel.setOnClickListener(v -> dialog.dismiss());
-        TextView delete = pill(from, I18n.tr("Delete"), 0xFFD1242F, Color.WHITE, density, padH, padV);
+        TextView delete = pill(from, I18n.tr("Delete Pack"), 0xFFD1242F, Color.WHITE, density, padH, padV);
         delete.setOnClickListener(v -> {
             dialog.dismiss();
-            deleteTheme(from, theme, refresh);
+            onDelete.run();
         });
         buttons.addView(cancel);
         LinearLayout.LayoutParams deleteParams = new LinearLayout.LayoutParams(
@@ -646,7 +647,7 @@ final class ChoiceSheets {
     }
 
     /** Removes a saved theme from the phone. */
-    private static void deleteTheme(Activity from, SavedTheme theme, Runnable refresh) {
+    static void deleteTheme(Activity from, SavedTheme theme, Runnable refresh) {
         if (theme.id.equals(Features.text(FILE_ICON_THEME, ""))) chooseTheme(from, null, () -> { });
         IconThemeInstaller.deleteTree(theme.dir);
         refresh.run();
