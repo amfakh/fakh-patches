@@ -27,6 +27,7 @@ Each app has its own README with the full patch list.
 | GitHub | `com.github.android` | `1.286.0` | APKM from APKMirror | [apps/github](apps/github/README.md) |
 | Goodreads | `com.goodreads` | `2.78.0 Build 4` | APKM from APKMirror | [apps/goodreads](apps/goodreads/README.md) |
 | IDN | `com.idntimes.idntimes` | `6.69.1`, `6.70.0` | XAPK or APKS from APKPure or APKCube | [apps/idn](apps/idn/README.md) |
+| Ion TV | `com.ion.tv` | `1.1.11` | APK | [apps/iontv](apps/iontv/README.md) |
 | Jira | `com.atlassian.android.jira.core` | `2026.23.5` | APKM from APKMirror | [apps/jira](apps/jira/README.md) |
 | KOMPAS.com | `com.ertanto.kompas.official` | `9.8.7`, `9.8.9` | XAPK from APKPure | [apps/kompas](apps/kompas/README.md) |
 | LinkedIn | `com.linkedin.android` | `4.1.1264`, `4.1.1267`, `4.1.1269`, `4.1.1270`, `4.1.1272`, `4.1.1275`, `4.1.1276`, `4.1.1278`, `4.1.1280` | APKM from APKMirror | [apps/linkedin](apps/linkedin/README.md) |
