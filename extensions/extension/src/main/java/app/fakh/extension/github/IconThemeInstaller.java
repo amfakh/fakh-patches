@@ -23,7 +23,10 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/** Downloads an icon theme from Open VSX, or from the Visual Studio Marketplace when Open VSX lacks it, and keeps the files its icons need. */
+/**
+ * Downloads a VS Code extension from Open VSX, or from the Visual Studio Marketplace when Open VSX lacks it, and keeps
+ * what its themes need: the files of its icon theme, and its color themes turned into the app's colors.
+ */
 public final class IconThemeInstaller {
     private static final String HOST = "open-vsx.org";
     private static final Pattern LINK =
@@ -41,19 +44,47 @@ public final class IconThemeInstaller {
     /** The file of an installed theme folder that holds the path of the theme file, as it was in the archive. */
     public static final String THEME_POINTER = "theme.path";
 
+    /** Copies what one kind of theme needs out of an extension archive. */
+    interface Extractor {
+        /**
+         * Copies the theme out of the archive into a new folder.
+         *
+         * @param vsix The downloaded extension archive.
+         * @param dir  The folder to create and fill.
+         * @return What the theme's meta file keeps next to the extension's names.
+         * @throws IOException When the extension has no usable theme of this kind.
+         */
+        JSONObject extract(File vsix, File dir) throws IOException;
+    }
+
     private IconThemeInstaller() {
     }
 
     /**
-     * Installs the icon theme an Open VSX page link points to, next to the ones already saved. Installing the same
-     * extension again replaces it.
+     * Copies the icon theme of an extension archive into a new folder, the {@link Extractor} of icon themes.
      *
-     * @param link The link of the extension's page on open-vsx.org, with or without a version.
-     * @param root The folder that keeps a folder per saved theme.
-     * @return The id of the theme, which is the name of its folder: the namespace and the name of the extension.
-     * @throws IOException When the link, the download or the theme is not usable.
+     * @return How many of the theme's icons the names of files and folders can pick, and how many it has.
+     * @throws IOException When the extension has no usable icon theme.
      */
-    public static String install(String link, File root) throws IOException {
+    static JSONObject icons(File vsix, File dir) throws IOException {
+        IconTheme theme = extract(vsix, dir);
+        try {
+            return new JSONObject().put("mapped", theme.mapped()).put("total", theme.total());
+        } catch (JSONException e) {
+            throw new IOException(e);
+        }
+    }
+
+    /**
+     * Installs every kind of theme an extension brings, from one download: each extractor copies its kind into a
+     * folder under its own root, and a kind the extension lacks is left out.
+     *
+     * @param link    The link of the extension's page on open-vsx.org or the Marketplace.
+     * @param targets The folder that keeps a folder per saved extension, and what copies one kind of theme into it.
+     * @return The id of the extension, which is the name of its folder under each root that got one.
+     * @throws IOException When the link or the download is not usable, or no extractor found its kind of theme.
+     */
+    static String install(String link, java.util.Map<File, Extractor> targets) throws IOException {
         Matcher match = LINK.matcher(link.trim());
         if (!match.find()) {
             match = MARKETPLACE.matcher(link.trim());
@@ -74,43 +105,65 @@ public final class IconThemeInstaller {
         if (!trusted(download)) throw new IOException("Unexpected download host");
 
         String id = (match.group(1) + "." + match.group(2)).replaceAll("[^A-Za-z0-9._-]", "_");
-        if (!root.isDirectory() && !root.mkdirs()) throw new IOException("No folder");
-        File dir = new File(root, id);
-        File vsix = File.createTempFile("theme", ".vsix", root);
-        File staging = new File(root, id + ".new");
+        File first = targets.keySet().iterator().next();
+        if (!first.isDirectory() && !first.mkdirs()) throw new IOException("No folder");
+        File vsix = File.createTempFile("theme", ".vsix", first);
         try {
             try (OutputStream out = new FileOutputStream(vsix)) {
                 out.write(get(download, MAX_DOWNLOAD));
             }
-            deleteTree(staging);
-            IconTheme theme = extract(vsix, staging);
+            byte[] logo = null;
             if (icon != null && trusted(icon)) {
-                try (OutputStream out = new FileOutputStream(new File(staging, LOGO_FILE))) {
-                    out.write(get(icon, MAX_LOGO));
+                try {
+                    logo = get(icon, MAX_LOGO);
                 } catch (IOException e) {
                     // A theme without its logo is still a theme.
-                    new File(staging, LOGO_FILE).delete();
+                }
+            }
+            IOException missing = null;
+            boolean saved = false;
+            for (java.util.Map.Entry<File, Extractor> target : targets.entrySet()) {
+                try {
+                    save(vsix, target.getKey(), id, target.getValue(), logo,
+                            match.group(1) + "/" + match.group(2), displayName);
+                    saved = true;
+                } catch (IOException e) {
+                    if (missing == null) missing = e;
+                }
+            }
+            if (!saved) throw targets.size() == 1 ? missing : new IOException("The extension has no theme");
+            return id;
+        } finally {
+            //noinspection ResultOfMethodCallIgnored
+            vsix.delete();
+        }
+    }
+
+    /** Copies one kind of theme out of a downloaded archive into the folder [id] under [root], replacing it. */
+    private static void save(File vsix, File root, String id, Extractor extractor, byte[] logo, String name,
+            String displayName) throws IOException {
+        if (!root.isDirectory() && !root.mkdirs()) throw new IOException("No folder");
+        File staging = new File(root, id + ".new");
+        try {
+            deleteTree(staging);
+            JSONObject meta = extractor.extract(vsix, staging);
+            if (logo != null) {
+                try (OutputStream out = new FileOutputStream(new File(staging, LOGO_FILE))) {
+                    out.write(logo);
                 }
             }
             try (OutputStream out = new FileOutputStream(new File(staging, SavedTheme.META_FILE))) {
-                out.write(new JSONObject()
-                        .put("name", match.group(1) + "/" + match.group(2))
-                        .put("displayName", displayName)
-                        .put("mapped", theme.mapped())
-                        .put("total", theme.total())
+                out.write(meta.put("name", name).put("displayName", displayName)
                         .toString().getBytes(StandardCharsets.UTF_8));
             } catch (JSONException e) {
                 throw new IOException(e);
             }
+            File dir = new File(root, id);
             deleteTree(dir);
             if (!staging.renameTo(dir)) throw new IOException("Could not move the theme in place");
-            return id;
         } catch (IOException | RuntimeException e) {
             deleteTree(staging);
             throw e;
-        } finally {
-            //noinspection ResultOfMethodCallIgnored
-            vsix.delete();
         }
     }
 
@@ -243,7 +296,7 @@ public final class IconThemeInstaller {
         return String.join("/", parts);
     }
 
-    private static String text(ZipFile zip, String name) throws IOException {
+    static String text(ZipFile zip, String name) throws IOException {
         ZipEntry entry = zip.getEntry(name);
         if (entry == null) throw new IOException("Missing " + name);
         try (InputStream in = zip.getInputStream(entry)) {
