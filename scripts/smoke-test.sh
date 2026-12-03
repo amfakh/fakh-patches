@@ -30,6 +30,7 @@ packages=(
   krisbow:com.kawanlama.smartklic
   linkedin:com.linkedin.android
   radio:com.appmind.radios.id
+  muslimpro:com.bitsmedia.android.muslimpro
   smartlife:com.tuya.smartlife
   todaii:mobi.eup.jpnews
   tuya:com.tuya.smart
