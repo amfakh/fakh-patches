@@ -295,26 +295,34 @@ final class ThemePage {
     }
 
     /**
-     * Asks whether to delete the color themes of a saved extension, titled with the variant held, and says how many go. Its icon theme stays.
+     * Asks whether to delete a saved extension from a color theme card: the sheet is titled with the variant held and
+     * the pack goes whole, its color themes and its icon theme.
      */
     static void confirmColors(Activity from, int[] colors, CodeThemes.Theme theme, Bitmap logo, Runnable refresh) {
-        String id = theme.dir.getName();
-        List<String> lines = colorLines(id);
+        List<String> lines = all(theme.dir.getName());
         lines.add(0, theme.extensionName);
-        ChoiceSheets.confirmDelete(from, colors, theme.label, lines.toArray(new String[0]), logo, () -> {
+        confirmPack(from, colors, theme.dir.getName(), theme.label, lines, logo, refresh);
+    }
+
+    /** Asks whether to delete a saved extension from an icon theme card: titled with the icon theme, the pack goes whole. */
+    static void confirmIcons(Activity from, int[] colors, SavedTheme theme, Bitmap logo, Runnable refresh) {
+        confirmPack(from, colors, theme.id, theme.displayName, all(theme.id), logo, refresh);
+    }
+
+    /** The sheet that deletes a saved extension, its color themes and its icon theme, and says how much goes. */
+    private static void confirmPack(Activity from, int[] colors, String id, String title, List<String> lines,
+            Bitmap logo, Runnable refresh) {
+        ChoiceSheets.confirmDelete(from, colors, title, lines.toArray(new String[0]), logo, () -> {
             String prefix = id + "/";
             boolean inUse = CodeThemes.choice(false).startsWith(prefix) || CodeThemes.choice(true).startsWith(prefix);
-            CodeThemes.delete(new File(CodeThemes.root(), id));
+            File colorDir = new File(CodeThemes.root(), id);
+            if (colorDir.isDirectory()) CodeThemes.delete(colorDir);
+            SavedTheme icons = SavedTheme.read(new File(FileIcons.root(), id));
+            if (icons != null) ChoiceSheets.deleteTheme(from, icons, () -> { });
             ChoiceSheets.refreshSummary(ChoiceSheets.THEME);
             if (inUse) MaterialYou.showRestartBar(from);
             refresh.run();
         });
-    }
-
-    /** Asks whether to delete the icon theme of a saved extension, and says how many icons it maps. */
-    static void confirmIcons(Activity from, int[] colors, SavedTheme theme, Bitmap logo, Runnable refresh) {
-        ChoiceSheets.confirmDelete(from, colors, theme.displayName, iconLines(theme.id).toArray(new String[0]), logo,
-                () -> ChoiceSheets.deleteTheme(from, theme, refresh));
     }
 
     /**
