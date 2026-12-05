@@ -158,6 +158,10 @@ object Constants {
         description = "Instead of code blocks.",
         group = "Markdown",
     )
+    val FIND_ON_PAGE = Feature(
+        "fakh_find_on_page", "Find on page", "Comments and markdown", restart = false,
+        group = "Markdown",
+    )
 
     val OVERRIDE_TAB_WIDTH = Feature("fakh_tab_width", "Override tab width", "Code", restart = false)
     val WHITESPACE_MARKS = Feature(
