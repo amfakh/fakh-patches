@@ -12,7 +12,9 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.drawable.InsetDrawable;
 import android.os.Bundle;
+import android.net.Uri;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -27,34 +29,46 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.json.JSONTokener;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.ref.WeakReference;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 import app.fakh.extension.shared.AppRuntime;
 import app.fakh.extension.shared.Features;
 import app.fakh.extension.shared.I18n;
 
 /**
- * Find on page for the READMEs, descriptions and comments of a screen. Each of them sits in a WebView as tall as its
- * content inside a scrolling list, so the list cannot be scrolled to a match. The menu item copies their text into one
- * full-screen page, which scrolls to each match with the WebView's own find.
+ * Find on page for the READMEs, descriptions, comments and files of a screen. Each text sits in a WebView as tall as
+ * its content inside a scrolling list, and the lines of a file in a list that holds only the ones on screen, so the
+ * list cannot be scrolled to a match. The menu item copies the text into one full-screen page, which scrolls to each
+ * match with the WebView's own find.
  */
 @SuppressWarnings("unused")
 public final class FindOnPage {
     private static final String READ_CONTENT =
             "(function(){var c=document.getElementById('content');return c?c.innerHTML:''})()";
 
-    // The menus of a repository, an issue or pull request, and a release (which shares its menu with the reply thread
-    // of a discussion). The screens have no other menu resource in common.
+    // The menus of a repository, an issue or pull request, a release (which shares its menu with the reply thread of
+    // a discussion) and a file. The screens have no other menu resource in common.
     private static final Set<String> SCREENS = new HashSet<>(
-            Arrays.asList("menu_repository", "menu_issue_pr", "menu_share"));
+            Arrays.asList("menu_repository", "menu_issue_pr", "menu_share", "menu_file"));
+    private static final int TIMEOUT_MS = 20_000;
+    // The address of the file each file menu belongs to, which the file screen hands over after inflating it.
+    private static final Map<Menu, String> FILES = new WeakHashMap<>();
 
     private static WeakReference<Activity> top = new WeakReference<>(null);
     private static boolean tracking;
@@ -63,8 +77,8 @@ public final class FindOnPage {
     }
 
     /**
-     * Inflates a menu, with Find on page first in the menus of a repository, issue, pull request and release while its
-     * switch is on. Every inflate call of the app goes through here.
+     * Inflates a menu, with Find on page first in the menus of a repository, issue, pull request, release and file
+     * while its switch is on. Every inflate call of the app goes through here.
      *
      * @param inflater The app's inflater.
      * @param resource The menu resource.
@@ -82,6 +96,16 @@ public final class FindOnPage {
             // The menu is left as the app built it.
         }
         inflater.inflate(resource, menu);
+    }
+
+    /**
+     * Called by the file screen after its menu is built: the address of the file the menu belongs to.
+     *
+     * @param menu    The file screen's menu.
+     * @param address The address of the file's page on the web.
+     */
+    static void file(Menu menu, String address) {
+        FILES.put(menu, address);
     }
 
     /** Keeps the activity on screen, which the item opens its page over. */
@@ -141,7 +165,10 @@ public final class FindOnPage {
         MenuItem item = menu.add(I18n.tr("Find on page"));
         item.setOnMenuItemClickListener(clicked -> {
             Activity activity = top.get();
-            if (activity != null) collect(activity);
+            if (activity == null || collect(activity)) return true;
+            // A file of code: its lines sit in a list that holds only the ones on screen, so the file is read whole.
+            RepoFile file = RepoFile.of(FILES.get(menu));
+            if (file != null) code(activity, file);
             return true;
         });
         if (action) toolbarIcon(item, context);
@@ -178,10 +205,10 @@ public final class FindOnPage {
     }
 
     /** Reads the HTML of every markdown page on screen, then opens the viewer with them in reading order. */
-    private static void collect(Activity activity) {
+    private static boolean collect(Activity activity) {
         List<WebView> pages = new ArrayList<>();
         shownPages(activity.getWindow().getDecorView(), pages);
-        if (pages.isEmpty()) return;
+        if (pages.isEmpty()) return false;
         // Top to bottom, as the screen lists them.
         pages.sort((a, b) -> {
             int[] first = new int[2];
@@ -203,6 +230,42 @@ public final class FindOnPage {
                 }
             });
         }
+        return true;
+    }
+
+    /** Reads a file of the repository through the API, then opens the viewer with its text. */
+    private static void code(Activity activity, RepoFile file) {
+        new Thread(() -> {
+            String text = null;
+            try {
+                Uri source = file.api(file.path);
+                HttpURLConnection connection = (HttpURLConnection) new URL(source.toString()).openConnection();
+                connection.setConnectTimeout(TIMEOUT_MS);
+                connection.setReadTimeout(TIMEOUT_MS);
+                connection.setRequestProperty("Accept", RepoFile.RAW);
+                String token = NativeAssetDownload.token(source);
+                if (token != null) connection.setRequestProperty("Authorization", "token " + token);
+                if (connection.getResponseCode() == 200) {
+                    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                    try (InputStream in = connection.getInputStream()) {
+                        byte[] buffer = new byte[16384];
+                        for (int read; (read = in.read(buffer)) > 0; ) bytes.write(buffer, 0, read);
+                    }
+                    String read = bytes.toString("UTF-8");
+                    // A NUL byte marks a binary file, such as an image, which has no text to search.
+                    if (read.indexOf('\0') < 0) text = read;
+                }
+                connection.disconnect();
+            } catch (IOException error) {
+                // Reported below as a file that could not be loaded.
+            }
+            String body = text == null ? null : "<pre>" + TextUtils.htmlEncode(text) + "</pre>";
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing()) return;
+                if (body != null) show(activity, body);
+                else Toast.makeText(activity, I18n.tr("Could not load the file"), Toast.LENGTH_SHORT).show();
+            });
+        }, "FakhFindFile").start();
     }
 
     /** The string a script returned, which arrives as JSON. */
@@ -235,7 +298,7 @@ public final class FindOnPage {
         Integer accent = MaterialYou.system(activity, night
                 ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600, night);
         String look = String.format("html,body,.markdown-body{background:#%06x!important;color:#%06x!important}"
-                + "%s", surface & 0xFFFFFF, text & 0xFFFFFF,
+                + "pre{white-space:pre-wrap;word-break:break-word}%s", surface & 0xFFFFFF, text & 0xFFFFFF,
                 accent == null || android.os.Build.VERSION.SDK_INT < 31 ? ""
                         : String.format("a{color:#%06x!important}", accent & 0xFFFFFF));
         float density = activity.getResources().getDisplayMetrics().density;
@@ -264,8 +327,8 @@ public final class FindOnPage {
         page.loadDataWithBaseURL("file:///android_asset/webview/",
                 "<!DOCTYPE html><html data-color-mode=\"" + (night ? "dark" : "light") + "\"><head>"
                         + "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,"
-                        + "initial-scale=1\">" + links(sheets) + "<style>" + look + "</style></head><body><main class=\"markdown-body\" "
-                        + "style=\"padding:16px\">" + body + "</main></body></html>",
+                        + "initial-scale=1\">" + links(sheets) + "<style>" + look + "</style></head><body>"
+                        + "<main class=\"markdown-body\" style=\"padding:16px\">" + body + "</main></body></html>",
                 "text/html", "utf-8", null);
 
         LinearLayout bar = new LinearLayout(activity);

@@ -66,14 +66,14 @@ private fun com.android.tools.smali.dexlib2.iface.reference.MethodReference?.isI
 @Suppress("unused")
 val findOnPagePatch = patch(
     name = "Find on page",
-    description = "Adds Find on page to the menu of a repository, issue and pull request, and gives a release one. " +
-        "It searches the README, description and comments, with the match count and buttons for the previous and " +
-        "next match.",
+    description = "Adds Find on page to the menu of a repository, issue, pull request and file, and gives a release " +
+        "one. It searches the README, description, comments and the text of a file, with the match count and buttons " +
+        "for the previous and next match.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_GITHUB)
     category("Feature")
-    dependsOn(githubSettingsPatch, menuInflateHookPatch)
+    dependsOn(githubSettingsPatch, menuInflateHookPatch, fileMenuPatch)
 
     execute {
         register(FIND_ON_PAGE)
