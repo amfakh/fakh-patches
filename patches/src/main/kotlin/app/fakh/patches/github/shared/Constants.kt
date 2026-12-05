@@ -86,6 +86,10 @@ object Constants {
         "fakh_icon_only_list_button", "Icon-only repository buttons", "Repositories", restart = false,
         group = "Overview",
     )
+    val FIND_ON_PAGE = Feature(
+        "fakh_find_on_page", "Add Find on page menu", "Repositories", restart = false,
+        group = "Overview",
+    )
     val PIN_IMPORTANT_BRANCHES = Feature(
         "fakh_pinned_branches", "Pin important branches", "Repositories", restart = false,
         description = "develop, main, master, and staging.",
@@ -156,10 +160,6 @@ object Constants {
     val DRAW_MERMAID = Feature(
         "fakh_mermaid", "Draw Mermaid diagrams", "Comments and markdown", restart = false,
         description = "Instead of code blocks.",
-        group = "Markdown",
-    )
-    val FIND_ON_PAGE = Feature(
-        "fakh_find_on_page", "Find on page", "Comments and markdown", restart = false,
         group = "Markdown",
     )
 

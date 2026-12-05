@@ -65,7 +65,7 @@ private fun com.android.tools.smali.dexlib2.iface.reference.MethodReference?.isI
 
 @Suppress("unused")
 val findOnPagePatch = patch(
-    name = "Find on page",
+    name = "Add Find on page menu",
     description = "Adds Find on page to the menu of a repository, issue, pull request and file, and gives a release " +
         "one. It searches the README, description, comments and the text of a file, with the match count and buttons " +
         "for the previous and next match.",
