@@ -62,7 +62,7 @@ public final class FontSize {
             override.fontScale = base.getResources().getConfiguration().fontScale * percent / 100f;
             activity.applyOverrideConfiguration(override);
         } catch (RuntimeException error) {
-            Log.w("FakhPatches", "Text size", error);
+            Log.w("FakhPatches", "Font size", error);
         }
     }
 
@@ -76,7 +76,7 @@ public final class FontSize {
         try {
             if (Features.has(KEY)) view.getSettings().setTextZoom(percent());
         } catch (RuntimeException error) {
-            Log.w("FakhPatches", "Text size", error);
+            Log.w("FakhPatches", "Font size", error);
         }
     }
 }

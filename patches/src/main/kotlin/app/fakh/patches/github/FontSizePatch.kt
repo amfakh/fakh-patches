@@ -13,8 +13,8 @@ import app.morphe.patcher.patch.patch
 
 @Suppress("unused")
 val fontSizePatch = patch(
-    name = "Text size",
-    description = "Lets you make the text of the app smaller or larger than your system font size.",
+    name = "Font size",
+    description = "Makes the text of the app smaller or larger than your system font size.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_GITHUB)
