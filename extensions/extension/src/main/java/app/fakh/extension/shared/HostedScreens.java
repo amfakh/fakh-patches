@@ -45,6 +45,14 @@ public class HostedScreens extends AppComponentFactory {
                 return "com.linkedin.android.shaky.FeedbackActivity";
             case "app.fakh.extension.linkedin.PostActionActivity":
                 return TRANSLUCENT_HOST;
+            case "app.fakh.extension.jira.FakhPatchesActivity":
+                return "com.canhub.cropper.CropImageActivity";
+            case "app.fakh.extension.confluence.FakhPatchesActivity":
+                return "com.facebook.react.devsupport.DevSettingsActivity";
+            case "app.fakh.extension.smartlife.FakhPatchesActivity":
+                return "com.thingclips.smart.device.restart.TimerOptionActivity";
+            case "app.fakh.extension.idn.IdnSettingsActivity":
+                return "com.google.android.gms.ads.OutOfContextTestingActivity";
             default:
                 return null;
         }
