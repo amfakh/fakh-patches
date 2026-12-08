@@ -136,6 +136,8 @@
   "All %1$s settings will be reset, including the download location.": "Tous les paramètres de %1$s seront réinitialisés, y compris l'emplacement de téléchargement.",
   "Reset": "Réinitialiser",
   "Settings reset to defaults": "Paramètres réinitialisés",
+  "Downloading themes: %1$d": "Téléchargement des thèmes : %1$d",
+  "Themes downloaded: %1$d of %2$d": "Thèmes téléchargés : %1$d sur %2$d",
   "Save": "Enregistrer",
   "Default": "Par défaut",
   "RESTART": "REDÉMARRER",

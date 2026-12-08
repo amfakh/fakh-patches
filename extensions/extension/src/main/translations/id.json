@@ -136,6 +136,8 @@
   "All %1$s settings will be reset, including the download location.": "Semua pengaturan %1$s akan diatur ulang, termasuk lokasi download.",
   "Reset": "Atur ulang",
   "Settings reset to defaults": "Pengaturan dikembalikan ke default",
+  "Downloading themes: %1$d": "Mengunduh tema: %1$d",
+  "Themes downloaded: %1$d of %2$d": "Tema diunduh: %1$d dari %2$d",
   "Save": "Simpan",
   "Default": "Default",
   "RESTART": "BUKA ULANG",

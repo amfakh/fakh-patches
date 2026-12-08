@@ -136,6 +136,8 @@
   "All %1$s settings will be reset, including the download location.": "İndirme konumu da dahil tüm %1$s ayarları sıfırlanacak.",
   "Reset": "Sıfırla",
   "Settings reset to defaults": "Ayarlar varsayılanlara sıfırlandı",
+  "Downloading themes: %1$d": "Temalar indiriliyor: %1$d",
+  "Themes downloaded: %1$d of %2$d": "İndirilen temalar: %1$d / %2$d",
   "Save": "Kaydet",
   "Default": "Varsayılan",
   "RESTART": "YENİDEN BAŞLAT",

@@ -136,6 +136,8 @@
   "All %1$s settings will be reset, including the download location.": "Toàn bộ cài đặt của %1$s sẽ được đặt lại, kể cả vị trí tải xuống.",
   "Reset": "Đặt lại",
   "Settings reset to defaults": "Đã khôi phục cài đặt mặc định",
+  "Downloading themes: %1$d": "Đang tải giao diện: %1$d",
+  "Themes downloaded: %1$d of %2$d": "Đã tải giao diện: %1$d/%2$d",
   "Save": "Lưu",
   "Default": "Mặc định",
   "RESTART": "KHỞI ĐỘNG LẠI",
