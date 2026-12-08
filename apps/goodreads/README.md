@@ -11,6 +11,7 @@ Every patch is on by default. Morphe Manager groups them by category.
 | Ads | Hide ads | Removes banner, feed, search, book page and web page ads. |
 | Fix | Fix sign-in | Makes signing in work in the patched app. |
 | Layout | Hide Help button | Removes the Help button from the More menu. |
+| Theme | Material 3 Expressive | Rounds cards, covers, buttons and sheets, fills the search bar, marks the open tab with a pill and turns My Books shelves into cards. |
 | Theme | Material You | Uses your wallpaper's colors (Android 12+). |
 | Privacy | Disable analytics | Turns off Amazon Minerva, FastMetrics and Pinpoint event uploads, Bugsnag error and session reports and Firebase Analytics, and removes the advertising ID permissions. |
 
