@@ -20,7 +20,7 @@ Each app has its own README with the full patch list.
 | DoDo Music | `com.dundunstudio.autoplay` | `2.0.14`, `2.0.17`, `2.0.18`, `2.0.20`, `2.0.24` | XAPK from APKPure | [apps/dodo](apps/dodo/README.md) |
 | DopamineTV | `com.dopaminetv` | `1.0.9` | APK | [apps/dopaminetv](apps/dopaminetv/README.md) |
 | Facer | `com.jeremysteckling.facerrel` | `7.0.83_11172773_mobile_receiver.phone` | APKM from APKMirror | [apps/facer](apps/facer/README.md) |
-| Facer (Wear OS) | `com.jeremysteckling.facerrel` | `7.0.82_11172254_wear_receiver.watch`, `7.0.83_11172774_wear_receiver.watch` | APKM from APKMirror | [apps/facer](apps/facer/README.md) |
+| Facer (Wear OS) | `com.jeremysteckling.facerrel` | `7.0.83_11172774_wear_receiver.watch` | APKM from APKMirror | [apps/facer](apps/facer/README.md) |
 | FlipSide | `com.dinoster.flipside` | `1.6`, `1.7.1`, `2.0`, `2.1.1` | APKS from APKCube | [apps/flipside](apps/flipside/README.md) |
 | FOMO Indonesia | `id.anon.android` | `9.0.64` | XAPK from APKPure | [apps/fomo](apps/fomo/README.md) |
 | Genius | `com.genius.android` | `8.2.3.5414` | APK from APKMirror | [apps/genius](apps/genius/README.md) |
