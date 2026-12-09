@@ -42,7 +42,7 @@ Each app has its own README with the full patch list.
 | Todaii: Learn Japanese N5-N1 | `mobi.eup.jpnews` | `5.6.1`, `5.6.2` | APKM from APKMirror | [apps/todaii](apps/todaii/README.md) |
 | Tuya Smart | `com.tuya.smart` | `7.12.3-870`, `7.12.6-872`, `7.13.0-875`, `7.13.3-877`, `7.14.0-881` | APKM from APKMirror | [apps/smartlife](apps/smartlife/README.md) |
 | Warung Life Simulator | `com.neopawstudio.warunglife` | `1.3` | APKS from APKCube | [apps/warunglife](apps/warunglife/README.md) |
-| Windy | `com.windyty.android` | `51.3.2`, `51.4.4` | APKM from APKMirror | [apps/windy](apps/windy/README.md) |
+| Windy | `com.windyty.android` | `51.3.2`, `51.4.4`, `51.5.0` | APKM from APKMirror | [apps/windy](apps/windy/README.md) |
 
 ## Use
 
