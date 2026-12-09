@@ -17,7 +17,7 @@ Each app has its own README with the full patch list.
 | Confluence | `com.atlassian.android.confluence.core` | `5.26.1.1`, `5.27.0.26` | APKM from APKMirror | [apps/confluence](apps/confluence/README.md) |
 | CoverScreen OS | `apps.ijp.coverscreenos` | `CSOS_9.0.3_BETA` | APKM from APKMirror | [apps/coverscreen](apps/coverscreen/README.md) |
 | detikcom | `org.detikcom.rss` | `7.15.0`, `7.15.1` | APK from APKMirror | [apps/detik](apps/detik/README.md) |
-| DoDo Music | `com.dundunstudio.autoplay` | `2.0.14`, `2.0.17`, `2.0.18`, `2.0.20`, `2.0.24` | XAPK from APKPure | [apps/dodo](apps/dodo/README.md) |
+| DoDo Music | `com.dundunstudio.autoplay` | `2.0.14`, `2.0.17`, `2.0.18`, `2.0.20`, `2.0.24`, `2.0.27` | XAPK from APKPure | [apps/dodo](apps/dodo/README.md) |
 | DopamineTV | `com.dopaminetv` | `1.0.9` | APK | [apps/dopaminetv](apps/dopaminetv/README.md) |
 | Facer | `com.jeremysteckling.facerrel` | `7.0.83_11172773_mobile_receiver.phone` | APKM from APKMirror | [apps/facer](apps/facer/README.md) |
 | Facer (Wear OS) | `com.jeremysteckling.facerrel` | `7.0.83_11172774_wear_receiver.watch` | APKM from APKMirror | [apps/facer](apps/facer/README.md) |
