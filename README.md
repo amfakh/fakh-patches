@@ -32,7 +32,7 @@ Each app has its own README with the full patch list.
 | KOMPAS.com | `com.ertanto.kompas.official` | `9.8.7`, `9.8.9` | XAPK from APKPure | [apps/kompas](apps/kompas/README.md) |
 | LinkedIn | `com.linkedin.android` | `4.1.1264`, `4.1.1267`, `4.1.1269`, `4.1.1270`, `4.1.1272`, `4.1.1275`, `4.1.1276`, `4.1.1278`, `4.1.1280`, `4.1.1281` | APKM from APKMirror | [apps/linkedin](apps/linkedin/README.md) |
 | Mazii: Japanese Dictionary | `com.mazii.dictionary` | `6.8.64` | XAPK from APKPure | [apps/mazii](apps/mazii/README.md) |
-| Muslim Pro | `com.bitsmedia.android.muslimpro` | `17.12` | APKS from APKCube | [apps/muslimpro](apps/muslimpro/README.md) |
+| Muslim Pro | `com.bitsmedia.android.muslimpro` | `17.12.3` | XAPK from APKPure | [apps/muslimpro](apps/muslimpro/README.md) |
 | Radio Indonesia | `com.appmind.radios.id` | `4.4.0` | APKS from APKCube | [apps/radio](apps/radio/README.md) |
 | RBTV+ | `com.rblive.app` | `3.0.324` | APK | [apps/rbtv](apps/rbtv/README.md) |
 | Smart Life | `com.tuya.smartlife` | `7.12.3-877`, `7.12.6-880`, `7.13.3-887` | XAPK from APKPure, APKM from APKMirror | [apps/smartlife](apps/smartlife/README.md) |
