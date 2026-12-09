@@ -9,6 +9,7 @@ import android.content.Context;
 import android.os.Build;
 import android.webkit.WebView;
 
+import app.fakh.extension.shared.Features;
 import app.fakh.extension.shared.MaterialYou;
 
 /** The wallpaper colors for the goodreads.com pages the app opens in a WebView (such as Settings). */
@@ -82,7 +83,7 @@ public final class WebColors {
 
     /** Called when one of the app's web pages finishes loading. */
     public static void apply(WebView webView) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !Features.on(Theme.MATERIAL_YOU)) {
             return;
         }
         Context context = webView.getContext();

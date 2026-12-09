@@ -6,6 +6,11 @@
 package app.fakh.patches.goodreads
 
 import app.fakh.patches.goodreads.shared.Constants.COMPATIBILITY_GOODREADS
+import app.fakh.patches.goodreads.shared.Constants.EXPRESSIVE
+import app.fakh.patches.goodreads.shared.themeSwitchesPatch
+import app.fakh.patches.shared.Variants
+import app.fakh.patches.shared.featuresPatch
+import app.fakh.patches.shared.register
 import app.fakhradio.patches.shared.setElementAttributes
 import app.fakhradio.patches.shared.setResourceValues
 import app.fakhradio.patches.shared.setStyleItem
@@ -143,8 +148,18 @@ private object ProgressDialogViewFingerprint : Fingerprint(
     name = "onCreateView",
 )
 
+/**
+ * Every edit is made in the app's own resources, then moved into folders for the `mnc999` configuration, which the app
+ * sets on its own contexts only while the Material 3 Expressive switch is on, so the switch turns all of it on and off.
+ */
 private val expressiveResourcePatch = resourcePatch {
     execute {
+        val variants = Variants({ decode(it) }, "mnc999")
+        variants.snapshot(
+            "res/layout*/*.xml", "res/drawable*/*.xml", "res/values/*.xml", "res/values*/styles.xml",
+            "res/values*/dimens.xml", "res/values*/arrays.xml", "res/values-en*/strings.xml",
+        )
+
         drawables.forEach { (name, xml) ->
             decode("res/drawable/$name.xml")
             writeResourceFile("drawable/$name.xml", """<?xml version="1.0" encoding="utf-8"?>$xml""")
@@ -350,7 +365,7 @@ private val expressiveResourcePatch = resourcePatch {
         // The English label is written in capitals, in the default strings and in each English variant.
         decode("res/values*/strings.xml")
         get("res").listFiles().orEmpty()
-            .filter { (it.name == "values" || it.name.startsWith("values-en")) && it.resolve("strings.xml").exists() }
+            .filter { it.name.startsWith("values-en") && it.resolve("strings.xml").exists() }
             .forEach { directory ->
                 val file = directory.resolve("strings.xml")
                 file.writeText(file.readText().replace(">SHOW MORE LISTS<", ">Show more lists<"))
@@ -641,6 +656,15 @@ private val expressiveResourcePatch = resourcePatch {
                 ),
             )
         }
+
+        // The default strings are English, which would hide the translations while the switch is on, so only the
+        // English variants carry the sentence case label.
+        val moved = variants.move(
+            skip = setOf("values/strings.xml"),
+            also = setOf("profile_info_section.xml"),
+            both = "mcc999-mnc999",
+        )
+        if (moved < 30) throw PatchException("Goodreads: only $moved resource files changed for Material 3 Expressive.")
     }
 }
 
@@ -652,10 +676,12 @@ val expressiveDesignPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_GOODREADS)
     category("Theme")
-    dependsOn(expressiveResourcePatch)
+    dependsOn(expressiveResourcePatch, themeSwitchesPatch, featuresPatch)
     extendWith("extensions/extension.mpe")
 
     execute {
+        register(EXPRESSIVE)
+
         listOf(CoverWidgetInitFingerprint, BookCoverWidgetInitFingerprint).forEach { fingerprint ->
             val init = fingerprint.method
             // The image view is rounded as the widget stores it, since the parameter registers are reused by then.
@@ -689,10 +715,7 @@ val expressiveDesignPatch = patch(
         val link = AwardLinkFingerprint.method
         link.addInstructions(
             link.implementation!!.instructions.count() - 1,
-            """
-                const/4 p0, 0x0
-                invoke-virtual { p1, p0 }, Landroid/text/TextPaint;->setUnderlineText(Z)V
-            """,
+            "invoke-static { p1 }, Lapp/fakh/extension/goodreads/Covers;->plainLink(Landroid/text/TextPaint;)V",
         )
     }
 }

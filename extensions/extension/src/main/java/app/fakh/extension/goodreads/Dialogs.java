@@ -12,6 +12,8 @@ import android.graphics.drawable.InsetDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 
+import app.fakh.extension.shared.Features;
+
 /** The Material 3 look for the reading progress dialog, which the app draws with the platform's old dialog theme. */
 @SuppressWarnings("unused")
 public final class Dialogs {
@@ -24,6 +26,9 @@ public final class Dialogs {
      * @param content the dialog's content view, before it is attached
      */
     public static void round(View content) {
+        if (!Features.on(Theme.EXPRESSIVE)) {
+            return;
+        }
         Context context = content.getContext();
         int color = context.getResources().getIdentifier("colorBackgroundAlt", "color", context.getPackageName());
         if (color == 0) {

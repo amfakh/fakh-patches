@@ -8,11 +8,14 @@ package app.fakh.extension.goodreads;
 import android.graphics.Outline;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.text.TextPaint;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.ViewTreeObserver;
 import android.widget.ImageView;
+
+import app.fakh.extension.shared.Features;
 
 /** Rounded corners for book covers, which often do not fill the view that holds them. */
 @SuppressWarnings("unused")
@@ -32,10 +35,27 @@ public final class Covers {
      * @param view an image view, or a widget that holds one
      */
     public static void round(View view) {
+        if (Features.on(Theme.EXPRESSIVE)) {
+            roundAll(view);
+        }
+    }
+
+    /**
+     * Removes the underline of a link, while Material 3 Expressive is on.
+     *
+     * @param paint the paint of the link's span
+     */
+    public static void plainLink(TextPaint paint) {
+        if (Features.on(Theme.EXPRESSIVE)) {
+            paint.setUnderlineText(false);
+        }
+    }
+
+    private static void roundAll(View view) {
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
-                round(group.getChildAt(i));
+                roundAll(group.getChildAt(i));
             }
         } else if (view instanceof ImageView) {
             clip((ImageView) view);

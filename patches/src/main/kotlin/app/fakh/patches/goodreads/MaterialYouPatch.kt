@@ -6,7 +6,13 @@
 package app.fakh.patches.goodreads
 
 import app.fakh.patches.goodreads.shared.Constants.COMPATIBILITY_GOODREADS
+import app.fakh.patches.goodreads.shared.Constants.MATERIAL_YOU
+import app.fakh.patches.goodreads.shared.themeSwitchesPatch
+import app.fakh.patches.shared.Variants
+import app.fakh.patches.shared.featuresPatch
+import app.fakh.patches.shared.register
 import app.fakhradio.patches.shared.writeColors
+import app.fakhradio.patches.shared.writeResourceFile
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
@@ -118,9 +124,15 @@ private object CircleDefaultImageFingerprint : Fingerprint(
  * gray and green palette. Each color is resolved to its value in both themes and, when that value is part of the
  * palette, replaced with the Material 3 role of the wallpaper palette. The More menu icons carry the tan accent as a
  * literal, so they are pointed at a themed color.
+ *
+ * Every resource goes into a folder for the `mcc999` configuration, which the app sets on its own contexts only while
+ * the Material You switch is on, so the switch turns all of it on and off.
  */
 private val materialYouResourcePatch = resourcePatch {
     execute {
+        val variants = Variants({ decode(it) }, "mcc999")
+        variants.snapshot("res/layout*/*.xml", "res/drawable*/icn_*.xml")
+
         fun colors(path: String): Map<String, String> = document(path).use { xml ->
             val nodes = xml.getElementsByTagName("color")
             (0 until nodes.length).map { nodes.item(it) as Element }
@@ -164,7 +176,12 @@ private val materialYouResourcePatch = resourcePatch {
         }
         if (v31.size < 100) throw PatchException("Goodreads: only ${v31.size} brand colors found in colors.xml.")
 
-        listOf("values-v31" to v31, "values-v34" to v34, "values-night-v31" to night31, "values-night-v34" to night34)
+        listOf(
+            "values-mcc999-v31" to v31,
+            "values-mcc999-v34" to v34,
+            "values-mcc999-night-v31" to night31,
+            "values-mcc999-night-v34" to night34,
+        )
             .forEach { (directory, values) -> writeColors(directory, values) }
 
         // The Want to Read button hardcodes white, which is unreadable on the dark theme's pale accent.
@@ -212,27 +229,23 @@ private val materialYouResourcePatch = resourcePatch {
         }
         if (themed == 0) throw PatchException("Goodreads: no More menu icons with the tan accent.")
 
-        // The raster placeholder of a profile picture (a beige reader) is traced into a vector in the accent. It takes the
-        // name of a drawable nothing uses, since a new resource name cannot be added.
-        decode("res/drawable/whats_new_imprint_placeholder.xml", "res/layout*/*.xml")
-        val placeholder = get("res").resolve("drawable/whats_new_imprint_placeholder.xml")
-        if (!placeholder.exists()) throw PatchException("Goodreads: the unused placeholder drawable is gone.")
-        placeholder.writeText(
-            """<?xml version="1.0" encoding="utf-8"?>
+        // The raster placeholder of a profile picture (a beige reader) is traced into a vector in the accent. It replaces the
+        // picture, and the drawable nothing uses that the avatar code points at, while the switch is on.
+        decode("res/drawable/whats_new_imprint_placeholder.xml")
+        if (!get("res").resolve("drawable/whats_new_imprint_placeholder.xml").exists()) {
+            throw PatchException("Goodreads: the unused placeholder drawable is gone.")
+        }
+        val vector = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="93dp" android:height="96dp" android:viewportWidth="186" android:viewportHeight="191">
     <path android:fillColor="@color/more_menu_icon_brown" android:fillAlpha="0.2" android:pathData="M0,95.5a93,95.5 0 1,0 186,0a93,95.5 0 1,0 -186,0z" />
     <path android:fillColor="@color/more_menu_icon_brown" android:fillAlpha="0.6" android:pathData="M84.5,179.0C77.7,171.9 65.1,168.1 45.8,167.3L32.2,166.7L31.2,160.1C26.9,131.0 24.7,113.0 25.4,112.3C26.9,110.8 51.1,111.6 58.0,113.4C68.1,116.0 78.4,121.3 83.5,126.5L88.0,131.2L88.0,156.6C88.0,170.6 87.9,182.0 87.7,182.0C87.5,182.0 86.1,180.6 84.5,179.0zM98.0,157.0C98.0,131.7 98.0,131.7 100.5,128.5C106.5,120.6 121.8,113.8 137.7,111.9C146.8,110.8 159.4,111.1 160.7,112.4C161.2,112.9 158.4,135.6 154.9,159.6L153.8,166.7L140.1,167.3C120.9,168.1 110.1,171.3 102.1,178.5L98.0,182.2L98.0,157.0zM87.0,118.2C78.2,109.1 65.2,103.8 46.0,101.3L39.5,100.5L44.1,98.2C48.1,96.2 50.1,96.0 62.8,96.0L77.0,96.0L77.0,90.4C77.0,85.4 76.6,84.4 73.1,80.2C70.9,77.6 68.2,73.6 66.9,71.2C65.7,68.8 63.7,66.4 62.4,66.0C57.5,64.1 55.2,57.1 57.8,52.0C59.5,48.7 59.5,48.7 55.8,44.7C51.1,39.8 51.1,40.0 56.0,37.2C60.3,34.8 61.2,33.0 58.1,33.0C57.1,33.0 55.0,31.8 53.5,30.3C50.8,27.5 50.8,27.5 55.7,26.3C59.4,25.4 61.5,24.0 65.0,20.2C70.2,14.4 72.7,13.4 77.5,15.1C80.6,16.3 81.6,16.1 86.7,13.9C106.8,5.5 119.4,15.4 123.7,43.3C124.0,45.4 125.0,47.6 126.0,48.3C132.2,52.7 131.0,62.6 123.9,65.9C118.7,68.3 117.8,73.5 121.4,79.0L124.1,83.1L120.3,82.4C118.2,82.1 116.0,81.7 115.5,81.6C115.0,81.6 114.6,82.8 114.8,84.4C115.1,87.0 114.9,87.2 112.6,86.8C109.6,86.2 108.5,88.4 109.5,93.0C110.2,96.0 110.2,96.0 124.3,96.0C136.7,96.0 139.1,96.3 143.0,98.2L147.5,100.3L138.0,101.6C119.1,104.3 104.1,111.0 96.8,120.1C93.0,124.9 93.6,125.0 87.0,118.2z" />
 </vector>
-""",
-        )
-        val empty = "@drawable/unknown_profile_empty"
-        val swapped = get("res").listFiles().orEmpty().filter { it.name.startsWith("layout") }
-            .flatMap { it.listFiles().orEmpty().toList() }
-            .count { file ->
-                val text = file.readText()
-                text.contains(empty).also { if (it) file.writeText(text.replace(empty, "@drawable/whats_new_imprint_placeholder")) }
-            }
-        if (swapped == 0) throw PatchException("Goodreads: no layout uses the profile placeholder.")
+"""
+        listOf("whats_new_imprint_placeholder", "unknown_profile_empty").forEach {
+            writeResourceFile("drawable-mcc999/$it.xml", vector)
+        }
+
+        if (variants.move() == 0) throw PatchException("Goodreads: no layout or icon changed for Material You.")
     }
 }
 
@@ -244,10 +257,12 @@ val materialYouPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_GOODREADS)
     category("Theme")
-    dependsOn(materialYouResourcePatch)
+    dependsOn(materialYouResourcePatch, themeSwitchesPatch, featuresPatch)
     extendWith("extensions/extension.mpe")
 
     execute {
+        register(MATERIAL_YOU)
+
         WebPageFinishedFingerprint.method.addInstructions(
             0,
             "invoke-static { p1 }, Lapp/fakh/extension/goodreads/WebColors;->apply(Landroid/webkit/WebView;)V",

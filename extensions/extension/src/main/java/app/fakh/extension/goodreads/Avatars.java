@@ -7,6 +7,8 @@ package app.fakh.extension.goodreads;
 
 import android.view.View;
 
+import app.fakh.extension.shared.Features;
+
 import java.lang.reflect.Field;
 
 /** Swaps the placeholder of a profile picture for the one drawn in the accent color. */
@@ -26,7 +28,7 @@ public final class Avatars {
      */
     public static void themePlaceholder(View view) {
         try {
-            if (!PROFILE_VIEW.equals(view.getClass().getName())) {
+            if (!Features.on(Theme.MATERIAL_YOU) || !PROFILE_VIEW.equals(view.getClass().getName())) {
                 return;
             }
             if (field == null) {

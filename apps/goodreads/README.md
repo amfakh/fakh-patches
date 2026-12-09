@@ -37,6 +37,11 @@ certificate hash Firebase sends with its requests.
 Material 3 colors, in both themes. Red alerts, rating stars, book covers, and other companies' buttons keep their colors.
 The goodreads.com pages the app opens in a WebView (such as Settings) are repainted once they load.
 
+**Material You** and **Material 3 Expressive** each have a switch in the app's Settings screen, under Theme. Their
+resources sit in folders for a mobile country code (`mcc999`) and a mobile network code (`mnc999`) that no network has,
+and the app puts those codes on its activities only while the switch is on. A change applies after the app restarts,
+and with both switches off the app looks as it ships.
+
 ## Build
 
 See the [repo README](../../README.md).
