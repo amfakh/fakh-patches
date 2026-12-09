@@ -22,6 +22,10 @@ public final class Covers {
     private Covers() {
     }
 
+    /** Marks the outline this class sets. */
+    private abstract static class Rounded extends ViewOutlineProvider {
+    }
+
     /**
      * Rounds the picture of every image view in a cover.
      *
@@ -40,8 +44,12 @@ public final class Covers {
 
     /** Clips the view to the rounded rectangle of its picture, and follows the picture as it loads or changes. */
     private static void clip(ImageView image) {
+        // A shelf preview is rounded again on every load, and one outline and listener are enough.
+        if (image.getOutlineProvider() instanceof Rounded) {
+            return;
+        }
         float radius = RADIUS_DP * image.getResources().getDisplayMetrics().density;
-        image.setOutlineProvider(new ViewOutlineProvider() {
+        image.setOutlineProvider(new Rounded() {
             @Override
             public void getOutline(View view, Outline outline) {
                 RectF picture = new RectF(0, 0, view.getWidth(), view.getHeight());

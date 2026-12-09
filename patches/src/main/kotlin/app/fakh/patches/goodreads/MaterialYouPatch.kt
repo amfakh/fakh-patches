@@ -49,7 +49,9 @@ private val foreground = Regex("(?i)text|icon_fill|inverse_icon")
 private val control = Regex("(?i)button_?primary|primary_?button|primary_base|selected|checked|checkbox|radio|toggle|spoiler_switch|progress|fab_|gca_vote_cta_background")
 
 /** The light-theme role of a brand color, or null to keep it. */
-private fun lightRole(name: String, rgb: String): Role? = when (rgb) {
+private fun lightRole(name: String, rgb: String): Role? = if (name == "tag_chip_selected_background_color") {
+    accent(50)
+} else when (rgb) {
     "ffffff", "fefdfc", "fcfbf9" -> surfaceLight.takeUnless { foreground.containsMatchIn(name) }
     "faf8f6", "f4f1ea", "f9f8f4", "fafafa", "f2f2f2", "f5f5f5" -> canvasLight
     "ebebeb", "ebe2d7", "f2eae6", "e9e9e9", "f3f0ea", "ebded1" -> highLight
@@ -59,7 +61,7 @@ private fun lightRole(name: String, rgb: String): Role? = when (rgb) {
     "4f4f4d" -> subtextLight
     "707070", "767676" -> subtextLight
     "8e8e97", "ababb0", "999999" -> outlineLight
-    "409970", "3f8363", "377458", "409d69", "00635d", "c69259", "009688" -> accent(600)
+    "409970", "3f8363", "377458", "409d69", "00635d", "c69259", "009688", "008577" -> accent(600)
     "2b7548", "825445", "a3743d" -> accent(700)
     "003b39" -> accent(800)
     "7fb1ae", "99c1bf" -> accent(300)
@@ -68,7 +70,10 @@ private fun lightRole(name: String, rgb: String): Role? = when (rgb) {
 }
 
 /** The dark-theme role of a brand color, or null to keep it. */
-private fun darkRole(name: String, rgb: String): Role? = when (rgb) {
+private fun darkRole(name: String, rgb: String): Role? = if (name == "tag_chip_selected_background_color") {
+    // A tag with books gets a faint tint of the wallpaper, not one more gray surface.
+    accent(900)
+} else when (rgb) {
     "1e1915" -> if (foreground.containsMatchIn(name)) accent(800) else surfaceDark
     "32362d" -> cardDark
     "4f4f4d", "3b4538" -> highDark.takeUnless { foreground.containsMatchIn(name) } ?: outlineDark
@@ -77,7 +82,7 @@ private fun darkRole(name: String, rgb: String): Role? = when (rgb) {
     "f2f2f2", "ebebeb" -> textDark
     "cfccc9", "c2c7cc" -> subtextDark
     "8e8e97", "ababb0" -> outlineDark
-    "409970", "3f8363", "377458", "409d69", "00635d", "7fb1ae", "c69259", "825445", "69c5d2", "c0d9d6", "80cbc4" -> accent(200)
+    "409970", "3f8363", "377458", "409d69", "00635d", "7fb1ae", "c69259", "825445", "69c5d2", "c0d9d6", "80cbc4", "99c1bf" -> accent(200)
     "bdebf0" -> accent(100)
     "2b7548", "259949" -> accent(500)
     "382110" -> accent(200).takeIf { control.containsMatchIn(name) }
@@ -91,6 +96,20 @@ private object WebPageFinishedFingerprint : Fingerprint(
     definingClass = "Lcom/goodreads/kindle/ui/fragments/WebViewFragment\$createWebViewClient\$1;",
     name = "onPageFinished",
     parameters = listOf("Landroid/webkit/WebView;", "Ljava/lang/String;"),
+    returnType = "V",
+)
+
+/** Loads a picture into the circular widget behind every avatar, cover and group image. */
+private object CircleImageLoadFingerprint : Fingerprint(
+    definingClass = "Lcom/goodreads/kindle/ui/widgets/CircleProgressImageView;",
+    name = "loadImage",
+    returnType = "V",
+)
+
+/** Shows the placeholder of the widget when there is nothing to load. */
+private object CircleDefaultImageFingerprint : Fingerprint(
+    definingClass = "Lcom/goodreads/kindle/ui/widgets/CircleProgressImageView;",
+    name = "loadDefaultImage",
     returnType = "V",
 )
 
@@ -156,16 +175,30 @@ private val materialYouResourcePatch = resourcePatch {
         if ("\"@android:color/white\"" !in layout) throw PatchException("Goodreads: no white Want to Read text in $wtr.")
         button.writeText(layout.replace("\"@android:color/white\"", "\"@color/colorTextButtonWtrBase\""))
 
-        // The profile's Settings pencil is a teal bitmap, so it is swapped for the app's vector pencil and tinted.
-        val profile = "res/layout/profile_info_section.xml"
-        decode(profile)
-        document(profile).use { xml ->
-            val buttons = xml.getElementsByTagName("Button")
-            val pencil = (0 until buttons.length).map { buttons.item(it) as Element }
-                .singleOrNull { it.getAttribute("android:drawableStart") == "@drawable/ic_teal_edit" }
-                ?: throw PatchException("Goodreads: no teal pencil in $profile.")
-            pencil.setAttribute("android:drawableStart", "@drawable/icn_pencil_24")
-            pencil.setAttribute("android:drawableTint", "@color/colorTextActionSecondaryBase")
+        // The action icons (pencil, check, add friend, follow and the like) are teal bitmaps, so each
+        // view that shows one tints it, and the dots of the profile's More button follow.
+        listOf(
+            "profile_info_section", "social_buttons_default", "group_membership_section",
+            "friend_request_card_layout", "fragment_topic_posts", "books_on_shelf_header_section",
+        ).forEach { name ->
+            val path = "res/layout/$name.xml"
+            decode(path)
+            document(path).use { xml ->
+                val all = xml.getElementsByTagName("*")
+                var tinted = 0
+                (0 until all.length).map { all.item(it) as Element }.forEach { view ->
+                    val tint = when {
+                        view.getAttribute("android:drawableStart").let {
+                            it.startsWith("@drawable/ic_teal_") || it == "@drawable/ic_more_button"
+                        } -> "android:drawableTint"
+                        view.getAttribute("android:src").startsWith("@drawable/ic_teal_") -> "android:tint"
+                        else -> return@forEach
+                    }
+                    view.setAttribute(tint, "@color/colorTextActionSecondaryBase")
+                    tinted++
+                }
+                if (tinted == 0) throw PatchException("Goodreads: no teal icon in $path.")
+            }
         }
 
         decode("res/drawable*/icn_*.xml")
@@ -178,6 +211,28 @@ private val materialYouResourcePatch = resourcePatch {
             tan.containsMatchIn(text).also { if (it) file.writeText(text.replace(tan, "\"@color/more_menu_icon_brown\"")) }
         }
         if (themed == 0) throw PatchException("Goodreads: no More menu icons with the tan accent.")
+
+        // The raster placeholder of a profile picture (a beige reader) is traced into a vector in the accent. It takes the
+        // name of a drawable nothing uses, since a new resource name cannot be added.
+        decode("res/drawable/whats_new_imprint_placeholder.xml", "res/layout*/*.xml")
+        val placeholder = get("res").resolve("drawable/whats_new_imprint_placeholder.xml")
+        if (!placeholder.exists()) throw PatchException("Goodreads: the unused placeholder drawable is gone.")
+        placeholder.writeText(
+            """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="93dp" android:height="96dp" android:viewportWidth="186" android:viewportHeight="191">
+    <path android:fillColor="@color/more_menu_icon_brown" android:fillAlpha="0.2" android:pathData="M0,95.5a93,95.5 0 1,0 186,0a93,95.5 0 1,0 -186,0z" />
+    <path android:fillColor="@color/more_menu_icon_brown" android:fillAlpha="0.6" android:pathData="M84.5,179.0C77.7,171.9 65.1,168.1 45.8,167.3L32.2,166.7L31.2,160.1C26.9,131.0 24.7,113.0 25.4,112.3C26.9,110.8 51.1,111.6 58.0,113.4C68.1,116.0 78.4,121.3 83.5,126.5L88.0,131.2L88.0,156.6C88.0,170.6 87.9,182.0 87.7,182.0C87.5,182.0 86.1,180.6 84.5,179.0zM98.0,157.0C98.0,131.7 98.0,131.7 100.5,128.5C106.5,120.6 121.8,113.8 137.7,111.9C146.8,110.8 159.4,111.1 160.7,112.4C161.2,112.9 158.4,135.6 154.9,159.6L153.8,166.7L140.1,167.3C120.9,168.1 110.1,171.3 102.1,178.5L98.0,182.2L98.0,157.0zM87.0,118.2C78.2,109.1 65.2,103.8 46.0,101.3L39.5,100.5L44.1,98.2C48.1,96.2 50.1,96.0 62.8,96.0L77.0,96.0L77.0,90.4C77.0,85.4 76.6,84.4 73.1,80.2C70.9,77.6 68.2,73.6 66.9,71.2C65.7,68.8 63.7,66.4 62.4,66.0C57.5,64.1 55.2,57.1 57.8,52.0C59.5,48.7 59.5,48.7 55.8,44.7C51.1,39.8 51.1,40.0 56.0,37.2C60.3,34.8 61.2,33.0 58.1,33.0C57.1,33.0 55.0,31.8 53.5,30.3C50.8,27.5 50.8,27.5 55.7,26.3C59.4,25.4 61.5,24.0 65.0,20.2C70.2,14.4 72.7,13.4 77.5,15.1C80.6,16.3 81.6,16.1 86.7,13.9C106.8,5.5 119.4,15.4 123.7,43.3C124.0,45.4 125.0,47.6 126.0,48.3C132.2,52.7 131.0,62.6 123.9,65.9C118.7,68.3 117.8,73.5 121.4,79.0L124.1,83.1L120.3,82.4C118.2,82.1 116.0,81.7 115.5,81.6C115.0,81.6 114.6,82.8 114.8,84.4C115.1,87.0 114.9,87.2 112.6,86.8C109.6,86.2 108.5,88.4 109.5,93.0C110.2,96.0 110.2,96.0 124.3,96.0C136.7,96.0 139.1,96.3 143.0,98.2L147.5,100.3L138.0,101.6C119.1,104.3 104.1,111.0 96.8,120.1C93.0,124.9 93.6,125.0 87.0,118.2z" />
+</vector>
+""",
+        )
+        val empty = "@drawable/unknown_profile_empty"
+        val swapped = get("res").listFiles().orEmpty().filter { it.name.startsWith("layout") }
+            .flatMap { it.listFiles().orEmpty().toList() }
+            .count { file ->
+                val text = file.readText()
+                text.contains(empty).also { if (it) file.writeText(text.replace(empty, "@drawable/whats_new_imprint_placeholder")) }
+            }
+        if (swapped == 0) throw PatchException("Goodreads: no layout uses the profile placeholder.")
     }
 }
 
@@ -197,5 +252,11 @@ val materialYouPatch = patch(
             0,
             "invoke-static { p1 }, Lapp/fakh/extension/goodreads/WebColors;->apply(Landroid/webkit/WebView;)V",
         )
+        listOf(CircleImageLoadFingerprint, CircleDefaultImageFingerprint).forEach {
+            it.method.addInstructions(
+                0,
+                "invoke-static/range { p0 .. p0 }, Lapp/fakh/extension/goodreads/Avatars;->themePlaceholder(Landroid/view/View;)V",
+            )
+        }
     }
 }

@@ -41,18 +41,36 @@ public final class WebColors {
             + "return l>0.75||l<0.3?c.text:c.subtext;}"
             + "if(kind=='background')return l>0.98?c.surface:l>0.93?c.card:l>0.85?c.high:null;"
             + "return l<0.3?c.text:l<0.65?c.subtext:null;}"
+            // A pseudo-element (the bar under a tag, say) cannot be styled inline, so it gets a rule of its own.
+            + "var rules=document.createElement('style');document.head.appendChild(rules);var count=0;"
+            + "function pseudo(e){if(!e.classList)return;['::before','::after'].forEach(function(p){"
+            + "var s=getComputedStyle(e,p);if(s.content=='none'||s.content=='normal')return;var css='';"
+            + "['background-color','border-bottom-color','border-top-color','color'].forEach(function(k){"
+            + "if(teal(hsl(s.getPropertyValue(k))))css+=k+':'+c.accent+'!important;';});"
+            + "if(!css)return;var cls='fakh'+(count++);e.classList.add(cls);"
+            + "rules.appendChild(document.createTextNode('.'+cls+p+'{'+css+'}'));});}"
             + "function paint(e){"
             + "if(!e.style||e.tagName=='IMG')return;var s=getComputedStyle(e);"
             + "var all=[['color',s.color,'text'],['background-color',s.backgroundColor,'background']];"
             + "['top','right','bottom','left'].forEach(function(side){"
             + "if(parseFloat(s.getPropertyValue('border-'+side+'-width')))"
             + "all.push(['border-'+side+'-color',s.getPropertyValue('border-'+side+'-color'),'border']);});"
-            + "var on=c.night&&onTeal(e)&&hsl(s.color)&&hsl(s.color).l>0.9;"
-            + "all.map(function(p){return [p[0],on&&p[2]=='text'?c.onAccent:role(p[1],p[2])];}).forEach(function(p){"
-            + "if(p[1])e.style.setProperty(p[0],p[1],'important');});}"
+            // Links draw their underline as a text decoration or as a shadow or gradient, in the same green.
+            + "if(s.textDecorationLine.indexOf('underline')>=0)all.push(['text-decoration-color',s.textDecorationColor,'text']);"
+            + "['box-shadow','background-image'].forEach(function(k){var v=s.getPropertyValue(k);"
+            + "if(!v||v=='none')return;var w=v.replace(/rgba?\\([^)]*\\)/g,function(m){return teal(hsl(m))?c.accent:m;});"
+            + "if(w!=v)e.style.setProperty(k,w,'important');});"
+            // A filled button keeps light text on a dark accent, which still reads if the WebView darkens the page.
+            // Its shadows are green, so they go.
+            + "var on=c.night&&onTeal(e),filled=c.night&&teal(hsl(s.backgroundColor));"
+            + "if(on){e.style.setProperty('text-shadow','none','important');"
+            + "e.style.setProperty('box-shadow','none','important');}"
+            + "if(filled)e.style.setProperty('background-image','none','important');"
+            + "all.map(function(p){return [p[0],on&&p[2]=='text'?c.onFill:filled&&p[2]!='text'?c.fill:role(p[1],p[2])];})"
+            + ".forEach(function(p){if(p[1])e.style.setProperty(p[0],p[1],'important');});}"
             // Children are painted before their parents, so none reads a text color a parent has already changed.
             + "function tree(n){var all=[n].concat(Array.prototype.slice.call(n.querySelectorAll('*')));"
-            + "for(var i=all.length-1;i>=0;i--)paint(all[i]);}"
+            + "for(var i=all.length-1;i>=0;i--){paint(all[i]);pseudo(all[i]);}}"
             + "document.documentElement.style.setProperty('background-color',c.surface,'important');"
             + "tree(document.body);"
             // The touch highlight and the text selection are blue by default.
@@ -94,7 +112,8 @@ public final class WebColors {
         int accent = night ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600;
         webView.evaluateJavascript(SCRIPT + "({night:" + night
                 + ",accent:" + css(context, accent)
-                + ",onAccent:" + css(context, android.R.color.system_accent1_800)
+                + ",fill:" + css(context, android.R.color.system_accent1_700)
+                + ",onFill:" + css(context, android.R.color.system_accent1_50)
                 + ",surface:" + css(context, surface)
                 + ",card:" + css(context, card)
                 + ",high:" + css(context, high)
