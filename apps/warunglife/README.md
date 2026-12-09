@@ -1,7 +1,6 @@
 # Warung Life Simulator
 
-Patches for **Warung Life Simulator** (`com.neopawstudio.warunglife`), versions `1.3` and `1.4.1`, as an APKS bundle (APKCube), an XAPK (APKPure)
-or merged APK.
+Patches for **Warung Life Simulator** (`com.neopawstudio.warunglife`), version `1.4.1`, as an XAPK (APKPure) or merged APK.
 
 ## Patches
 
@@ -60,4 +59,4 @@ java -jar morphe-desktop-2.2.0-all.jar patch -p patches/build/libs/patches-<vers
 
 ## Getting the APK
 
-Download the `1.4.1` XAPK from APKPure (or the `1.3` APKS from APKCube) by hand. Morphe Manager's own lookup only knows APKMirror and Uptodown pages.
+Download the `1.4.1` XAPK from APKPure by hand. Morphe Manager's own lookup only knows APKMirror and Uptodown pages.
