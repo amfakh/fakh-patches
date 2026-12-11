@@ -333,7 +333,7 @@
   "Add more themes with a link from Open VSX Repository.": "Добавляйте темы по ссылке из Open VSX Repository.",
   "File icons": "Значки файлов",
   "Wallpaper colors": "Цвета обоев",
-  "Black backgrounds in dark mode, with any colors.": "Чёрный фон в тёмной теме при любых цветах.",
+  "Black backgrounds in dark mode, with any theme.": "Чёрный фон в тёмном режиме с любым оформлением.",
   "%1$d of %2$d icons mapped": "Сопоставлено значков: %1$d из %2$d",
   "Installed": "Установлено",
   "Light mode themes: %1$d": "Темы светлого режима: %1$d",

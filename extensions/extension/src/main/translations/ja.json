@@ -333,7 +333,7 @@
   "Add more themes with a link from Open VSX Repository.": "Open VSX Repository のリンクからテーマを追加できます。",
   "File icons": "ファイルアイコン",
   "Wallpaper colors": "壁紙の色",
-  "Black backgrounds in dark mode, with any colors.": "どの色でもダークモードの背景を黒にします。",
+  "Black backgrounds in dark mode, with any theme.": "どのテーマでもダークモードの背景を黒にします。",
   "%1$d of %2$d icons mapped": "%2$d 個中 %1$d 個のアイコンを割り当て済み",
   "Installed": "インストール済み",
   "Light mode themes: %1$d": "ライトモードのテーマ: %1$d",

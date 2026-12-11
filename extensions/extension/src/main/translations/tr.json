@@ -333,7 +333,7 @@
   "Add more themes with a link from Open VSX Repository.": "Open VSX Repository'den bir bağlantıyla daha fazla tema ekleyin.",
   "File icons": "Dosya simgeleri",
   "Wallpaper colors": "Duvar kâğıdı renkleri",
-  "Black backgrounds in dark mode, with any colors.": "Her renkle koyu modda siyah arka plan.",
+  "Black backgrounds in dark mode, with any theme.": "Her temayla koyu modda siyah arka plan.",
   "%1$d of %2$d icons mapped": "%2$d simgeden %1$d tanesi eşlendi",
   "Installed": "Yüklendi",
   "Light mode themes: %1$d": "Açık mod temaları: %1$d",

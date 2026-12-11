@@ -333,7 +333,7 @@
   "Add more themes with a link from Open VSX Repository.": "Thêm chủ đề bằng liên kết từ Open VSX Repository.",
   "File icons": "Biểu tượng tệp",
   "Wallpaper colors": "Màu hình nền",
-  "Black backgrounds in dark mode, with any colors.": "Nền đen ở chế độ tối, với mọi màu.",
+  "Black backgrounds in dark mode, with any theme.": "Nền đen ở chế độ tối, với mọi chủ đề.",
   "%1$d of %2$d icons mapped": "%1$d / %2$d biểu tượng đã ánh xạ",
   "Installed": "Đã cài đặt",
   "Light mode themes: %1$d": "Chủ đề chế độ sáng: %1$d",

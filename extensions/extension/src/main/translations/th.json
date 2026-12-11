@@ -333,7 +333,7 @@
   "Add more themes with a link from Open VSX Repository.": "เพิ่มธีมด้วยลิงก์จาก Open VSX Repository",
   "File icons": "ไอคอนไฟล์",
   "Wallpaper colors": "สีจากวอลเปเปอร์",
-  "Black backgrounds in dark mode, with any colors.": "พื้นหลังสีดำในโหมดมืด ใช้ได้กับทุกสี",
+  "Black backgrounds in dark mode, with any theme.": "พื้นหลังสีดำในโหมดมืด ใช้ได้กับทุกธีม",
   "%1$d of %2$d icons mapped": "จับคู่ไอคอนแล้ว %1$d จาก %2$d",
   "Installed": "ติดตั้งแล้ว",
   "Light mode themes: %1$d": "ธีมโหมดสว่าง: %1$d",
