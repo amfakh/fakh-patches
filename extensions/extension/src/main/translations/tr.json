@@ -263,6 +263,8 @@
   "Commits": "Commit’ler",
   "Return to repository from links": "Bağlantılardan depoya dön",
   "Pressing Back from a linked release, issue, or tab opens the repository.": "Bağlantıyla açılan bir sürüm, issue veya sekmeden Geri’ye basıldığında depo açılır.",
+  "Open pull request from review links": "İnceleme bağlantılarından pull request'i aç",
+  "A review notification opens its pull request, not only the review.": "Bir inceleme bildirimi yalnızca incelemeyi değil, pull request'in kendisini açar.",
   "Navigation": "Gezinme",
   "Profiles": "Profiller",
   "Linkify user location": "Kullanıcı konumunu bağlantı yap",

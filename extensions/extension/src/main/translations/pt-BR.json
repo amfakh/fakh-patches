@@ -263,6 +263,8 @@
   "Commits": "Commits",
   "Return to repository from links": "Voltar ao repositório a partir de links",
   "Pressing Back from a linked release, issue, or tab opens the repository.": "Tocar em Voltar em um release, issue ou aba abertos por link abre o repositório.",
+  "Open pull request from review links": "Abrir pull request a partir de links de revisão",
+  "A review notification opens its pull request, not only the review.": "Uma notificação de revisão abre o pull request, não só a revisão.",
   "Navigation": "Navegação",
   "Profiles": "Perfis",
   "Linkify user location": "Transformar a localização em link",

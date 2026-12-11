@@ -263,6 +263,8 @@
   "Commits": "Commit",
   "Return to repository from links": "Kembali ke repositori dari tautan",
   "Pressing Back from a linked release, issue, or tab opens the repository.": "Menekan Kembali dari rilis, isu, atau tab yang dibuka lewat tautan akan membuka repositori.",
+  "Open pull request from review links": "Buka pull request dari tautan review",
+  "A review notification opens its pull request, not only the review.": "Notifikasi review membuka pull request-nya, bukan cuma review-nya.",
   "Navigation": "Navigasi",
   "Profiles": "Profil",
   "Linkify user location": "Lokasi user jadi link",

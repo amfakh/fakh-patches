@@ -263,6 +263,8 @@
   "Commits": "Commit",
   "Return to repository from links": "Quay về kho lưu trữ từ liên kết",
   "Pressing Back from a linked release, issue, or tab opens the repository.": "Nhấn Quay lại từ bản phát hành, issue hoặc tab mở bằng liên kết sẽ mở kho lưu trữ.",
+  "Open pull request from review links": "Mở pull request từ liên kết review",
+  "A review notification opens its pull request, not only the review.": "Thông báo review mở pull request của nó, không chỉ riêng review.",
   "Navigation": "Điều hướng",
   "Profiles": "Hồ sơ",
   "Linkify user location": "Biến vị trí người dùng thành liên kết",

@@ -263,6 +263,8 @@
   "Commits": "คอมมิต",
   "Return to repository from links": "กลับไปที่รีโพซิทอรีจากลิงก์",
   "Pressing Back from a linked release, issue, or tab opens the repository.": "การกดย้อนกลับจากรีลีส อิชชู หรือแท็บที่เปิดจากลิงก์จะเปิดรีโพซิทอรี",
+  "Open pull request from review links": "เปิด pull request จากลิงก์รีวิว",
+  "A review notification opens its pull request, not only the review.": "การแจ้งเตือนรีวิวจะเปิด pull request ของรีวิวนั้น ไม่ใช่แค่ตัวรีวิว",
   "Navigation": "การนำทาง",
   "Profiles": "โปรไฟล์",
   "Linkify user location": "ทำให้ตำแหน่งผู้ใช้เป็นลิงก์",

@@ -115,6 +115,11 @@ object Constants {
         description = "Pressing Back from a linked release, issue, or tab opens the repository.",
         group = "Navigation",
     )
+    val OPEN_PULL_REQUEST_FROM_REVIEW = Feature(
+        "fakh_open_pull_request_from_review", "Open pull request from review links", "Repositories", restart = false,
+        description = "A review notification opens its pull request, not only the review.",
+        group = "Navigation",
+    )
 
     val SHOW_FOLLOWS_YOU = Feature(
         "fakh_follows_you", "Show if a profile follows you", "Profiles", restart = false,
