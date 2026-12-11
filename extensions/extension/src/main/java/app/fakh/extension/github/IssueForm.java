@@ -135,7 +135,6 @@ public final class IssueForm {
             return true;
         }
         Activity activity = (Activity) context;
-        Toast.makeText(activity, I18n.tr("Loading the form"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             Object form = null;
             try {
@@ -247,13 +246,13 @@ public final class IssueForm {
             String type = text(field.get("type"));
             String label = text(attributes.get("label"));
             if (type.equals("markdown")) {
-                fields.addView(note(activity, markdown(text(attributes.get("value")), accent, density), dim, density));
+                fields.addView(note(activity, markdown(text(attributes.get("value")), accent, density), dim, 8 * density, 4 * density));
                 continue;
             }
             boolean mandatory = required(field);
             fields.addView(caption(activity, label, mandatory, text, density));
             if (!text(attributes.get("description")).isEmpty()) {
-                fields.addView(note(activity, markdown(text(attributes.get("description")), accent, density), dim, 0));
+                fields.addView(note(activity, markdown(text(attributes.get("description")), accent, density), dim, 0, 8 * density));
             }
             View view;
             Answer answer;
@@ -622,17 +621,17 @@ public final class IssueForm {
         view.setTextColor(color);
         view.setTextSize(14);
         view.setTypeface(view.getTypeface(), android.graphics.Typeface.BOLD);
-        view.setPadding(0, Math.round(20 * density), 0, Math.round(6 * density));
+        view.setPadding(0, Math.round(20 * density), 0, Math.round(8 * density));
         return view;
     }
 
-    private static TextView note(Context context, CharSequence text, int color, float density) {
+    private static TextView note(Context context, CharSequence text, int color, float top, float bottom) {
         TextView view = new TextView(context);
         view.setText(text);
         view.setMovementMethod(LinkMovementMethod.getInstance());
         view.setTextColor(color);
         view.setTextSize(13);
-        view.setPadding(0, Math.round(8 * density), 0, Math.round(4 * density));
+        view.setPadding(0, Math.round(top), 0, Math.round(bottom));
         return view;
     }
 

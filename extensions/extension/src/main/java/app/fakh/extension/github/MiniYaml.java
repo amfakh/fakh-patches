@@ -78,7 +78,7 @@ final class MiniYaml {
                 items.add(map(inner));
             } else {
                 pos++;
-                items.add(scalar(content));
+                items.add(scalar(continued(content, indent)));
             }
         }
         return items;
@@ -109,10 +109,21 @@ final class MiniYaml {
             } else if (value.charAt(0) == '|' || value.charAt(0) == '>') {
                 entries.put(key, blockScalar(indent, value));
             } else {
-                entries.put(key, scalar(value));
+                entries.put(key, scalar(continued(value, indent)));
             }
         }
         return entries;
+    }
+
+    /** Joins the lines that continue a scalar, which are indented deeper than its key or dash, with spaces. */
+    private String continued(String first, int indent) {
+        StringBuilder text = new StringBuilder(first);
+        while (pos < lines.size() && !lines.get(pos).trim().isEmpty() && indent(lines.get(pos)) > indent
+                && !blank(lines.get(pos))) {
+            text.append(' ').append(stripComment(lines.get(pos).trim()));
+            pos++;
+        }
+        return text.toString();
     }
 
     /** The lines under a {@code |} or {@code >} header, which are indented deeper than the key. */
