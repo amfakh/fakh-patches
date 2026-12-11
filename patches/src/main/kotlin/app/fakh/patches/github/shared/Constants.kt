@@ -80,6 +80,12 @@ object Constants {
         group = "Issues and pull requests",
     )
 
+    val OPEN_ISSUE_FORMS = Feature(
+        "fakh_issue_forms", "Open issue forms in the app", "Titles and lists", restart = false,
+        description = "Instead of the browser.",
+        group = "Issues and pull requests",
+    )
+
     val SHOW_REPOSITORY_AGE = Feature(
         "fakh_repository_age", "Show repository age", "Repositories", restart = false,
         group = "Overview",
