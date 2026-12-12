@@ -57,6 +57,7 @@ final class ChoiceSheets {
     static final String OVERRIDE_TAB_WIDTH = "fakh_tab_width";
     static final String HOME_HEADER_TEXT = HomeHeaderText.KEY;
     static final String PIN_RECENT_BRANCHES = BranchOrder.RECENT_FEATURE;
+    static final String REPOSITORY_MENU = RepositoryMenu.FEATURE;
     static final String FILE_ICON_THEME = "fakh_file_icon_theme";
     static final String START_PAGE = StartPage.KEY;
     static final String SEARCH_DEFAULT = SearchDefault.KEY;
@@ -88,7 +89,7 @@ final class ChoiceSheets {
         return NAV_TABS.equals(key) || NAV_POSITION.equals(key) || DOWNLOAD_LOCATION.equals(key)
                 || OVERRIDE_TAB_WIDTH.equals(key) || HOME_HEADER_TEXT.equals(key) || PIN_RECENT_BRANCHES.equals(key)
                 || THEME.equals(key) || START_PAGE.equals(key) || SEARCH_DEFAULT.equals(key) || FONT_SIZE.equals(key)
-                || FONT_STYLE.equals(key);
+                || FONT_STYLE.equals(key) || REPOSITORY_MENU.equals(key);
     }
 
     /** The Settings fragment, which the sheets are shown from. */
@@ -112,6 +113,7 @@ final class ChoiceSheets {
             else if (SEARCH_DEFAULT.equals(key)) openSearchDefault();
             else if (FONT_SIZE.equals(key)) openFontSize();
             else if (FONT_STYLE.equals(key)) openFontStyle();
+            else if (REPOSITORY_MENU.equals(key)) openRepositoryMenu();
             else if (THEME.equals(key)) PatchMenu.openPage(from, THEME_PAGE);
             else openPosition();
         } catch (RuntimeException error) {
@@ -186,6 +188,43 @@ final class ChoiceSheets {
                     refreshSummary(NAV_TABS);
                     MaterialYou.showRestartBar(from);
                 });
+    }
+
+    /** The sheet of the repository screen's items: a check each, and the unchecked ones are left out of the screen. */
+    private static void openRepositoryMenu() {
+        Activity from = activity.get();
+        if (from == null) return;
+        int[] colors = colors(from);
+        LinearLayout rows = new LinearLayout(from);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        float density = from.getResources().getDisplayMetrics().density;
+        int side = Math.round(24 * density);
+        for (String[] item : RepositoryMenu.ITEMS) {
+            LinearLayout row = (LinearLayout) TabSheet.checkRow(from, I18n.tr(item[1]), !RepositoryMenu.hidden(item[0]),
+                    true, colors[1], colors[3], checked -> RepositoryMenu.hide(item[0], !checked));
+            // The tile the app draws for the item on the repository screen: its icon on its color.
+            int icon = from.getResources().getIdentifier(item[2], "drawable", from.getPackageName());
+            int color = from.getResources().getIdentifier(item[3], "color", from.getPackageName());
+            if (icon != 0 && color != 0) {
+                GradientDrawable tile = new GradientDrawable();
+                tile.setColor(from.getColor(color));
+                tile.setCornerRadius(6 * density);
+                ImageView image = new ImageView(from);
+                Drawable drawable = from.getDrawable(icon).mutate();
+                drawable.setTint("menuButtonOtherBackground".equals(item[3]) ? colors[1] : Color.WHITE);
+                image.setImageDrawable(drawable);
+                image.setBackground(tile);
+                int pad = Math.round(4 * density);
+                image.setPadding(pad, pad, pad, pad);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(side, side);
+                params.setMarginEnd(Math.round(16 * density));
+                row.addView(image, 0, params);
+            }
+            rows.addView(row);
+        }
+        TabSheet.show(from, from.findViewById(android.R.id.content), I18n.tr("Repository menu"),
+                I18n.tr("Unchecked items are hidden from the repository screen."), colors[0], colors[1], colors[2], rows,
+                () -> refreshSummary(REPOSITORY_MENU));
     }
 
     /** The sheet of the landscape bar position: left or right, chosen with a tap, which also closes it. */
@@ -1061,6 +1100,13 @@ final class ChoiceSheets {
         if (DOWNLOAD_LOCATION.equals(key)) return NativeAssetDownload.location();
         if (OVERRIDE_TAB_WIDTH.equals(key)) return spaces(MarkdownSettings.pickedTabWidth());
         if (PIN_RECENT_BRANCHES.equals(key)) return recent(BranchOrder.recentCount());
+        if (REPOSITORY_MENU.equals(key)) {
+            int shown = 0;
+            for (String[] item : RepositoryMenu.ITEMS) {
+                if (!RepositoryMenu.hidden(item[0])) shown++;
+            }
+            return GlassTabs.summary(shown, RepositoryMenu.ITEMS.length);
+        }
         if (THEME.equals(key)) return ThemePage.summary();
         if (START_PAGE.equals(key)) return StartPage.choice(StartPage.page());
         if (SEARCH_DEFAULT.equals(key)) return SearchDefault.choice(SearchDefault.category());

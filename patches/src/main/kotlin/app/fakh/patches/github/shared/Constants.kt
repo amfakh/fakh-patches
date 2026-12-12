@@ -105,6 +105,10 @@ object Constants {
         "fakh_find_on_page", "Add Find on page menu", "Repositories", restart = false,
         group = "Overview",
     )
+    val REPOSITORY_MENU = Feature(
+        "fakh_repository_menu", "Repository menu", "Repositories", restart = false,
+        group = "Overview",
+    )
     val PIN_IMPORTANT_BRANCHES = Feature(
         "fakh_pinned_branches", "Pin important branches", "Repositories", restart = false,
         description = "develop, main, master, and staging.",
