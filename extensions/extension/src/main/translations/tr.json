@@ -237,7 +237,7 @@
   "Icon-only floating buttons": "Yalnızca simgeli kayan düğmeler",
   "Floating buttons such as Comment show without their text.": "Yorum gibi kayan düğmeler metinsiz gösterilir.",
   "Conventional commits": "Conventional commits",
-  "Titles and lists": "Başlıklar ve listeler",
+  "Issues, pull requests and commits": "Issue, pull request ve commit'ler",
   "feat, fix, chore, etc. shown as pills.": "feat, fix, chore vb. etiket olarak gösterilir.",
   "General": "Genel",
   "Show exact time": "Tam zamanı göster",

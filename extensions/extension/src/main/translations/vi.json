@@ -237,7 +237,7 @@
   "Icon-only floating buttons": "Nút nổi chỉ có biểu tượng",
   "Floating buttons such as Comment show without their text.": "Các nút nổi như Bình luận hiển thị không kèm chữ.",
   "Conventional commits": "Conventional commits",
-  "Titles and lists": "Tiêu đề và danh sách",
+  "Issues, pull requests and commits": "Issue, pull request và commit",
   "feat, fix, chore, etc. shown as pills.": "feat, fix, chore, v.v. hiển thị dạng nhãn.",
   "General": "Chung",
   "Show exact time": "Hiện thời gian chính xác",

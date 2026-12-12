@@ -7,8 +7,8 @@ Patches for the GitHub app (`com.github.android`, version `1.287.0`, APKM from A
 Enabled by default.
 
 Settings gets a **Patches** card with a **Fakh Patches** row. It opens the patches in groups
-(Appearance, Navigation bar, Titles and lists, Repositories, Profiles, Comments and markdown, Code, Files
-and downloads), with a switch or a setting for each patch in the bundle. Titles and lists, Repositories,
+(Appearance, Navigation bar, Issues, pull requests and commits, Repositories, Profiles, Comments and markdown, Code, Files
+and downloads), with a switch or a setting for each patch in the bundle. Issues, pull requests and commits, Repositories,
 Comments and markdown and Files and downloads have headers within. **Disable analytics** has no switch,
 because it changes the app's manifest. Every switch starts on, except **Pitch black**,
 **Hide navigation bar labels**, **Background blur** and

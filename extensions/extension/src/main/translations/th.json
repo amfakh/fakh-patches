@@ -237,7 +237,7 @@
   "Icon-only floating buttons": "ปุ่มลอยแบบไอคอนอย่างเดียว",
   "Floating buttons such as Comment show without their text.": "ปุ่มลอย เช่น แสดงความคิดเห็น จะแสดงโดยไม่มีข้อความ",
   "Conventional commits": "Conventional commits",
-  "Titles and lists": "ชื่อเรื่องและรายการ",
+  "Issues, pull requests and commits": "Issue, pull request และ commit",
   "feat, fix, chore, etc. shown as pills.": "feat, fix, chore ฯลฯ แสดงเป็นป้าย",
   "General": "ทั่วไป",
   "Show exact time": "แสดงเวลาที่แน่นอน",

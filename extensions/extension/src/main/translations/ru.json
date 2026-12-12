@@ -237,7 +237,7 @@
   "Icon-only floating buttons": "Плавающие кнопки только со значком",
   "Floating buttons such as Comment show without their text.": "Плавающие кнопки, например «Комментировать», показываются без текста.",
   "Conventional commits": "Conventional Commits",
-  "Titles and lists": "Заголовки и списки",
+  "Issues, pull requests and commits": "Задачи, пул-реквесты и коммиты",
   "feat, fix, chore, etc. shown as pills.": "feat, fix, chore и другие показываются в виде меток.",
   "General": "Общие",
   "Show exact time": "Показывать точное время",

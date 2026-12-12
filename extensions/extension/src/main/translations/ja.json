@@ -237,7 +237,7 @@
   "Icon-only floating buttons": "フローティングボタンをアイコンのみに",
   "Floating buttons such as Comment show without their text.": "「コメント」などのフローティングボタンを文字なしで表示します。",
   "Conventional commits": "Conventional Commits",
-  "Titles and lists": "タイトルと一覧",
+  "Issues, pull requests and commits": "Issue、プルリクエスト、コミット",
   "feat, fix, chore, etc. shown as pills.": "feat、fix、chore などをピル形式で表示します。",
   "General": "全般",
   "Show exact time": "正確な日時を表示",

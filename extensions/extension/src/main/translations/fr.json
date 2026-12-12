@@ -237,7 +237,7 @@
   "Icon-only floating buttons": "Boutons flottants avec icône seule",
   "Floating buttons such as Comment show without their text.": "Les boutons flottants, comme Commenter, s’affichent sans texte.",
   "Conventional commits": "Commits conventionnels",
-  "Titles and lists": "Titres et listes",
+  "Issues, pull requests and commits": "Issues, pull requests et commits",
   "feat, fix, chore, etc. shown as pills.": "feat, fix, chore, etc. s’affichent en pastilles.",
   "General": "Général",
   "Show exact time": "Afficher l’heure exacte",
