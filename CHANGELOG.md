@@ -1,3 +1,9 @@
+## [2.29.1](https://github.com/amfakh/fakh-patches/compare/v2.29.0...v2.29.1) (2026-12-12)
+
+### Bug Fixes
+
+* **GitHub:** open the installer from the notification of a downloaded APK and show the saved file name in it ([5e5ff19](https://github.com/amfakh/fakh-patches/commit/5e5ff1970d48ece630227804381767a2f3b52a2b))
+
 ## [2.29.0](https://github.com/amfakh/fakh-patches/compare/v2.28.0...v2.29.0) (2026-12-12)
 
 ### New Features
