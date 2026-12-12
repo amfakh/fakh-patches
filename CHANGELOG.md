@@ -1,3 +1,16 @@
+## [2.29.0](https://github.com/amfakh/fakh-patches/compare/v2.28.0...v2.29.0) (2026-12-12)
+
+### New Features
+
+* **GitHub:** add Open issue forms in the app ([754496b](https://github.com/amfakh/fakh-patches/commit/754496b193dd30d7b23e12a3e7aec0c0140cc1cf))
+* **GitHub:** add Open pull request from review links ([83a39fb](https://github.com/amfakh/fakh-patches/commit/83a39fbd20128c575b3606cd9d3c5a7210b7865c))
+
+### Bug Fixes
+
+* Smart Life, Tuya Smart, BARDI Smart Home and SYNC by Krisbow let pages reach under the glass navigation bar ([fd92652](https://github.com/amfakh/fakh-patches/commit/fd92652dcf2e8085023d7c63fdb7778016c096cb)), closes [#36](https://github.com/amfakh/fakh-patches/issues/36)
+* **GitHub:** let pages reach under the glass navigation bar ([6d1164a](https://github.com/amfakh/fakh-patches/commit/6d1164ac38d6c3848f7a190d72c29b30af4c1f07)), closes [#38](https://github.com/amfakh/fakh-patches/issues/38)
+* **GitHub:** rename the category Titles and lists to Issues, pull requests and commits ([41496bf](https://github.com/amfakh/fakh-patches/commit/41496bf404c83619c293e3eb82cab9229ec302a2))
+
 ## [2.28.0](https://github.com/amfakh/fakh-patches/compare/v2.27.0...v2.28.0) (2026-12-10)
 
 ### New Features
