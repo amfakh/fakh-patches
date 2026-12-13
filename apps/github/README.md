@@ -56,6 +56,7 @@ at the bottom of the screen and shows code as the switches set it.
 | Feature | Open issue forms in the app | An issue form (a `.yml` template in `.github/ISSUE_TEMPLATE`) opens as a form in the app instead of the browser, with its dropdowns, inputs, text areas and checkboxes, and the issue is created when you submit it. The form is read from the repository, private repositories included. If it cannot be read, the browser opens as before. |
 | Feature | Pin important branches | The branch picker lists `develop`, `main`, `master` and `staging` right after the default branch. The rest stays alphabetical, and so do search results. |
 | Feature | Pin recent branches | The branch picker lists the most recently pushed branches near the top, after any pinned ones, with how long ago. You pick how many: **Off**, 3, 5 (default), 10 or 15. They come from the repository's latest 100 pushes, merges and branch changes. |
+| Feature | Swipe between releases | A swipe left or right on a release opens the next or previous release of the list you opened it from. Swipes that start at a screen edge or on a code block that scrolls sideways are left alone. |
 | Feature | Show if a profile follows you | A **Follows you** row shows on the profile of someone who follows you. |
 | Feature | Linkify user location | The location on a profile opens in Google Maps, or the app you use for its links, when tapped. |
 | Feature | Home header text | The Home header shows your username instead of **Home**. You can pick your username (default), your name or **Home**. |

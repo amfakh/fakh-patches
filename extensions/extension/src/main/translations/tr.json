@@ -328,6 +328,8 @@
   "Add download menu to every file": "Her dosyaya indirme menüsü ekle",
   "Download assets natively": "Dosyaları doğrudan indir",
   "Show download count for assets": "Dosyaların indirilme sayısını göster",
+  "Swipe between releases": "Sürümler arasında kaydır",
+  "Swipe a release left or right to open the next or previous one in its list.": "Listedeki sonraki veya önceki sürümü açmak için bir sürümü sola ya da sağa kaydırın.",
   "Download count": "İndirilme sayısı",
   "Home is always shown first. Drag the handle to sort.": "Ana Sayfa her zaman ilk sıradadır. Sıralamak için tutamacı sürükleyin.",
   "In files, diffs and code blocks. The app uses 8.": "Dosyalarda, diff’lerde ve kod bloklarında. Uygulama 8 kullanır.",

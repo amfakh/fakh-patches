@@ -328,6 +328,8 @@
   "Add download menu to every file": "Thêm menu tải xuống cho mọi tệp",
   "Download assets natively": "Tải asset trực tiếp",
   "Show download count for assets": "Hiện số lượt tải của asset",
+  "Swipe between releases": "Vuốt giữa các bản phát hành",
+  "Swipe a release left or right to open the next or previous one in its list.": "Vuốt một bản phát hành sang trái hoặc phải để mở bản kế tiếp hoặc trước đó trong danh sách.",
   "Download count": "Lượt tải",
   "Home is always shown first. Drag the handle to sort.": "Trang chủ luôn đứng đầu. Kéo tay cầm để sắp xếp.",
   "In files, diffs and code blocks. The app uses 8.": "Trong tệp, diff và khối mã. Ứng dụng dùng 8.",

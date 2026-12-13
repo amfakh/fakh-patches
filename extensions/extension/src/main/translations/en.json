@@ -328,6 +328,8 @@
   "Add download menu to every file": "Add download menu to every file",
   "Download assets natively": "Download assets natively",
   "Show download count for assets": "Show download count for assets",
+  "Swipe between releases": "Swipe between releases",
+  "Swipe a release left or right to open the next or previous one in its list.": "Swipe a release left or right to open the next or previous one in its list.",
   "Download count": "Download count",
   "Home is always shown first. Drag the handle to sort.": "Home is always shown first. Drag the handle to sort.",
   "In files, diffs and code blocks. The app uses 8.": "In files, diffs and code blocks. The app uses 8.",

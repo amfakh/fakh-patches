@@ -328,6 +328,8 @@
   "Add download menu to every file": "Download-Menü für jede Datei",
   "Download assets natively": "Assets direkt herunterladen",
   "Show download count for assets": "Download-Zahl der Assets anzeigen",
+  "Swipe between releases": "Zwischen Releases wischen",
+  "Swipe a release left or right to open the next or previous one in its list.": "Wische ein Release nach links oder rechts, um das nächste oder vorherige aus seiner Liste zu öffnen.",
   "Download count": "Download-Zahl",
   "Home is always shown first. Drag the handle to sort.": "Die Startseite steht immer an erster Stelle. Zum Sortieren am Griff ziehen.",
   "In files, diffs and code blocks. The app uses 8.": "In Dateien, Diffs und Codeblöcken. Die App verwendet 8.",

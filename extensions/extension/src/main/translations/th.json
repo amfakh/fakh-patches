@@ -328,6 +328,8 @@
   "Add download menu to every file": "เพิ่มเมนูดาวน์โหลดให้ทุกไฟล์",
   "Download assets natively": "ดาวน์โหลด asset ในเครื่องโดยตรง",
   "Show download count for assets": "แสดงจำนวนดาวน์โหลดของ asset",
+  "Swipe between releases": "ปัดเพื่อสลับระหว่างรีลีส",
+  "Swipe a release left or right to open the next or previous one in its list.": "ปัดรีลีสไปทางซ้ายหรือขวาเพื่อเปิดรีลีสถัดไปหรือก่อนหน้าในรายการ",
   "Download count": "จำนวนดาวน์โหลด",
   "Home is always shown first. Drag the handle to sort.": "หน้าหลักจะแสดงเป็นอันดับแรกเสมอ ลากที่จับเพื่อจัดเรียง",
   "In files, diffs and code blocks. The app uses 8.": "ในไฟล์ diff และบล็อกโค้ด แอปใช้ 8",

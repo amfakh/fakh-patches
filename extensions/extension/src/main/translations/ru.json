@@ -328,6 +328,8 @@
   "Add download menu to every file": "Меню загрузки для каждого файла",
   "Download assets natively": "Скачивать файлы релиза напрямую",
   "Show download count for assets": "Показывать число загрузок файлов",
+  "Swipe between releases": "Листать релизы свайпом",
+  "Swipe a release left or right to open the next or previous one in its list.": "Свайпните релиз влево или вправо, чтобы открыть следующий или предыдущий из списка.",
   "Download count": "Число загрузок",
   "Home is always shown first. Drag the handle to sort.": "Главная всегда первая. Перетащите маркер, чтобы изменить порядок.",
   "In files, diffs and code blocks. The app uses 8.": "В файлах, diff и блоках кода. В приложении 8.",

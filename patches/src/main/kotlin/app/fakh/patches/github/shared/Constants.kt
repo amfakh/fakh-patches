@@ -137,6 +137,11 @@ object Constants {
         description = "A review notification opens its pull request, not only the review.",
         group = "Navigation",
     )
+    val RELEASE_SWIPE = Feature(
+        "fakh_release_swipe", "Swipe between releases", "Repositories", restart = false,
+        description = "Swipe a release left or right to open the next or previous one in its list.",
+        group = "Navigation",
+    )
 
     val SHOW_FOLLOWS_YOU = Feature(
         "fakh_follows_you", "Show if a profile follows you", "Profiles", restart = false,

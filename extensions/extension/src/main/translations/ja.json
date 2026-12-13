@@ -328,6 +328,8 @@
   "Add download menu to every file": "すべてのファイルにダウンロードメニューを追加",
   "Download assets natively": "アセットを端末で直接ダウンロード",
   "Show download count for assets": "アセットのダウンロード数を表示",
+  "Swipe between releases": "リリース間をスワイプ",
+  "Swipe a release left or right to open the next or previous one in its list.": "リリースを左右にスワイプすると、一覧の次または前のリリースを開きます。",
   "Download count": "ダウンロード数",
   "Home is always shown first. Drag the handle to sort.": "ホームは常に先頭です。ハンドルをドラッグして並べ替えます。",
   "In files, diffs and code blocks. The app uses 8.": "ファイル、差分、コードブロックに適用されます。アプリの標準は 8 です。",
