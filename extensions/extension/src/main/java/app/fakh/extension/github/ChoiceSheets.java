@@ -1071,7 +1071,7 @@ final class ChoiceSheets {
             refreshSummary(SEARCH_DEFAULT);
         });
         // The icon of each category as the search suggestions draw it.
-        String[] icons = {"ic_code_24", "ic_repo_24", "ic_issue_opened_24", "ic_git_pull_request_24", "ic_person_24",
+        String[] icons = {"ic_search_24", "ic_code_24", "ic_repo_24", "ic_issue_opened_24", "ic_git_pull_request_24", "ic_person_24",
                 "ic_organization_24"};
         float density = from.getResources().getDisplayMetrics().density;
         int size = Math.round(24 * density);

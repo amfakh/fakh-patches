@@ -140,6 +140,7 @@
   "Downloading themes: %1$d": "テーマをダウンロード中: %1$d",
   "Themes downloaded: %1$d of %2$d": "ダウンロードしたテーマ: %1$d / %2$d",
   "Save": "保存",
+  "All": "すべて",
   "Default": "デフォルト",
   "RESTART": "再起動",
   "Hide gaps and dividers": "隙間と区切り線を非表示",

@@ -140,6 +140,7 @@
   "Downloading themes: %1$d": "กำลังดาวน์โหลดธีม: %1$d",
   "Themes downloaded: %1$d of %2$d": "ดาวน์โหลดธีมแล้ว: %1$d จาก %2$d",
   "Save": "บันทึก",
+  "All": "ทั้งหมด",
   "Default": "ค่าเริ่มต้น",
   "RESTART": "รีสตาร์ท",
   "Hide gaps and dividers": "ซ่อนช่องว่างและเส้นแบ่ง",

@@ -22,26 +22,28 @@ import app.fakh.extension.shared.I18n;
 @SuppressWarnings("unused")
 public final class SearchDefault {
     static final String KEY = "fakh_search_default";
+    static final String DEFAULT = "default";
     static final String CODE = "code";
     static final String REPOSITORIES = "repositories";
     static final String ISSUES = "issues";
     static final String PULLS = "pulls";
     static final String PEOPLE = "people";
     static final String ORGANIZATIONS = "organizations";
-    static final String[] CATEGORIES = {CODE, REPOSITORIES, ISSUES, PULLS, PEOPLE, ORGANIZATIONS};
+    static final String[] CATEGORIES = {DEFAULT, CODE, REPOSITORIES, ISSUES, PULLS, PEOPLE, ORGANIZATIONS};
 
     private SearchDefault() {
     }
 
-    /** The chosen category, {@code "code"} (what the app does) unless the user picked another. */
+    /** The chosen category, {@code "default"} (what the app does) unless the user picked another. */
     static String category() {
-        String saved = Features.text(KEY, CODE);
+        String saved = Features.text(KEY, DEFAULT);
         for (String category : CATEGORIES) if (category.equals(saved)) return saved;
-        return CODE;
+        return DEFAULT;
     }
 
     /** The label of a category in the sheet and under the row. */
     static String choice(String category) {
+        if (DEFAULT.equals(category)) return I18n.tr("All");
         if (REPOSITORIES.equals(category)) return I18n.tr("Repositories");
         if (ISSUES.equals(category)) return I18n.tr("Issues");
         if (PULLS.equals(category)) return I18n.tr("Pull requests");
@@ -59,7 +61,7 @@ public final class SearchDefault {
      */
     public static void install(View searchView, Object fragment) {
         try {
-            if (searchView == null || !Features.has(KEY) || CODE.equals(category())) return;
+            if (searchView == null || !Features.has(KEY) || DEFAULT.equals(category())) return;
             Context context = searchView.getContext();
             int id = context.getResources().getIdentifier("search_src_text", "id", context.getPackageName());
             View input = id == 0 ? null : searchView.findViewById(id);

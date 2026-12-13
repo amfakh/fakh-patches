@@ -61,7 +61,7 @@ at the bottom of the screen and shows code as the switches set it.
 | Feature | Linkify user location | The location on a profile opens in Google Maps, or the app you use for its links, when tapped. |
 | Feature | Home header text | The Home header shows your username instead of **Home**. You can pick your username (default), your name or **Home**. |
 | Feature | Hide Copilot button | Removes the **Create new agent session** button floating over Home. |
-| Feature | Default search category | Enter in search opens Repositories, Issues, Pull requests, People or Organizations instead of Code. You pick the category in settings. |
+| Feature | Default search category | Enter in search opens Code, Repositories, Issues, Pull requests, People or Organizations instead of All. You pick the category in settings. |
 | Feature | Hide + and - diff signs | The **+** and **-** at the start of diff lines are hidden, and the code stays aligned. |
 | Feature | Disable line wrapping in the editor | Lines stay on one row while you edit a file, and long ones scroll sideways with a swipe, which then no longer moves the cursor. The editor then uses the app's native text field. |
 | Feature | Add Find on page menu | Adds **Find on page** to the **⋮** menu of a repository, issue, pull request and file, and as a search button on a release. It opens the README, description, comments or the text of the file on a page of its own, in the app's colors, with a search field, the number of matches, and buttons for the previous and next match. |
