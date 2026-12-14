@@ -31,6 +31,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.KeyEvent;
 import android.view.WindowInsets;
+import android.view.inputmethod.InputMethodManager;
 import android.view.WindowInsetsAnimation;
 import android.view.animation.AnimationUtils;
 import android.widget.Button;
@@ -148,6 +149,13 @@ public final class IssueForm {
         } catch (ReflectiveOperationException | RuntimeException e) {
             Log.w(TAG, "Comment sheet not opened", e);
             Toast.makeText(activity, I18n.tr("Could not open the editor"), Toast.LENGTH_SHORT).show();
+            // Without the sheet the field is typed in place, as a field of an issue form that is not markdown.
+            input.setOnClickListener(null);
+            input.setFocusableInTouchMode(true);
+            input.setCursorVisible(true);
+            input.requestFocus();
+            InputMethodManager keyboard = activity.getSystemService(InputMethodManager.class);
+            if (keyboard != null) keyboard.showSoftInput(input, 0);
         }
     }
 
