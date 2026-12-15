@@ -55,13 +55,13 @@ at the bottom of the screen and shows code as the switches set it.
 | Feature | Pin important branches | The branch picker lists `develop`, `main`, `master` and `staging` right after the default branch. The rest stays alphabetical, and so do search results. |
 | Feature | Pin recent branches | The branch picker lists the most recently pushed branches near the top, after any pinned ones, with how long ago. You pick how many: **Off**, 3, 5 (default), 10 or 15. They come from the repository's latest 100 pushes, merges and branch changes. |
 | Feature | Swipe between releases | A swipe left or right on a release opens the next or previous release of the list you opened it from. Swipes that start at a screen edge or on a code block that scrolls sideways are left alone. |
-| Feature | Show if a profile follows you | A **Follows you** row shows on the profile of someone who follows you. |
-| Feature | Linkify user location | The location on a profile opens in Google Maps, or the app you use for its links, when tapped. |
+| Profiles | Show if a profile follows you | A **Follows you** row shows on the profile of someone who follows you. |
 | Profiles | Show join date | Shows the date a user joined GitHub under their followers on the profile, in dim text with the date standing out. Organizations have no row. |
+| Profiles | Linkify user location | The location on a profile opens in Google Maps, or the app you use for its links, when tapped. |
 | Profiles | Show contribution graph | Adds the contribution graph of the last year as a section of its own between the profile and Pinned, shaded like the website, with months above it. Tap a day to see its count. Organizations have no section. |
-| Profiles | Accent color for the contribution graph | Draws the contribution graph in the accent color of the app instead of green. |
-| Profiles | Show fork count on pinned repositories | Shows the number of forks next to the stars on the pinned repositories of a profile. |
-| Profiles | Hide zero stars and forks on pinned repositories | Hides the star count and the fork count of a pinned repository when it is 0. |
+| Profiles | Graph accent color | Draws the contribution graph in the accent color of the app instead of green. |
+| Profiles | Show fork count | Shows the number of forks next to the stars on the pinned repositories of a profile. |
+| Profiles | Hide zero stars and forks | Hides the star count and the fork count of a pinned repository when it is 0. |
 | Feature | Home header text | The Home header shows your username instead of **Home**. You can pick your username (default), your name or **Home**. |
 | Feature | Hide Copilot button | Removes the **Create new agent session** button floating over Home. |
 | Feature | Default search category | Enter in search opens Code, Repositories, Issues, Pull requests, People or Organizations instead of All. You pick the category in settings. |

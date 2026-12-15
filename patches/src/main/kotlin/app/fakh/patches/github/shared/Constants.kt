@@ -149,26 +149,28 @@ object Constants {
     )
 
     val SHOW_FOLLOWS_YOU = Feature(
-        "fakh_follows_you", "Show if a profile follows you", "Profiles", restart = false,
+        "fakh_follows_you", "Show if a profile follows you", "Profiles", restart = false, group = "Details",
     )
     val SHOW_JOIN_DATE = Feature(
-        "fakh_join_date", "Show join date", "Profiles", restart = false,
-    )
-    val SHOW_CONTRIBUTIONS = Feature(
-        "fakh_contributions", "Show contribution graph", "Profiles", restart = false,
-    )
-    val ACCENT_CONTRIBUTIONS = Feature(
-        "fakh_contributions_accent", "Accent color for the contribution graph", "Profiles",
-        dependsOn = SHOW_CONTRIBUTIONS, restart = false, default = false,
-    )
-    val SHOW_FORK_COUNT = Feature(
-        "fakh_fork_count", "Show fork count on pinned repositories", "Profiles", restart = false,
-    )
-    val HIDE_ZERO_COUNTS = Feature(
-        "fakh_hide_zero_counts", "Hide zero stars and forks on pinned repositories", "Profiles", restart = false,
+        "fakh_join_date", "Show join date", "Profiles", restart = false, group = "Details",
     )
     val LINKIFY_LOCATION = Feature(
-        "fakh_linkify_location", "Linkify user location", "Profiles", restart = false,
+        "fakh_linkify_location", "Linkify user location", "Profiles", restart = false, group = "Details",
+    )
+    val SHOW_CONTRIBUTIONS = Feature(
+        "fakh_contributions", "Show contribution graph", "Profiles", restart = false, group = "Contributions",
+    )
+    val ACCENT_CONTRIBUTIONS = Feature(
+        "fakh_contributions_accent", "Graph accent color", "Profiles",
+        dependsOn = SHOW_CONTRIBUTIONS, restart = false, default = false, group = "Contributions",
+    )
+    val SHOW_FORK_COUNT = Feature(
+        "fakh_fork_count", "Show fork count", "Profiles", restart = false,
+        group = "Pinned repositories",
+    )
+    val HIDE_ZERO_COUNTS = Feature(
+        "fakh_hide_zero_counts", "Hide zero stars and forks", "Profiles", restart = false,
+        group = "Pinned repositories",
     )
 
     val COLLAPSE_BOTS_AND_AGENTS = Feature(

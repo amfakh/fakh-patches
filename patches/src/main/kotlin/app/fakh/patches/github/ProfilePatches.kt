@@ -104,7 +104,7 @@ val showFollowsYouPatch = patch(
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_GITHUB)
-    category("Feature")
+    category("Profiles")
     dependsOn(githubSettingsPatch)
     extendWith("extensions/extension.mpe")
 
@@ -493,7 +493,7 @@ val linkifyLocationPatch = patch(
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_GITHUB)
-    category("Feature")
+    category("Profiles")
     dependsOn(githubSettingsPatch)
     extendWith("extensions/extension.mpe")
 
@@ -979,7 +979,7 @@ val showContributionsPatch = patch(
 
 @Suppress("unused")
 val accentContributionsPatch = patch(
-    name = "Accent color for the contribution graph",
+    name = "Graph accent color",
     description = "Draws the contribution graph in the accent color of the app instead of green.",
     default = true,
 ) {
@@ -994,7 +994,7 @@ val accentContributionsPatch = patch(
 
 @Suppress("unused")
 val showForkCountPatch = patch(
-    name = "Show fork count on pinned repositories",
+    name = "Show fork count",
     description = "Shows the number of forks next to the stars on the pinned repositories of a profile.",
     default = true,
 ) {
@@ -1009,7 +1009,7 @@ val showForkCountPatch = patch(
 
 @Suppress("unused")
 val hideZeroCountsPatch = patch(
-    name = "Hide zero stars and forks on pinned repositories",
+    name = "Hide zero stars and forks",
     description = "Hides the star count and the fork count of a pinned repository when it is 0.",
     default = true,
 ) {
