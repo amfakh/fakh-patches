@@ -263,6 +263,8 @@
   "Instead of ages such as 20d.": "20d のような経過時間の代わりに表示します。",
   "Dim bots and agents": "ボットとエージェントを薄く表示",
   "Commits, issues, pull requests, and events.": "コミット、Issue、プルリクエスト、イベント。",
+  "Dim read notifications": "既読の通知を薄くする",
+  "The text of notifications you have already read.": "既読の通知の文字。",
   "Show labels in the header": "ヘッダーにラベルを表示",
   "Under the title of an issue or pull request.": "Issue やプルリクエストのタイトルの下。",
   "Issues and pull requests": "Issue とプルリクエスト",

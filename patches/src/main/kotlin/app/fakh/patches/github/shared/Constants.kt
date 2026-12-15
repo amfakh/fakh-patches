@@ -93,6 +93,11 @@ object Constants {
         group = "Issues and pull requests",
     )
 
+    val DIM_READ_NOTIFICATIONS = Feature(
+        "fakh_dim_read_notifications", "Dim read notifications", "Notifications",
+        description = "The text of notifications you have already read.",
+    )
+
     val SHOW_REPOSITORY_AGE = Feature(
         "fakh_repository_age", "Show repository age", "Repositories", restart = false,
         group = "Overview",

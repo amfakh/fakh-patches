@@ -263,6 +263,8 @@
   "Instead of ages such as 20d.": "Thay cho khoảng thời gian như 20d.",
   "Dim bots and agents": "Làm mờ bot và agent",
   "Commits, issues, pull requests, and events.": "Commit, issue, pull request và sự kiện.",
+  "Dim read notifications": "Làm mờ thông báo đã đọc",
+  "The text of notifications you have already read.": "Văn bản của các thông báo đã đọc.",
   "Show labels in the header": "Hiện nhãn ở phần đầu",
   "Under the title of an issue or pull request.": "Dưới tiêu đề của issue hoặc pull request.",
   "Issues and pull requests": "Issue và pull request",

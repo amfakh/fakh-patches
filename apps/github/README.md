@@ -7,7 +7,7 @@ Patches for the GitHub app (`com.github.android`, versions `1.287.0` and `1.288.
 Enabled by default.
 
 Settings gets a **Patches** card with a **Fakh Patches** row. It opens the patches in groups
-(Appearance, Navigation bar, Issues, pull requests and commits, Repositories, Profiles, Comments and markdown, Code, Files
+(Appearance, Navigation bar, Issues, pull requests and commits, Notifications, Repositories, Profiles, Comments and markdown, Code, Files
 and downloads), with a switch or a setting for each patch in the bundle. Issues, pull requests and commits, Repositories,
 Comments and markdown and Files and downloads have headers within. **Disable analytics** has no switch,
 because it changes the app's manifest. Every switch starts on, except **Pitch black**,
@@ -72,6 +72,7 @@ at the bottom of the screen and shows code as the switches set it.
 | Feature | Hide Copilot disclaimer | Removes **Copilot is powered by AI, so mistakes are possible** from under Copilot's comments. |
 | Feature | Hide low-quality comments | Hides issue and pull request comments that only say **+1**, **me too** or ask for news. A line at the start of the timeline says how many are hidden. Comments by owners, members, collaborators and contributors always show. |
 | Feature | Dim bots and agents | Commits, issues and pull requests by bots are faded in their lists, and so are bots' events in a timeline, such as **referenced this**. Copilot and other coding agents count as bots. |
+| Feature | Dim read notifications | Fades the text of the notifications you have already read in the Inbox, as the website does. The icon and the time fade with it, and unread ones keep their dot. |
 | Feature | Conventional commits | In commit lists, the inbox, the activity list on Home, and the lists and pages of issues and pull requests, a title such as `feat(auth): add login` shows a **Feature** label, a gray `auth:` and the rest of the title. Ticket keys such as `[ABC-12]` or `abc-12:` may come first and stay in front of the label. |
 | Feature | Draw Mermaid diagrams | Mermaid code blocks in READMEs, issues, pull requests and comments show as diagrams, drawn by a copy of Mermaid inside the app. Tap one to open it full screen, where you can zoom and drag it. |
 | Feature | Icon-only floating buttons | The floating **Comment**, **New session**, **Finish your review**, **Re-run**, **Cancel workflow**, **Fix with Copilot** and **Commit changes** buttons show without their text, so they cover less of the screen. Screen readers still read the label. |
