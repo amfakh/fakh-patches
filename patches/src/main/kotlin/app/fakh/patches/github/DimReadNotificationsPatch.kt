@@ -36,7 +36,7 @@ val dimReadNotificationsPatch = patch(
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_GITHUB)
-    category("Notifications")
+    category("Links and notifications")
     dependsOn(githubSettingsPatch)
     extendWith("extensions/extension.mpe")
 

@@ -93,9 +93,19 @@ object Constants {
         group = "Issues and pull requests",
     )
 
+    val RETURN_TO_REPOSITORY = Feature(
+        "fakh_return_to_repository", "Return to repository from links", "Links and notifications", restart = false,
+        description = "Pressing Back from a linked release, issue, or tab opens the repository.",
+    )
+
+    val OPEN_PULL_REQUEST_FROM_REVIEW = Feature(
+        "fakh_open_pull_request_from_review", "Open pull request from review links", "Links and notifications",
+        restart = false,
+        description = "A review notification opens its pull request, not only the review.",
+    )
+
     val DIM_READ_NOTIFICATIONS = Feature(
-        "fakh_dim_read_notifications", "Dim read notifications", "Notifications",
-        description = "The text of notifications you have already read.",
+        "fakh_dim_read_notifications", "Dim read notifications", "Links and notifications",
     )
 
     val SHOW_REPOSITORY_AGE = Feature(
@@ -132,20 +142,10 @@ object Constants {
         description = "Next to matching commits.",
         group = "Commits",
     )
-    val RETURN_TO_REPOSITORY = Feature(
-        "fakh_return_to_repository", "Return to repository from links", "Repositories", restart = false,
-        description = "Pressing Back from a linked release, issue, or tab opens the repository.",
-        group = "Navigation",
-    )
-    val OPEN_PULL_REQUEST_FROM_REVIEW = Feature(
-        "fakh_open_pull_request_from_review", "Open pull request from review links", "Repositories", restart = false,
-        description = "A review notification opens its pull request, not only the review.",
-        group = "Navigation",
-    )
     val RELEASE_SWIPE = Feature(
         "fakh_release_swipe", "Swipe between releases", "Repositories", restart = false,
         description = "Swipe a release left or right to open the next or previous one in its list.",
-        group = "Navigation",
+        group = "Releases",
     )
 
     val SHOW_FOLLOWS_YOU = Feature(
