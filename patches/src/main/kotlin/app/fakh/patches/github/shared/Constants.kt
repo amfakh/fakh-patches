@@ -151,6 +151,22 @@ object Constants {
     val SHOW_FOLLOWS_YOU = Feature(
         "fakh_follows_you", "Show if a profile follows you", "Profiles", restart = false,
     )
+    val SHOW_JOIN_DATE = Feature(
+        "fakh_join_date", "Show join date", "Profiles", restart = false,
+    )
+    val SHOW_CONTRIBUTIONS = Feature(
+        "fakh_contributions", "Show contribution graph", "Profiles", restart = false,
+    )
+    val ACCENT_CONTRIBUTIONS = Feature(
+        "fakh_contributions_accent", "Accent color for the contribution graph", "Profiles",
+        dependsOn = SHOW_CONTRIBUTIONS, restart = false, default = false,
+    )
+    val SHOW_FORK_COUNT = Feature(
+        "fakh_fork_count", "Show fork count on pinned repositories", "Profiles", restart = false,
+    )
+    val HIDE_ZERO_COUNTS = Feature(
+        "fakh_hide_zero_counts", "Hide zero stars and forks on pinned repositories", "Profiles", restart = false,
+    )
     val LINKIFY_LOCATION = Feature(
         "fakh_linkify_location", "Linkify user location", "Profiles", restart = false,
     )
