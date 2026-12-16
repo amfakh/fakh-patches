@@ -55,12 +55,13 @@ public final class FontStyle {
         return SYSTEM.equals(style) || CUSTOM.equals(style) ? style : DEFAULT;
     }
 
-    /** The label of a style in the sheet and under the row; a picked font shows its file name. */
+    /** The label of a style in the sheet and under the row; the picked font shows its file name while it is chosen. */
     static String choice(String style) {
         if (SYSTEM.equals(style)) return I18n.tr("System font");
         if (!CUSTOM.equals(style)) return I18n.tr("Default");
+        // The picked file's name shows only while it is the chosen style, so an old file is not listed after a switch.
         String name = Features.text(FILE_NAME_KEY, "");
-        return name.isEmpty() ? I18n.tr("Font file") : name;
+        return CUSTOM.equals(style()) && !name.isEmpty() ? name : I18n.tr("Font file");
     }
 
     /**
