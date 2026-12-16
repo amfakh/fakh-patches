@@ -35,7 +35,7 @@ private object LoadFontFingerprint : Fingerprint(
 @Suppress("unused")
 val customFontPatch = patch(
     name = "Custom font",
-    description = "Lets you pick a font file for the app's text, in the Settings screen under Theme.",
+    description = "Lets you use your system font or a font file you pick for the app's text, in the Settings screen under Theme.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_GOODREADS)
