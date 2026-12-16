@@ -1,3 +1,9 @@
+## [2.32.1](https://github.com/amfakh/fakh-patches/compare/v2.32.0...v2.32.1) (2026-12-16)
+
+### Bug Fixes
+
+* **GitHub:** the contribution graph card matches the page color in light mode ([ff365f9](https://github.com/amfakh/fakh-patches/commit/ff365f989b3b9f3dba8728b49427f62981dce80e))
+
 ## [2.32.0](https://github.com/amfakh/fakh-patches/compare/v2.31.0...v2.32.0) (2026-12-16)
 
 ### Highlights
