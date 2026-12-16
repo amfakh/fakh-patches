@@ -10,7 +10,7 @@ Settings gets a **Patches** card with a **Fakh Patches** row. It opens the patch
 (Appearance, Navigation bar, Issues, pull requests and commits, Links and notifications, Repositories, Profiles, Comments and markdown, Code, Files
 and downloads), with a switch or a setting for each patch in the bundle. Issues, pull requests and commits, Repositories,
 Comments and markdown and Files and downloads have headers within. **Disable analytics** has no switch,
-because it changes the app's manifest, and **Fix sign-in without a browser** has none, because it only acts when sign-in would fail. Every switch starts on, except **Pitch black**,
+because it changes the app's manifest. Every switch starts on, except **Pitch black**,
 **Hide navigation bar labels**, **Background blur** and
 **Disable line wrapping in the editor**.
 
@@ -29,7 +29,6 @@ at the bottom of the screen and shows code as the switches set it.
 | Feature | Hide navigation bar labels | Removes the text under the icons of the navigation bar. |
 | Theme | Liquid Glass navigation bar | Draws the navigation bar (the side bar in landscape) as a floating, translucent capsule with a sliding selection pill. Slide a finger along the bar to switch tabs, with a haptic tick for each tab. **Background blur** blurs what's behind the bar and bends it at the edges on Android 12 and newer. The pill takes the wallpaper accent with Material You and stays neutral gray without it. |
 | Privacy | Disable analytics | Turns off GitHub's own analytics, telemetry and health metrics (the **Analytics** and **Crash reporting** switches under Privacy and analytics stay off), and Firebase Analytics, Crashlytics, Performance and Sessions. Push notifications keep working. |
-| Feature | Fix sign-in without a browser | When GitHub finds no browser it accepts (it needs one that lists http and https in a single intent filter, which a link handler such as URLCheck may not), sign-in opens the login page in the phone's default link handler instead of showing "Unable to sign in. We recommend installing a browser like Chrome or Firefox." Also covers the sign-in after an automatic logout. |
 | Feature | Landscape navigation bar position | Moves the landscape navigation bar to the left or right edge. |
 | Feature | Start page | Opens the app on **Issues** or **Pull requests** instead of Home when you start it from the launcher. Home is the default. Links and notifications still open where they point. |
 | Feature | Font size | Makes the text of the app smaller or larger than your system font size, from 80% to 120%. Icons and spacing keep their size. Pick it under **Appearance**. |
