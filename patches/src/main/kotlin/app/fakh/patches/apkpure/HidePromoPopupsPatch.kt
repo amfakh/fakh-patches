@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.fakh.patches.shared.methodsWith
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
@@ -22,15 +21,7 @@ private const val DYNAMIC_POPUP_PACKAGE = "Lcom/apkpure/aegon/popups/dynamic/"
  * The dynamic popup manager shows the server's image popups (a game's artwork with a download button) from the one
  * method of its package that also releases the popup queue with the "DynamicPopup" key.
  */
-@Suppress("unused")
-val hidePromoPopupsPatch = patch(
-    name = "Hide promo popups",
-    description = "Removes the full-screen promotional popups that advertise a game or app.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
-
+internal val hidePromoPopupsPatch = patch {
     execute {
         val shows = methodsWith(string("DynamicPopup")) { _, classDef -> classDef.type.startsWith(DYNAMIC_POPUP_PACKAGE) }
             .flatMap { (classDef, method) ->

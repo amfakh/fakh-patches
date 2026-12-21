@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
@@ -18,15 +17,7 @@ private val improvementPlanDialogFingerprint = Fingerprint(
     filters = listOf(string("join_improvement_plan")),
 )
 
-@Suppress("unused")
-val hideImprovementPlanPatch = bytecodePatch(
-    name = "Hide improvement plan dialog",
-    description = "Removes the User Experience Improvement Plan dialog that asks to send Android device info.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Privacy")
-
+internal val hideImprovementPlanPatch = bytecodePatch {
     execute {
         // Returning false tells the dialog queue that nothing was shown.
         improvementPlanDialogFingerprint.method.addInstructions(

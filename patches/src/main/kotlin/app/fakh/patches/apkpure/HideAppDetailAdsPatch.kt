@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
@@ -23,15 +22,7 @@ private val refreshAdSlotFingerprint = Fingerprint(
     filters = listOf(string("refreshView()V")),
 )
 
-@Suppress("unused")
-val hideAppDetailAdsPatch = patch(
-    name = "Hide app detail ads",
-    description = "Removes the sponsored video banner at the top of an app's detail page.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
-
+internal val hideAppDetailAdsPatch = patch {
     execute {
         val method = mutableClassDefBy(refreshAdSlotFingerprint.classDef).methods.singleOrNull {
             it.name == "invoke" && it.parameterTypes.isEmpty()

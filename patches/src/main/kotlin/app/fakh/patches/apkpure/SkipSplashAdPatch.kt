@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
@@ -18,15 +17,7 @@ private val showSplashAdFingerprint = Fingerprint(
     parameters = listOf(),
 )
 
-@Suppress("unused")
-val skipSplashAdPatch = bytecodePatch(
-    name = "Skip splash ad",
-    description = "Removes the full-screen ad and its countdown when the app starts.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
-
+internal val skipSplashAdPatch = bytecodePatch {
     execute {
         // `k()` opens the main screen and finishes the splash, the same exit the activity takes when it has no ad.
         showSplashAdFingerprint.method.addInstructions(

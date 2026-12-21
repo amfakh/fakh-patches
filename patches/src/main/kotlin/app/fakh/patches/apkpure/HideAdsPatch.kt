@@ -36,15 +36,7 @@ private val topOnPluginLoaderFingerprint = Fingerprint(
 private fun loaderParameters(types: List<CharSequence>): Boolean =
     types.map { it.toString() } == listOf("Landroid/content/Context;", "Lkotlin/jvm/functions/Function0;", "Lkotlin/jvm/functions/Function1;")
 
-@Suppress("unused")
-val hideAdsPatch = patch(
-    name = "Hide ads",
-    description = "Removes the splash ad and every ad slot by not starting the ad system.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
-
+private val adSystemPatch = patch {
     execute {
         adsStartupFingerprint.method.addInstructions(0, "return-void")
         val loader = mutableClassDefBy(topOnPluginLoaderFingerprint.classDef).methods
@@ -52,4 +44,15 @@ val hideAdsPatch = patch(
             ?: throw PatchException("APKPure: TopOn plugin loader not found.")
         loader.addInstructions(0, "return-void")
     }
+}
+
+@Suppress("unused")
+val hideAdsPatch = patch(
+    name = "Hide ads",
+    description = "Removes the splash ad, the sponsored banner on app pages, the sponsored apps marked \"AD\" and every other ad slot.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_APKPURE)
+    category("Ads")
+    dependsOn(adSystemPatch, skipSplashAdPatch, hideAppDetailAdsPatch, hideSponsoredRowsPatch)
 }

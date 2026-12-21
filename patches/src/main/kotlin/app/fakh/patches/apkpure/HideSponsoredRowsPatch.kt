@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
@@ -62,14 +61,7 @@ private val recommendedSectionPatch = resourcePatch {
     }
 }
 
-@Suppress("unused")
-val hideSponsoredRowsPatch = patch(
-    name = "Hide sponsored app rows",
-    description = "Removes the sponsored apps marked \"AD\" from search results and other app lists.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
+internal val hideSponsoredRowsPatch = patch {
     dependsOn(recommendedSectionPatch)
 
     execute {

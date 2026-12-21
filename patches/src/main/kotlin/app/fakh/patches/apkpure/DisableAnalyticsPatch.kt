@@ -54,12 +54,12 @@ private fun stubStarterOf(definingClass: String, name: String, label: String) {
 @Suppress("unused")
 val disableAnalyticsPatch = patch(
     name = "Disable analytics",
-    description = "Turns off analytics and tracking (Firebase, Facebook App Events, AppMetrica, Tencent Bugly, RMonitor, Beacon and Qimei device IDs).",
+    description = "Turns off analytics and tracking (Firebase, Facebook App Events, AppMetrica, Tencent Bugly, RMonitor, Beacon and Qimei device IDs) and removes the dialog that asks to send Android device info.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_APKPURE)
     category("Privacy")
-    dependsOn(firebaseManifestPatch(), analyticsManifestPatch)
+    dependsOn(firebaseManifestPatch(), analyticsManifestPatch, hideImprovementPlanPatch)
 
     execute {
         stubStarterOf("Lio/appmetrica/analytics/AppMetrica;", "activate", "AppMetrica")

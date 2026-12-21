@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
@@ -20,15 +19,7 @@ private val showRecommendPopupFingerprint = Fingerprint(
     filters = listOf(string("show recommendInstallPopUp error,")),
 )
 
-@Suppress("unused")
-val hideMustHaveAppsPopupPatch = patch(
-    name = "Hide Must-Have Apps popup",
-    description = "Removes the \"Must-Have Apps\" popup that offers a list of apps to install.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
-
+internal val hideMustHaveAppsPopupPatch = patch {
     execute {
         val method = showRecommendPopupFingerprint.method
         val shows = method.instructions.withIndex().filter { (_, instruction) ->

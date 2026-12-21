@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.patch.bytecodePatch
@@ -18,15 +17,7 @@ private val experimentFingerprint = Fingerprint(
     parameters = listOf("Ljava/lang/String;", "Ljava/lang/String;"),
 )
 
-@Suppress("unused")
-val disableShareIconAnimationPatch = bytecodePatch(
-    name = "Disable share icon animation",
-    description = "Keeps the share icon on the app detail page fixed instead of cycling through the icons of other apps.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Appearance")
-
+internal val disableShareIconAnimationPatch = bytecodePatch {
     execute {
         // Both app detail screens start the icon cycling only when this experiment answers "show".
         experimentFingerprint.method.addInstructionsWithLabels(

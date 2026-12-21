@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
@@ -17,15 +16,7 @@ private val pendantPageFingerprint = Fingerprint(
     returnType = "V",
 )
 
-@Suppress("unused")
-val hideFloatingPromoPatch = bytecodePatch(
-    name = "Hide floating promo",
-    description = "Removes the floating promo, such as the prize wheel, from the Store.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
-
+internal val hideFloatingPromoPatch = bytecodePatch {
     execute {
         pendantPageFingerprint.method.addInstructions(0, "return-void")
     }

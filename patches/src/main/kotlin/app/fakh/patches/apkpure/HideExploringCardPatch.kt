@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.fakh.patches.apkpure.shared.hideAppCardOnBind
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.bytecodePatch
@@ -16,15 +15,7 @@ private val exploringCardBindFingerprint = Fingerprint(
     name = "g",
 )
 
-@Suppress("unused")
-val hideExploringCardPatch = bytecodePatch(
-    name = "Hide Exploring card",
-    description = "Removes the \"Choose categories\" card that starts the Exploring game recommendations.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
-
+internal val hideExploringCardPatch = bytecodePatch {
     execute {
         hideAppCardOnBind(exploringCardBindFingerprint, collapse = true)
     }

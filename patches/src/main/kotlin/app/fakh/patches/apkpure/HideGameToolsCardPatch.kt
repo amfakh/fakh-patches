@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.fakh.patches.apkpure.shared.hideAppCardOnBind
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.bytecodePatch
@@ -25,15 +24,7 @@ private val boosterGuideBindFingerprint = Fingerprint(
     name = "g",
 )
 
-@Suppress("unused")
-val hideGameToolsCardPatch = bytecodePatch(
-    name = "Hide game tools card",
-    description = "Removes the Game Booster card and the tools card around it from game pages.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
-
+internal val hideGameToolsCardPatch = bytecodePatch {
     execute {
         hideAppCardOnBind(toolsCardBindFingerprint, collapse = true)
         hideAppCardOnBind(boosterGuideBindFingerprint)

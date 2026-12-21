@@ -5,7 +5,6 @@
 
 package app.fakh.patches.apkpure
 
-import app.fakh.patches.apkpure.shared.Constants.COMPATIBILITY_APKPURE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -21,15 +20,7 @@ private val toolbarCommunityFingerprint = Fingerprint(
     filters = listOf(fieldAccess(name = "communityEnter")),
 )
 
-@Suppress("unused")
-val hideToolbarTelegramPatch = bytecodePatch(
-    name = "Hide toolbar Telegram button",
-    description = "Removes the Telegram button that replaces the share icon in the app detail toolbar.",
-    default = true,
-) {
-    compatibleWith(COMPATIBILITY_APKPURE)
-    category("Ads")
-
+internal val hideToolbarTelegramPatch = bytecodePatch {
     execute {
         val method = toolbarCommunityFingerprint.method
         val read = toolbarCommunityFingerprint.instructionMatches.first().index
