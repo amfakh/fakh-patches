@@ -1,3 +1,10 @@
+## [2.33.1](https://github.com/amfakh/fakh-patches/compare/v2.33.0...v2.33.1) (2026-12-22)
+
+### Bug Fixes
+
+* **GitHub:** keep Pitch black on phones that left parts of the app gray ([ba1f6c3](https://github.com/amfakh/fakh-patches/commit/ba1f6c3f7b169ac4be3e51649ce50613f937c4be)), closes [#51](https://github.com/amfakh/fakh-patches/issues/51)
+* **GitHub:** stop the restart bar from staying when the app theme differs from the phone's ([ba1f6c3](https://github.com/amfakh/fakh-patches/commit/ba1f6c3f7b169ac4be3e51649ce50613f937c4be))
+
 ## [2.33.0](https://github.com/amfakh/fakh-patches/compare/v2.32.3...v2.33.0) (2026-12-21)
 
 ### New Features
