@@ -6,13 +6,16 @@
 package app.fakh.extension.moovit;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
@@ -36,15 +39,19 @@ import android.widget.TextView;
 import java.security.MessageDigest;
 
 import app.fakh.extension.shared.Features;
+import app.fakh.extension.shared.HostedScreens;
 import app.fakh.extension.shared.I18n;
 import app.fakh.extension.shared.MaterialYou;
 import app.fakh.extension.shared.RestartBar;
 
 /**
  * The Fakh Patches page, opened from the row in Moovit's side menu, in the look of Moovit's Settings screen. It picks the
- * map and takes the Google Maps API key.
+ * map and takes the Google Maps API key, with a guide to getting one.
  */
 public final class FakhPatchesActivity extends Activity {
+    /** The intent extra that opens the guide to an API key in place of the settings. */
+    private static final String GUIDE = "guide";
+
     private RadioButton osm;
     private RadioButton google;
     private View setup;
@@ -61,24 +68,19 @@ public final class FakhPatchesActivity extends Activity {
         window.getDecorView().setSystemUiVisibility(MaterialYou.night(this)
                 ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
+        boolean guide = getIntent().getBooleanExtra(GUIDE, false);
         LinearLayout content = column();
         content.setBackgroundColor(color("android:colorBackground"));
         content.setPadding(dp(16), dp(16), dp(16), dp(24));
-        content.addView(text(I18n.tr("Map"), 14, true));
-        osm = option(content, "OpenStreetMap", "Works without setup. Street View opens in the Google Maps app.");
-        google = option(content, "Google Maps", "Needs your own API key. Brings back traffic and Street View inside Moovit.");
-        setup = setup();
-        content.addView(setup);
-        osm.setOnClickListener(view -> pick(false));
-        google.setOnClickListener(view -> pick(true));
-        check(Features.value(MapSettings.GOOGLE, false));
+        if (guide) addGuide(content);
+        else addSettings(content);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.addView(content);
         LinearLayout page = column();
         page.setBackgroundColor(color("android:colorBackground"));
-        View header = header();
+        View header = header(guide ? "Get an API key" : "Fakh Patches");
         page.addView(header);
         // The header reaches under the status bar; the bottom inset also holds the keyboard.
         page.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -90,7 +92,72 @@ public final class FakhPatchesActivity extends Activity {
         setContentView(page);
     }
 
-    private View header() {
+    private void addSettings(LinearLayout content) {
+        content.addView(text(I18n.tr("Map"), 14, true));
+        osm = option(content, "OpenStreetMap", "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.");
+        google = option(content, "Google Maps", "Needs your own API key. Brings back traffic and Street View inside Moovit.");
+        setup = setup();
+        content.addView(setup);
+        osm.setOnClickListener(view -> pick(false));
+        google.setOnClickListener(view -> pick(true));
+        check(Features.value(MapSettings.GOOGLE, false));
+    }
+
+    /** How to make a key in Google Cloud. In English only, like the names of the buttons it sends the user to. */
+    private void addGuide(LinearLayout content) {
+        content.addView(text("You do this in Google Cloud, in a browser. Google asks for a payment card, but personal use normally stays "
+                + "within its free monthly quota.", 14, true));
+        step(content, "1. Create a project", "Sign in to Google Cloud and create a project with any name.");
+        link(content, "Create a project", "projectcreate");
+        step(content, "2. Turn on billing", "Add a billing account and link it to the project. The map does not load without one.");
+        link(content, "Open Billing", "billing");
+        step(content, "3. Turn on the APIs", "Tap Enable on each page. Places API (New) is only for Google place suggestions in search.");
+        link(content, "Maps SDK for Android", "apis/library/maps-android-backend.googleapis.com");
+        link(content, "Places API (New)", "apis/library/places.googleapis.com");
+        step(content, "4. Create the key", "Tap Create credentials, then API key.");
+        link(content, "Open Credentials", "apis/credentials");
+        step(content, "5. Restrict the key", "Under Application restrictions, pick Android apps and add this package and SHA-1. Tap one to copy it.");
+        content.addView(copyable(getPackageName()));
+        content.addView(copyable(sha1()));
+        content.addView(text("Under API restrictions, select only the APIs from step 3, then save.", 14, true));
+        step(content, "6. Set daily limits", "These keep you within the free quota, so you are not charged. Set AutocompletePlacesRequest per day "
+                + "to 300 and Street View Requests per day to 100. Map loads are free.");
+        link(content, "Places API (New) quotas", "apis/api/places.googleapis.com/quotas");
+        link(content, "Maps SDK for Android quotas", "apis/api/maps-android-backend.googleapis.com/quotas");
+        step(content, "7. Add the key to Moovit", "Copy the key, go back to Fakh Patches, paste it, tap Save and restart Moovit. "
+                + "Changes in Google Cloud can take up to 5 minutes to work.");
+    }
+
+    private void step(LinearLayout content, String title, String about) {
+        TextView name = text(title, 18, false);
+        name.setPadding(0, dp(24), 0, dp(4));
+        content.addView(name);
+        content.addView(text(about, 14, true));
+    }
+
+    /** A line that opens a page of the Google Cloud console. */
+    private void link(LinearLayout content, String label, String path) {
+        content.addView(action(label, view -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://console.cloud.google.com/" + path)));
+            } catch (ActivityNotFoundException e) {
+                Log.w("FakhMaps", "No browser to open Google Cloud", e);
+            }
+        }));
+    }
+
+    /** A line in the accent color that does something when tapped. */
+    private TextView action(String label, View.OnClickListener tapped) {
+        TextView view = text(label, 16, false);
+        view.setTextColor(color("android:colorControlActivated"));
+        view.setGravity(Gravity.CENTER_VERTICAL);
+        view.setMinHeight(dp(48));
+        view.setBackgroundResource(attribute("android:selectableItemBackground").resourceId);
+        view.setOnClickListener(tapped);
+        return view;
+    }
+
+    private View header(String name) {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackgroundColor(color("colorSurface"));
@@ -102,7 +169,7 @@ public final class FakhPatchesActivity extends Activity {
         back.setBackgroundResource(attribute("android:selectableItemBackgroundBorderless").resourceId);
         back.setOnClickListener(view -> finish());
         bar.addView(back, new LinearLayout.LayoutParams(dp(56), dp(56)));
-        TextView title = text("Fakh Patches", 20, false);
+        TextView title = text(name, 20, false);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setPadding(dp(16), 0, 0, 0);
         bar.addView(title);
@@ -127,7 +194,7 @@ public final class FakhPatchesActivity extends Activity {
         return button;
     }
 
-    /** The key's field, its Save button, and what Google Cloud asks for. */
+    /** The key's field, its Save button, the link to the guide, and the switch for place suggestions. */
     private View setup() {
         LinearLayout box = column();
         box.setPadding(0, dp(24), 0, 0);
@@ -157,11 +224,12 @@ public final class FakhPatchesActivity extends Activity {
         save.setBackgroundTintList(ColorStateList.valueOf(color("android:colorControlActivated")));
         save.setOnClickListener(view -> saveKey());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMargins(0, dp(8), 0, dp(24));
+        params.setMargins(0, dp(8), 0, dp(8));
         box.addView(save, params);
-        box.addView(text(I18n.tr("In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it."), 14, true));
-        box.addView(copyable(getPackageName()));
-        box.addView(copyable(sha1()));
+        LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        wide.bottomMargin = dp(8);
+        box.addView(action(I18n.tr("How to get and restrict an API key"), view ->
+                startActivity(HostedScreens.intent(this, FakhPatchesActivity.class).putExtra(GUIDE, true))), wide);
         Switch places = new Switch(this);
         places.setText(I18n.tr("Google place suggestions"));
         places.setTextSize(18);

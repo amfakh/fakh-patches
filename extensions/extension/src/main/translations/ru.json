@@ -401,12 +401,12 @@
   "A floating, translucent navigation bar.": "Парящая полупрозрачная панель навигации.",
   "// Moovit": "",
   "Map": "Карта",
-  "Works without setup. Street View opens in the Google Maps app.": "Работает без настройки. Street View открывается в приложении Google Карты.",
+  "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.": "Работает без настройки. Street View открывается в приложении Google Карты, а в поиске нет подсказок мест от Google.",
   "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Нужен собственный ключ API. Возвращает пробки и Street View в Moovit.",
   "Google Maps API key": "Ключ API Google Maps",
-  "In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it.": "В Google Cloud включите Maps SDK for Android и ограничьте ключ этим пакетом и SHA-1. Нажмите, чтобы скопировать.",
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Это не ключ API Google. Он начинается с AIza и состоит из 39 символов.",
   "Google place suggestions": "Подсказки мест от Google",
   "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Показывает места из Google в поиске. Включите Places API (New) в Google Cloud и разрешите его для ключа.",
+  "How to get and restrict an API key": "Как получить и ограничить ключ API",
   "Show API key": "Показать ключ API"
 }

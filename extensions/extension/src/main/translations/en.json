@@ -401,12 +401,12 @@
   "A floating, translucent navigation bar.": "A floating, translucent navigation bar.",
   "// Moovit": "",
   "Map": "Map",
-  "Works without setup. Street View opens in the Google Maps app.": "Works without setup. Street View opens in the Google Maps app.",
+  "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.": "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.",
   "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Needs your own API key. Brings back traffic and Street View inside Moovit.",
   "Google Maps API key": "Google Maps API key",
-  "In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it.": "In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it.",
   "This is not a Google API key. It starts with AIza and has 39 characters.": "This is not a Google API key. It starts with AIza and has 39 characters.",
   "Google place suggestions": "Google place suggestions",
   "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.",
+  "How to get and restrict an API key": "How to get and restrict an API key",
   "Show API key": "Show API key"
 }

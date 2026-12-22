@@ -401,12 +401,12 @@
   "A floating, translucent navigation bar.": "Yüzen, yarı saydam bir gezinme çubuğu.",
   "// Moovit": "",
   "Map": "Harita",
-  "Works without setup. Street View opens in the Google Maps app.": "Kurulum gerektirmez. Street View, Google Haritalar uygulamasında açılır.",
+  "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.": "Kurulum gerektirmez. Street View, Google Haritalar uygulamasında açılır ve aramada Google yer önerileri gösterilmez.",
   "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Kendi API anahtarınız gerekir. Trafiği ve Street View'u Moovit'e geri getirir.",
   "Google Maps API key": "Google Maps API anahtarı",
-  "In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it.": "Google Cloud'da Maps SDK for Android'i açın ve anahtarı bu paket ve SHA-1 ile sınırlayın. Kopyalamak için birine dokunun.",
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Bu bir Google API anahtarı değil. AIza ile başlar ve 39 karakterdir.",
   "Google place suggestions": "Google yer önerileri",
   "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Aramada Google'daki yerleri gösterir. Google Cloud'da Places API (New) hizmetini açın ve anahtar için izin verin.",
+  "How to get and restrict an API key": "API anahtarı nasıl alınır ve sınırlandırılır",
   "Show API key": "API anahtarını göster"
 }
