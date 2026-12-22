@@ -407,6 +407,8 @@
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Isto não é uma chave de API do Google. Ela começa com AIza e tem 39 caracteres.",
   "Google place suggestions": "Sugestões de lugares do Google",
   "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Mostra lugares do Google na busca. Ative a Places API (New) no Google Cloud e permita-a para a chave.",
+  "OpenStreetMap place suggestions": "Sugestões de lugares do OpenStreetMap",
+  "Shows places from OpenStreetMap contributors in search. Sends what you type and your approximate location to photon.komoot.io.": "Mostra lugares dos colaboradores do OpenStreetMap na busca. Envia o que você digita e sua localização aproximada para photon.komoot.io.",
   "How to get and restrict an API key": "Como obter e restringir uma chave de API",
   "Show API key": "Mostrar chave de API"
 }

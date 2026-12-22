@@ -23,6 +23,7 @@ public final class MapSettings {
     static final String GOOGLE = "map_google";
     static final String KEY = "google_maps_api_key";
     static final String PLACES = "google_places_new";
+    static final String PHOTON = "photon_places";
 
     /** Whether this process runs on Google Maps. Read once, since a change applies after a restart. */
     private static Boolean google;
@@ -54,9 +55,14 @@ public final class MapSettings {
         return google() && Features.value(PLACES, false);
     }
 
+    /** Whether search takes place suggestions from OpenStreetMap, in place of Google's. */
+    public static boolean photon() {
+        return !google() && Features.value(PHOTON, false);
+    }
+
     /** The answer to use in place of {@code configured}, what the server's configuration says about a Google search feature. */
     public static boolean placesFlag(boolean configured) {
-        return configured || places();
+        return configured || places() || photon();
     }
 
     /**

@@ -55,6 +55,7 @@ public final class FakhPatchesActivity extends Activity {
     private RadioButton osm;
     private RadioButton google;
     private View setup;
+    private LinearLayout photon;
     private EditText key;
 
     @Override
@@ -98,6 +99,10 @@ public final class FakhPatchesActivity extends Activity {
         google = option(content, "Google Maps", "Needs your own API key. Brings back traffic and Street View inside Moovit.");
         setup = setup();
         content.addView(setup);
+        photon = column();
+        toggle(photon, "OpenStreetMap place suggestions", MapSettings.PHOTON,
+                "Shows places from OpenStreetMap contributors in search. Sends what you type and your approximate location to photon.komoot.io.");
+        content.addView(photon);
         osm.setOnClickListener(view -> pick(false));
         google.setOnClickListener(view -> pick(true));
         check(Features.value(MapSettings.GOOGLE, false));
@@ -230,27 +235,34 @@ public final class FakhPatchesActivity extends Activity {
         wide.bottomMargin = dp(8);
         box.addView(action(I18n.tr("How to get and restrict an API key"), view ->
                 startActivity(HostedScreens.intent(this, FakhPatchesActivity.class).putExtra(GUIDE, true))), wide);
-        Switch places = new Switch(this);
-        places.setText(I18n.tr("Google place suggestions"));
-        places.setTextSize(18);
-        places.setTextColor(color("colorOnSurface"));
-        places.setMinHeight(dp(48));
-        places.setChecked(Features.value(MapSettings.PLACES, false));
-        places.setOnCheckedChangeListener((view, on) -> {
-            Features.set(MapSettings.PLACES, on);
+        toggle(box, "Google place suggestions", MapSettings.PLACES,
+                "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.");
+        return box;
+    }
+
+    /** Adds a switch saved under {@code id}, with a line about it under its name. */
+    private void toggle(LinearLayout box, String name, String id, String about) {
+        Switch toggle = new Switch(this);
+        toggle.setText(I18n.tr(name));
+        toggle.setTextSize(18);
+        toggle.setTextColor(color("colorOnSurface"));
+        toggle.setMinHeight(dp(48));
+        toggle.setChecked(Features.value(id, false));
+        toggle.setOnCheckedChangeListener((view, on) -> {
+            Features.set(id, on);
             RestartBar.show(this, 0);
         });
         LinearLayout.LayoutParams below = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         below.topMargin = dp(16);
-        box.addView(places, below);
-        box.addView(text(I18n.tr("Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key."), 14, true));
-        return box;
+        box.addView(toggle, below);
+        box.addView(text(I18n.tr(about), 14, true));
     }
 
     private void check(boolean own) {
         osm.setChecked(!own);
         google.setChecked(own);
         setup.setVisibility(own ? View.VISIBLE : View.GONE);
+        photon.setVisibility(own ? View.GONE : View.VISIBLE);
     }
 
     /** Google Maps is saved only once there is a key for it. */

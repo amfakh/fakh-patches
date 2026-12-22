@@ -407,6 +407,8 @@
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Bu bir Google API anahtarı değil. AIza ile başlar ve 39 karakterdir.",
   "Google place suggestions": "Google yer önerileri",
   "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Aramada Google'daki yerleri gösterir. Google Cloud'da Places API (New) hizmetini açın ve anahtar için izin verin.",
+  "OpenStreetMap place suggestions": "OpenStreetMap yer önerileri",
+  "Shows places from OpenStreetMap contributors in search. Sends what you type and your approximate location to photon.komoot.io.": "Aramada OpenStreetMap katkıda bulunanlarının yerlerini gösterir. Yazdıklarınızı ve yaklaşık konumunuzu photon.komoot.io adresine gönderir.",
   "How to get and restrict an API key": "API anahtarı nasıl alınır ve sınırlandırılır",
   "Show API key": "API anahtarını göster"
 }

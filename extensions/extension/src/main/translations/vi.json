@@ -407,6 +407,8 @@
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Đây không phải khóa API của Google. Khóa bắt đầu bằng AIza và có 39 ký tự.",
   "Google place suggestions": "Gợi ý địa điểm từ Google",
   "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Hiển thị địa điểm từ Google trong tìm kiếm. Bật Places API (New) trong Google Cloud và cho phép khóa dùng API này.",
+  "OpenStreetMap place suggestions": "Gợi ý địa điểm từ OpenStreetMap",
+  "Shows places from OpenStreetMap contributors in search. Sends what you type and your approximate location to photon.komoot.io.": "Hiển thị địa điểm từ cộng đồng OpenStreetMap trong tìm kiếm. Gửi nội dung bạn nhập và vị trí gần đúng của bạn đến photon.komoot.io.",
   "How to get and restrict an API key": "Cách lấy và giới hạn khóa API",
   "Show API key": "Hiện khóa API"
 }

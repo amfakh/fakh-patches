@@ -407,6 +407,8 @@
   "This is not a Google API key. It starts with AIza and has 39 characters.": "นี่ไม่ใช่คีย์ API ของ Google คีย์ขึ้นต้นด้วย AIza และมี 39 ตัวอักษร",
   "Google place suggestions": "คำแนะนำสถานที่จาก Google",
   "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "แสดงสถานที่จาก Google ในการค้นหา เปิด Places API (New) ใน Google Cloud และอนุญาตให้คีย์ใช้งาน",
+  "OpenStreetMap place suggestions": "คำแนะนำสถานที่จาก OpenStreetMap",
+  "Shows places from OpenStreetMap contributors in search. Sends what you type and your approximate location to photon.komoot.io.": "แสดงสถานที่จากผู้ร่วมให้ข้อมูล OpenStreetMap ในการค้นหา ส่งข้อความที่คุณพิมพ์และตำแหน่งโดยประมาณของคุณไปยัง photon.komoot.io",
   "How to get and restrict an API key": "วิธีรับและจำกัดคีย์ API",
   "Show API key": "แสดงคีย์ API"
 }

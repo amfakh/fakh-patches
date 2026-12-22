@@ -22,6 +22,8 @@ Every patch is on by default. Morphe Manager groups them by category.
 
 **Google Maps** leaves Moovit's map and screens as they are and hands your API key to the Maps SDK when the app starts, in place of the one in the manifest. The key comes from a Google Cloud project with **Maps SDK for Android** turned on. **How to get and restrict an API key** on the page lists the steps, with links to Google Cloud and the package and SHA-1 to restrict the key to. The key is saved only on the phone, and the page hides it until you tap the eye. Loading the Street View panorama counts against Google's free monthly quota and is billed above it.
 
+**OpenStreetMap place suggestions**, a switch on OpenStreetMap that is off by default, adds places from OpenStreetMap to search without a key. While it is on, what you type (from three characters) and your location rounded to about a kilometer go to [Photon](https://photon.komoot.io), a free search service by komoot. Only places inside the area of the city chosen in Moovit show up, with bus stops, construction sites and repeats left out. Photon has no uptime guarantee and slows down heavy use; without an answer within a few seconds, search shows Moovit's own results.
+
 **Google place suggestions**, a switch under the key that is off by default, brings back the places from Google in search. It makes search ask Places API (New) with your key instead of the legacy Places API with Moovit's key, which is rejected when the APK is resigned. Turn on **Places API (New)** in the Google Cloud project and allow it for the key. Every refresh of the suggestions while you type is one request against Google's free monthly quota and is billed above it.
 
 **Disable analytics** stubs the analytics recorder every Moovit event goes through, the AppsFlyer init and start, and the tracker classes that send events to AppsFlyer, Firebase and Braze. It also turns off Firebase through its manifest switches, turns off Facebook App Events and removes the Button SDK startup entry. It also makes the RevenueCat billing SDK's one HTTP request method fail before a connection is opened, so the SDK keeps working from its cached state.
@@ -31,7 +33,7 @@ Every patch is on by default. Morphe Manager groups them by category.
 - On OpenStreetMap, tapping a Street View photo opens the panorama in Google Maps, or in the browser without it, instead of inside Moovit. A stop without Street View has nothing to show there.
 - On OpenStreetMap, route search opened from a saved route or an external link still uses the new Trip planner, whose map stays blank.
 - On OpenStreetMap, Google-only map features such as the traffic layer are not available.
-- Without Google place suggestions, search shows only Moovit's own places and stops.
+- Without place suggestions from Google or OpenStreetMap, search shows only Moovit's own places and stops.
 - **Remind me to leave** fails with "Something is not working properly". The cause is not found.
 - **Safe Ride** asks for a phone number to sign in and was not tested.
 - **Fairtiq** (ticketing) still reads device identifiers and location when its features are used. It is not patched.

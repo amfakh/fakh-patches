@@ -407,6 +407,8 @@
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Ini bukan API key Google. API key diawali AIza dan panjangnya 39 karakter.",
   "Google place suggestions": "Saran tempat dari Google",
   "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Menampilkan tempat dari Google di pencarian. Aktifkan Places API (New) di Google Cloud dan izinkan untuk key ini.",
+  "OpenStreetMap place suggestions": "Saran tempat dari OpenStreetMap",
+  "Shows places from OpenStreetMap contributors in search. Sends what you type and your approximate location to photon.komoot.io.": "Menampilkan tempat dari kontributor OpenStreetMap di pencarian. Teks yang Anda ketik dan perkiraan lokasi Anda dikirim ke photon.komoot.io.",
   "How to get and restrict an API key": "Cara membuat dan membatasi API key",
   "Show API key": "Tampilkan API key"
 }

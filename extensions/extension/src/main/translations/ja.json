@@ -407,6 +407,8 @@
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Google API キーではありません。AIza で始まる 39 文字のキーです。",
   "Google place suggestions": "Google の場所の候補",
   "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "検索に Google の場所を表示します。Google Cloud で Places API (New) を有効にし、キーで許可してください。",
+  "OpenStreetMap place suggestions": "OpenStreetMap の場所の候補",
+  "Shows places from OpenStreetMap contributors in search. Sends what you type and your approximate location to photon.komoot.io.": "検索に OpenStreetMap 協力者による場所を表示します。入力した内容とおおよその位置情報を photon.komoot.io に送信します。",
   "How to get and restrict an API key": "API キーの取得と制限の方法",
   "Show API key": "API キーを表示"
 }

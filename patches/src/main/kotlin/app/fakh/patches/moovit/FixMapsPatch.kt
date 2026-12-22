@@ -22,14 +22,19 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.smali.ExternalLabel
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import org.w3c.dom.Element
 
 private const val MAP_TYPE = "Lcom/moovit/map/MapImplType;"
@@ -40,6 +45,9 @@ private const val PAGE = "app.fakh.extension.moovit.FakhPatchesActivity"
 private const val PAGE_HOST = "com.braze.ui.activities.ContentCardsActivity"
 private const val MAP_SETTINGS = "Lapp/fakh/extension/moovit/MapSettings;"
 private const val LAT_LNG = "Lcom/google/android/gms/maps/model/LatLng;"
+private const val PHOTON = "Lapp/fakh/extension/moovit/Photon;"
+private const val TASK = "Lcom/google/android/gms/tasks/Task;"
+private const val TASKS = "Lcom/google/android/gms/tasks/Tasks;"
 
 private val applicationFingerprint = Fingerprint(
     definingClass = "Lcom/moovit/app/MoovitAppApplication;",
@@ -164,6 +172,7 @@ val fixMapsPatch = patch(
         val addProviders = callback.methods.singleOrNull { it.indexOfNew(provider) >= 0 }
             ?: throw PatchException("Moovit: Google search provider setup not found")
         addProviders.useConfiguredOr(addProviders.indexOfNew(provider), 2)
+        searchPhoton()
 
         val header = googleRequestFingerprint.instructionMatches.last()
         val call35c = header.instruction as FiveRegisterInstruction
@@ -215,7 +224,71 @@ private fun MutableMethod.indexOfNew(type: String) = instructions.indexOfFirst {
     it.opcode == Opcode.NEW_INSTANCE && (it as ReferenceInstruction).reference.toString() == type
 }
 
-/** Makes the [count] configuration switches read before [end] on whenever Google place suggestions are. */
+/** Lets Photon answer in the Google search provider while OpenStreetMap place suggestions are on. */
+private fun searchPhoton() {
+    val provider = placesProviderFingerprint.classDef
+    // The provider keeps the search it inherits, so it gets an override that decides who answers.
+    val search = mutableClassDefBy(provider.superclass!!).methods.singleOrNull {
+        it.returnType == TASK && it.parameterTypes.size == 3 && it.parameterTypes[1].toString() == "Ljava/lang/String;"
+    } ?: throw PatchException("Moovit: place search not found")
+    val metro = provider.methods.single { it.name == "<init>" }.parameterTypes[1].toString()
+    val metroField = provider.fields.singleOrNull { it.type == metro }
+        ?: throw PatchException("Moovit: city of the place search not found")
+    val answer = provider.methods.singleOrNull { it.parameterTypes.size == 4 }?.instructions
+        ?.firstOrNull { it.opcode == Opcode.CHECK_CAST }?.let { (it as ReferenceInstruction).reference.toString() }
+        ?: throw PatchException("Moovit: answer of the place search not found")
+    val parameters = search.parameterTypes.map { it.toString() }
+    provider.methods.add(
+        ImmutableMethod(
+            provider.type,
+            search.name,
+            parameters.map { ImmutableMethodParameter(it, null, null) },
+            TASK,
+            AccessFlags.PUBLIC.value,
+            null,
+            null,
+            MutableMethodImplementation(7),
+        ).toMutable().apply {
+            addInstructions(
+                0,
+                """
+                    invoke-static { }, $MAP_SETTINGS->photon()Z
+                    move-result v0
+                    if-eqz v0, :google
+                    new-instance v0, $PHOTON
+                    new-instance v1, $answer
+                    invoke-direct { v1 }, $answer-><init>()V
+                    iget-object v2, p0, $metroField
+                    invoke-direct { v0, v1, p2, p3, v2 }, $PHOTON-><init>(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+                    invoke-static { p1, v0 }, $TASKS->call(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Callable;)$TASK
+                    move-result-object v0
+                    return-object v0
+                    :google
+                    invoke-super { p0, p1, p2, p3 }, ${provider.superclass}->${search.name}(${parameters.joinToString("")})$TASK
+                    move-result-object v0
+                    return-object v0
+                """,
+            )
+        },
+    )
+
+    val details = provider.methods.singleOrNull { it.returnType == TASK && it.parameterTypes.size == 2 }
+        ?: throw PatchException("Moovit: place details not found")
+    details.addInstructionsWithLabels(
+        0,
+        """
+            invoke-static { p2 }, $PHOTON->place(Ljava/lang/Object;)Ljava/lang/Object;
+            move-result-object v0
+            if-eqz v0, :google
+            invoke-static { v0 }, $TASKS->forResult(Ljava/lang/Object;)$TASK
+            move-result-object v0
+            return-object v0
+        """,
+        ExternalLabel("google", details.instructions.first()),
+    )
+}
+
+/** Makes the [count] configuration switches read before [end] on whenever place suggestions are. */
 private fun MutableMethod.useConfiguredOr(end: Int, count: Int) {
     val reads = instructions.take(end).withIndex().filter { it.value.opcode == Opcode.MOVE_RESULT }
     if (reads.size != count) throw PatchException("Moovit: expected $count search switches, found ${reads.size}")
