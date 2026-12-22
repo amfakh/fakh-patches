@@ -401,7 +401,7 @@
   "A floating, translucent navigation bar.": "Navigation bar mengambang dan tembus pandang.",
   "// Moovit": "",
   "Map": "Peta",
-  "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.": "Langsung jalan tanpa pengaturan. Street View terbuka di aplikasi Google Maps, dan pencarian tidak menampilkan saran tempat dari Google.",
+  "Works without setup. Street View opens in Google Maps or the browser, and search has no place suggestions from Google.": "Langsung jalan tanpa pengaturan. Street View terbuka di Google Maps atau browser, dan pencarian tidak menampilkan saran tempat dari Google.",
   "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Butuh API key kamu sendiri. Info lalu lintas dan Street View muncul lagi di dalam Moovit.",
   "Google Maps API key": "API key Google Maps",
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Ini bukan API key Google. API key diawali AIza dan panjangnya 39 karakter.",

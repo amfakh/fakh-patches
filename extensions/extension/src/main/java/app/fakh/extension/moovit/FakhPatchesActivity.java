@@ -94,7 +94,7 @@ public final class FakhPatchesActivity extends Activity {
 
     private void addSettings(LinearLayout content) {
         content.addView(text(I18n.tr("Map"), 14, true));
-        osm = option(content, "OpenStreetMap", "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.");
+        osm = option(content, "OpenStreetMap", "Works without setup. Street View opens in Google Maps or the browser, and search has no place suggestions from Google.");
         google = option(content, "Google Maps", "Needs your own API key. Brings back traffic and Street View inside Moovit.");
         setup = setup();
         content.addView(setup);

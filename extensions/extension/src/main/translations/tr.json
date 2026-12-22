@@ -401,7 +401,7 @@
   "A floating, translucent navigation bar.": "Yüzen, yarı saydam bir gezinme çubuğu.",
   "// Moovit": "",
   "Map": "Harita",
-  "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.": "Kurulum gerektirmez. Street View, Google Haritalar uygulamasında açılır ve aramada Google yer önerileri gösterilmez.",
+  "Works without setup. Street View opens in Google Maps or the browser, and search has no place suggestions from Google.": "Kurulum gerektirmez. Street View, Google Haritalar'da veya tarayıcıda açılır ve aramada Google yer önerileri gösterilmez.",
   "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Kendi API anahtarınız gerekir. Trafiği ve Street View'u Moovit'e geri getirir.",
   "Google Maps API key": "Google Maps API anahtarı",
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Bu bir Google API anahtarı değil. AIza ile başlar ve 39 karakterdir.",

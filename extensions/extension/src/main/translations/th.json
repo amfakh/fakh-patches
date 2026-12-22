@@ -401,7 +401,7 @@
   "A floating, translucent navigation bar.": "แถบนำทางโปร่งแสงที่ลอยอยู่",
   "// Moovit": "",
   "Map": "แผนที่",
-  "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.": "ใช้งานได้โดยไม่ต้องตั้งค่า Street View จะเปิดในแอป Google Maps และการค้นหาจะไม่มีคำแนะนำสถานที่จาก Google",
+  "Works without setup. Street View opens in Google Maps or the browser, and search has no place suggestions from Google.": "ใช้งานได้โดยไม่ต้องตั้งค่า Street View จะเปิดใน Google Maps หรือเบราว์เซอร์ และการค้นหาจะไม่มีคำแนะนำสถานที่จาก Google",
   "Needs your own API key. Brings back traffic and Street View inside Moovit.": "ต้องใช้คีย์ API ของคุณเอง ข้อมูลการจราจรและ Street View จะกลับมาใน Moovit",
   "Google Maps API key": "คีย์ API ของ Google Maps",
   "This is not a Google API key. It starts with AIza and has 39 characters.": "นี่ไม่ใช่คีย์ API ของ Google คีย์ขึ้นต้นด้วย AIza และมี 39 ตัวอักษร",

@@ -401,7 +401,7 @@
   "A floating, translucent navigation bar.": "Thanh điều hướng nổi, trong mờ.",
   "// Moovit": "",
   "Map": "Bản đồ",
-  "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.": "Dùng được ngay, không cần thiết lập. Street View mở trong ứng dụng Google Maps và tìm kiếm không có gợi ý địa điểm từ Google.",
+  "Works without setup. Street View opens in Google Maps or the browser, and search has no place suggestions from Google.": "Dùng được ngay, không cần thiết lập. Street View mở trong Google Maps hoặc trình duyệt và tìm kiếm không có gợi ý địa điểm từ Google.",
   "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Cần khóa API của riêng bạn. Đưa giao thông và Street View trở lại trong Moovit.",
   "Google Maps API key": "Khóa API Google Maps",
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Đây không phải khóa API của Google. Khóa bắt đầu bằng AIza và có 39 ký tự.",

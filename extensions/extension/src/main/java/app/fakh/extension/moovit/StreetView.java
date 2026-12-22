@@ -58,9 +58,13 @@ public final class StreetView {
         try {
             activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("google.streetview:cbll=" + point))
                 .setPackage("com.google.android.apps.maps"));
-        } catch (ActivityNotFoundException e) {
-            activity.startActivity(new Intent(Intent.ACTION_VIEW,
-                Uri.parse("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" + point)));
+        } catch (ActivityNotFoundException noMaps) {
+            try {
+                activity.startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" + point)));
+            } catch (ActivityNotFoundException noBrowser) {
+                Log.w("FakhStreetView", "No app to open Street View", noBrowser);
+            }
         }
         activity.finish();
     }

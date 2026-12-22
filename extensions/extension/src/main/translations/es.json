@@ -401,7 +401,7 @@
   "A floating, translucent navigation bar.": "Una barra de navegación flotante y translúcida.",
   "// Moovit": "",
   "Map": "Mapa",
-  "Works without setup. Street View opens in the Google Maps app, and search has no place suggestions from Google.": "Funciona sin configuración. Street View se abre en la app Google Maps y la búsqueda no muestra sugerencias de lugares de Google.",
+  "Works without setup. Street View opens in Google Maps or the browser, and search has no place suggestions from Google.": "Funciona sin configuración. Street View se abre en Google Maps o en el navegador y la búsqueda no muestra sugerencias de lugares de Google.",
   "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Necesita tu propia clave de API. Recupera el tráfico y Street View dentro de Moovit.",
   "Google Maps API key": "Clave de API de Google Maps",
   "This is not a Google API key. It starts with AIza and has 39 characters.": "Esto no es una clave de API de Google. Empieza por AIza y tiene 39 caracteres.",
