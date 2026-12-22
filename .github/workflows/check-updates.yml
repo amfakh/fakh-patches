@@ -1,0 +1,56 @@
+name: Check app updates
+
+# Keeps one issue, "App updates", listing apps with a build newer than patches-list.json supports.
+# A comment is added only for rows the issue did not have yet, so each new build notifies once.
+on:
+  schedule:
+    - cron: '17 22 * * *' # 05:17 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: check-updates
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: amfakh/morphe-helper-cli
+          path: helper
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build morphe-helper-cli
+        run: sh ./gradlew :cli:installDist -q
+        working-directory: helper
+
+      - name: Check every app
+        run: |
+          python3 scripts/check-updates.py helper/cli/build/install/morphe-helper-cli/bin/morphe-helper-cli > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the issue
+        run: |
+          number=$(gh issue list --state all --author 'app/github-actions' --limit 100 --json number,title \
+            -q 'map(select(.title == "App updates"))[0].number // empty')
+          if [ -z "$number" ]; then
+            gh issue create --title 'App updates' --body-file report.md
+            exit
+          fi
+          gh issue view "$number" --json body -q .body | tr -d '\r' > old.md
+          gh issue edit "$number" --body-file report.md
+          if grep '^| ' report.md | grep -vxFf old.md > new.md; then
+            { printf '| App | Our newest target | Found | Source |\n|---|---|---|---|\n'; cat new.md; } > comment.md
+            gh issue comment "$number" --body-file comment.md
+          fi
