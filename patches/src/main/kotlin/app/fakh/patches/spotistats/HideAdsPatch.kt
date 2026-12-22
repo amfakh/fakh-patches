@@ -8,7 +8,6 @@ package app.fakh.patches.spotistats
 import app.fakh.patches.shared.disableProviders
 import app.fakh.patches.spotistats.shared.Constants.COMPATIBILITY_SPOTISTATS
 import app.fakh.patches.spotistats.shared.DartAot
-import app.fakh.patches.spotistats.shared.Word
 import app.fakh.patches.spotistats.shared.exact
 import app.fakh.patches.spotistats.shared.free
 import app.morphe.patcher.patch.PatchException
@@ -83,13 +82,6 @@ private val REQUEST_AD_CONSENT = listOf(
     exact("aa1603e0"), // return null
     free("17e16517", 0xFC000000),
 )
-
-/** The only match of [pattern], named [what] in the error. */
-private fun DartAot.single(pattern: List<Word>, what: String): Int {
-    val sites = find(pattern)
-    if (sites.size != 1) throw PatchException("Expected 1 $what in libapp.so, found ${sites.size}")
-    return sites.single()
-}
 
 /**
  * Ad SDKs that start from a content provider before `Application.onCreate`. The Dart side never asks for an ad, so none

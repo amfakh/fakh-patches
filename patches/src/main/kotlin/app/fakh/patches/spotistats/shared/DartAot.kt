@@ -28,6 +28,13 @@ internal class DartAot(private val code: ByteBuffer) {
         pattern.indices.all { code.getInt(start + it * 4) and pattern[it].mask == pattern[it].word and pattern[it].mask }
     }
 
+    /** The only match of [pattern], named [what] in the error. */
+    fun single(pattern: List<Word>, what: String): Int {
+        val sites = find(pattern)
+        if (sites.size != 1) throw PatchException("Expected 1 $what in $DART_AOT_LIBRARY, found ${sites.size}")
+        return sites.single()
+    }
+
     /** The instruction at [offset]. */
     fun read(offset: Int): Int = code.getInt(offset)
 

@@ -103,12 +103,146 @@ private fun DartAot.reportServiceImport(site: Int) {
     write(unsetPath + 4, 0x14000000 or ((store - unsetPath - 4) / 4 and 0x3FFFFFF)) // b store
 }
 
+/**
+ * The `week` branch of `getDateRangeStatsfmRange` in `utils.dart`, which turns a range into dates:
+ * `if (range == week) return DateTimeRange(DateTime.now().subtract(7 days), DateTime.now())`. For 4 weeks and 6 months the
+ * function returns null, so the request only names the range and the server answers a free account with Spotify's list,
+ * which has no play counts.
+ */
+private val WEEK_TO_DATES = listOf(
+    exact("9100c2c0"),
+    exact("9140ab70"), // r16 = SFMRange.week
+    exact("f943e210"),
+    exact("6b10003f"), // cmp w1, w16
+    exact("540004c1"), // b.ne to the year branch
+    free("97fc67be", 0xFC000000), // DateTime()
+    exact("aa0003e1"),
+    exact("9100c2c0"),
+    exact("f81f83a1"),
+    exact("b8007020"),
+    free("97ff39c8", 0xFC000000), // DateTime._getCurrentMicros()
+    exact("93417c01"),
+    exact("36000040"),
+    exact("f8407001"),
+    exact("f85f83a0"),
+    exact("f800b001"),
+    exact("aa0003e1"),
+    exact("91403f62"), // r2 = 7 days
+    exact("f945e042"),
+    free("97ffc0c6", 0xFC000000), // subtract()
+    exact("f81f83a0"),
+    free("97fc67ae", 0xFC000000), // DateTime()
+    exact("aa0003e1"),
+    exact("9100c2c0"),
+    exact("f81f03a1"),
+    exact("b8007020"),
+    free("97ff39b8", 0xFC000000), // DateTime._getCurrentMicros()
+    exact("93417c01"),
+    exact("36000040"),
+    exact("f8407001"),
+    exact("f85f03a0"),
+    exact("f800b001"),
+    free("97ffd180", 0xFC000000), // DateTimeRange()
+)
+
+/** `bl` to `DateTime()` in [WEEK_TO_DATES]. */
+private const val ALLOCATE_DATE = 5
+
+/** The second `_getCurrentMicros` call in [WEEK_TO_DATES], whose place the second `DateTime()` call takes. */
+private const val SECOND_ALLOCATE_DATE = 26
+
+/**
+ * Replaces [WEEK_TO_DATES] up to the `DateTimeRange()` call, so week, 4 weeks and 6 months return the last 7, 28 and 182
+ * days. A 0 keeps the original instruction. The garbage collector finds the live stack slots by the return address of a
+ * call, so every call sits where the original code has one with the same live slots, and only even numbers, which it
+ * reads as small integers, are kept on the stack across the second one.
+ */
+private val RANGE_TO_DATES = intArrayOf(
+    0xF8407030.toInt(), // ldur x16, [x1, #7]: range.index
+    0xD2800591.toInt(), // mov x17, #0b101100: the bits of week (2), weeks4 (3) and months6 (5)
+    0x9AD02631.toInt(), // lsr x17, x17, x16
+    0x360004F1, // tbz w17, #0 to the year branch
+    0xF81D83B0.toInt(), // stur x16, [fp, #-0x28]
+    0, // now = DateTime()
+    0x9100C2C1.toInt(), // r1 = false
+    0xB8007001.toInt(), // now.isUtc = r1
+    0xF81F83A0.toInt(), // stur x0, [fp, #-8]
+    0xF81F03A0.toInt(), // stur x0, [fp, #-0x10]: the end of the range
+    0, // _getCurrentMicros()
+    0xF8407001.toInt(), // r1 = the unboxed microseconds
+    0xF85F83A0.toInt(),
+    0xF800B001.toInt(), // now.microseconds = r1
+    0xF85D83A2.toInt(), // ldur x2, [fp, #-0x28]
+    0xD37DF042.toInt(), // lsl x2, x2, #3
+    0xD2A380E3.toInt(), // x3 = the days of each range, one byte per index: 7, 28 and 182
+    0xF2D6C003.toInt(),
+    0x9AC22463.toInt(), // lsr x3, x3, x2
+    0x92401C63.toInt(), // and x3, x3, #0xff
+    0xD28C0002.toInt(), // x2 = 86,400,000,000, the microseconds of a day
+    0xF2A3BAE2.toInt(),
+    0xF2C00282.toInt(),
+    0x9B028461.toInt(), // msub x1, x3, x2, x1
+    0x927FF821.toInt(), // and x1, x1, #~1
+    0xF81D83A1.toInt(), // stur x1, [fp, #-0x28]
+    0, // start = DateTime(), see SECOND_ALLOCATE_DATE
+    0x9100C2C1.toInt(), // r1 = false
+    0xB8007001.toInt(), // start.isUtc = r1
+    0xF85D83A1.toInt(),
+    0xF800B001.toInt(), // start.microseconds = r1
+    0xF81F83A0.toInt(), // stur x0, [fp, #-8]: the start of the range
+)
+
+/** `QueryOptions.toJson`: `if (dates is DateTimeRange) { before = ...`. */
+private val DATES_CHECK = listOf(
+    exact("f85f83a0"), // r0 = this
+    exact("b8417001"), // r1 = this.dates
+    exact("8b1c8021"),
+    exact("f81e03a1"),
+    exact("f85ff022"),
+    exact("d34c7c42"),
+    exact("f113e85f"),
+    exact("54000781"), // b.ne to RANGE_NAME
+    exact("6b16003f"),
+)
+
+/** `QueryOptions.toJson`: `after = ... } if (range is Range) ...`, which adds the name of the range. */
+private val RANGE_NAME = listOf(
+    exact("91405b62"), // r2 = "after"
+    exact("f9407442"),
+    free("9431022c", 0xFC000000), // _set()
+    exact("f85f83a1"), // r1 = this
+    exact("b841b022"), // r2 = this.range
+    exact("8b1c8042"),
+    exact("f81e03a2"),
+)
+
+/** Makes the 4 weeks and 6 months lists ask for dates instead of a named range, see [WEEK_TO_DATES]. */
+private fun DartAot.requestTopListsByDate() {
+    val week = single(WEEK_TO_DATES, "week range")
+    val allocateDate = read(week + ALLOCATE_DATE * 4)
+    RANGE_TO_DATES.forEachIndexed { index, instruction ->
+        if (instruction != 0) write(week + index * 4, instruction)
+    }
+    // The same target from further down.
+    val offset = (allocateDate and 0x3FFFFFF) - (SECOND_ALLOCATE_DATE - ALLOCATE_DATE)
+    write(week + SECOND_ALLOCATE_DATE * 4, 0x94000000.toInt() or (offset and 0x3FFFFFF))
+
+    // A request with dates leaves the name of the range out.
+    val dates = single(DATES_CHECK, "date range check") + 7 * 4
+    val name = single(RANGE_NAME, "range name") + 3 * 4
+    if (name - dates != 0xF0) throw PatchException("The range name in libapp.so is not after the date range")
+    write(dates, 0x540007A1) // b.ne, one instruction further
+    write(name, 0x1400004E) // b to orderBy
+    write(name + 4, 0xB841B002.toInt()) // r2 = this.range, from r0
+}
+
 @Suppress("unused")
 val spotistatsUnlockStatsWithoutImportPatch = patch(
     name = "Unlock stats without import",
-    description = "Opens the stats, stream and minute sorting and custom date ranges without an imported streaming " +
-        "history. They only count the streams stats.fm has synced. Needs \"Unlock top albums\". Warning: stats.fm's " +
-        "server can see an account without an import asking for these stats.",
+    description = "Opens the stats, stream and minute sorting, custom date ranges and the plays and minutes in the 4 " +
+        "weeks and 6 months lists without an imported streaming history. They only count the streams stats.fm has " +
+        "synced, so those lists start short on a new account. Needs \"Unlock top albums\". Warning: stats.fm's server " +
+        "can see an account without an import asking for these stats.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_SPOTISTATS)
@@ -133,6 +267,8 @@ val spotistatsUnlockStatsWithoutImportPatch = patch(
             val check = library.find(SERVICE_IMPORTED_CHECK)
             if (check.size != 1) throw PatchException("Expected 1 imported check in libapp.so, found ${check.size}")
             library.write(check.single() + 5 * 4, NOP)
+
+            library.requestTopListsByDate()
         }
     }
 }
