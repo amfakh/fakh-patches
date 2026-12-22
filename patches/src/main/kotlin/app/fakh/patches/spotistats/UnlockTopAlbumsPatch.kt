@@ -5,15 +5,12 @@
 
 package app.fakh.patches.spotistats
 
-import app.fakh.patches.shared.disableProviders
 import app.fakh.patches.spotistats.shared.Constants.COMPATIBILITY_SPOTISTATS
 import app.fakh.patches.spotistats.shared.DartAot
 import app.fakh.patches.spotistats.shared.exact
 import app.fakh.patches.spotistats.shared.free
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
-import org.w3c.dom.Element
 
 private const val NOP = 0xD503201F.toInt()
 
@@ -93,48 +90,16 @@ private const val BRANCH_IF_NOT_NULL = 22
 private const val LOAD_DEFAULT = 23
 private const val EXPECTED_SITES = 2
 
-/**
- * Ad SDKs that start from a content provider before `Application.onCreate`. With Plus on, the Dart side never asks
- * for an ad, so none of them has a reason to run.
- */
-private val AD_SDK_PROVIDERS = arrayOf(
-    "com.google.android.gms.ads.MobileAdsInitProvider",
-    "com.applovin.sdk.AppLovinInitProvider",
-    "com.ironsource.lifecycle.IronsourceLifecycleProvider",
-    "com.ironsource.lifecycle.LevelPlayActivityLifecycleProvider",
-    "io.bidmachine.BidMachineInitProvider",
-    "com.vungle.ads.VungleProvider",
-    "sg.bigo.ads.controller.provider.BigoAdsProvider",
-    "com.mbridge.msdk.config.component.status.MBComponentLifecycleProvider",
-)
-
-private const val UNITY_INITIALIZER = "com.unity3d.services.core.configuration.AdsSdkInitializer"
-
-private val adSdksManifestPatch = patch {
-    execute {
-        document("AndroidManifest.xml").use { manifest ->
-            manifest.disableProviders(*AD_SDK_PROVIDERS)
-
-            // Unity Ads starts through androidx.startup; only its entry goes, the provider also hosts WorkManager.
-            val entries = manifest.getElementsByTagName("meta-data")
-            val unity = (0 until entries.length).map { entries.item(it) as Element }
-                .filter { it.getAttribute("android:name") == UNITY_INITIALIZER }
-            if (unity.size != 1) throw PatchException("Expected 1 Unity Ads startup entry, found ${unity.size}")
-            unity.single().let { it.parentNode.removeChild(it) }
-        }
-    }
-}
-
 @Suppress("unused")
 val spotistatsUnlockTopAlbumsPatch = patch(
     name = "Unlock top albums",
-    description = "Unlocks the top albums list and removes ads. Until you import your streaming history, albums only " +
-        "count the streams stats.fm has synced, and Spotify's top tracks stay at 50.",
-    default = true,
+    description = "Unlocks the top albums list. Until you import your streaming history, albums only " +
+        "count the streams stats.fm has synced, and Spotify's top tracks stay at 50. Warning: stats.fm's " +
+        "server can see a free account asking for top albums.",
+    default = false,
 ) {
     compatibleWith(COMPATIBILITY_SPOTISTATS)
     category("Premium")
-    dependsOn(adSdksManifestPatch)
 
     execute {
         DartAot.edit { library ->

@@ -107,8 +107,9 @@ private fun DartAot.reportServiceImport(site: Int) {
 val spotistatsUnlockStatsWithoutImportPatch = patch(
     name = "Unlock stats without import",
     description = "Opens the stats, stream and minute sorting and custom date ranges without an imported streaming " +
-        "history. They only count the streams stats.fm has synced. Needs \"Unlock top albums\".",
-    default = true,
+        "history. They only count the streams stats.fm has synced. Needs \"Unlock top albums\". Warning: stats.fm's " +
+        "server can see an account without an import asking for these stats.",
+    default = false,
 ) {
     compatibleWith(COMPATIBILITY_SPOTISTATS)
     category("Premium")
