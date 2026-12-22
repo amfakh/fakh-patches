@@ -1,3 +1,30 @@
+## [2.34.0](https://github.com/amfakh/fakh-patches/compare/v2.33.1...v2.34.0) (2026-12-23)
+
+### New Apps
+
+* **stats.fm** is now supported, version `2.18.0` ([e28ccc8](https://github.com/amfakh/fakh-patches/commit/e28ccc870a9b186cb30a22731cd47fad713a1ff6))
+
+### New Features
+
+* **stats.fm:** new app with support for `2.18.0`: Hide ads, Fix Spotify login, Hide rating prompt, Disable analytics and Spoof device ID, plus Unlock top albums and Unlock stats without import, both off by default ([e28ccc8](https://github.com/amfakh/fakh-patches/commit/e28ccc870a9b186cb30a22731cd47fad713a1ff6))
+* **Moovit:** add Fix maps to show OpenStreetMap, or Google Maps with your own API key ([7af93cf](https://github.com/amfakh/fakh-patches/commit/7af93cfffb4ead4ec732b274754cbb02d8aa13ee))
+* **Moovit:** pick OpenStreetMap or Google Places API for point of interest suggestions in search, under Fakh Patches in the menu ([33900da](https://github.com/amfakh/fakh-patches/commit/33900da3455e9832aaa516d50298d76f1b4987dd))
+* **GitHub:** add Hide age range prompt ([dc54e19](https://github.com/amfakh/fakh-patches/commit/dc54e198fff33d46325d854fd7afc652e69513a4)), closes [#53](https://github.com/amfakh/fakh-patches/issues/53)
+* **Windy:** add Hide news ([af0a0ac](https://github.com/amfakh/fakh-patches/commit/af0a0ac40df330eab65262bc23362ac8387abd48))
+* patches that only fix a changed signature start off on mount installs ([a294e5f](https://github.com/amfakh/fakh-patches/commit/a294e5fc59fd292013427fd9d538f68b28f2a467))
+
+### Bug Fixes
+
+* **Facer:** make the Facer Imagine label readable with Dark mode ([af0a0ac](https://github.com/amfakh/fakh-patches/commit/af0a0ac40df330eab65262bc23362ac8387abd48))
+
+### Updated App Support
+
+* **detikcom:** add support for `7.15.2`, next to `7.15.1` ([af0a0ac](https://github.com/amfakh/fakh-patches/commit/af0a0ac40df330eab65262bc23362ac8387abd48))
+* **Facer:** add support for `7.0.86`, dropping `7.0.85` ([af0a0ac](https://github.com/amfakh/fakh-patches/commit/af0a0ac40df330eab65262bc23362ac8387abd48))
+* **Facer (Wear OS):** add support for `7.0.86`, dropping `7.0.85` ([af0a0ac](https://github.com/amfakh/fakh-patches/commit/af0a0ac40df330eab65262bc23362ac8387abd48))
+* **Smart Life:** add support for `7.14.3` build 894 ([af0a0ac](https://github.com/amfakh/fakh-patches/commit/af0a0ac40df330eab65262bc23362ac8387abd48))
+* **Windy:** add support for `51.5.0` build 5105001 ([af0a0ac](https://github.com/amfakh/fakh-patches/commit/af0a0ac40df330eab65262bc23362ac8387abd48))
+
 ## [2.33.1](https://github.com/amfakh/fakh-patches/compare/v2.33.0...v2.33.1) (2026-12-22)
 
 ### Bug Fixes
