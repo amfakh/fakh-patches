@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-package app.fakh.extension.genius;
+package app.fakh.extension.shared;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
