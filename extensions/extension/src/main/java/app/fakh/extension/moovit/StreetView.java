@@ -27,7 +27,7 @@ public final class StreetView {
 
     /** Marks {@code activity} as the screen to replace once the app has looked up its stop. */
     public static void await(Activity activity) {
-        waiting = new WeakReference<>(activity);
+        if (!MapSettings.google()) waiting = new WeakReference<>(activity);
     }
 
     /** Replaces the waiting screen with Google Maps at the stop, given as the app's Google LatLng. */

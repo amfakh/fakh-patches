@@ -1,0 +1,271 @@
+/*
+ * Copyright 2026 amfakh
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+package app.fakh.extension.moovit;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.os.Build;
+import android.os.Bundle;
+import android.text.InputType;
+import android.text.method.PasswordTransformationMethod;
+import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.ScrollView;
+import android.widget.Switch;
+import android.widget.TextView;
+
+import java.security.MessageDigest;
+
+import app.fakh.extension.shared.Features;
+import app.fakh.extension.shared.I18n;
+import app.fakh.extension.shared.MaterialYou;
+import app.fakh.extension.shared.RestartBar;
+
+/**
+ * The Fakh Patches page, opened from the row in Moovit's side menu, in the look of Moovit's Settings screen. It picks the
+ * map and takes the Google Maps API key.
+ */
+public final class FakhPatchesActivity extends Activity {
+    private RadioButton osm;
+    private RadioButton google;
+    private View setup;
+    private EditText key;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        // On mount installs a stock activity hosts this screen, with its own theme.
+        setTheme(getResources().getIdentifier("MoovitTheme", "style", getPackageName()));
+        super.onCreate(savedInstanceState);
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        Window window = getWindow();
+        window.setStatusBarColor(color("colorSurface"));
+        window.getDecorView().setSystemUiVisibility(MaterialYou.night(this)
+                ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+
+        LinearLayout content = column();
+        content.setBackgroundColor(color("android:colorBackground"));
+        content.setPadding(dp(16), dp(16), dp(16), dp(24));
+        content.addView(text(I18n.tr("Map"), 14, true));
+        osm = option(content, "OpenStreetMap", "Works without setup. Street View opens in the Google Maps app.");
+        google = option(content, "Google Maps", "Needs your own API key. Brings back traffic and Street View inside Moovit.");
+        setup = setup();
+        content.addView(setup);
+        osm.setOnClickListener(view -> pick(false));
+        google.setOnClickListener(view -> pick(true));
+        check(Features.value(MapSettings.GOOGLE, false));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.addView(content);
+        LinearLayout page = column();
+        page.setBackgroundColor(color("android:colorBackground"));
+        View header = header();
+        page.addView(header);
+        // The header reaches under the status bar; the bottom inset also holds the keyboard.
+        page.setOnApplyWindowInsetsListener((view, insets) -> {
+            header.setPadding(0, insets.getSystemWindowInsetTop(), 0, 0);
+            view.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
+            return insets.consumeSystemWindowInsets();
+        });
+        page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(page);
+    }
+
+    private View header() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackgroundColor(color("colorSurface"));
+        ImageView back = new ImageView(this);
+        back.setImageResource(attribute("android:homeAsUpIndicator").resourceId);
+        back.setColorFilter(color("colorOnSurface"));
+        back.setScaleType(ImageView.ScaleType.CENTER);
+        back.setContentDescription(I18n.tr("Back"));
+        back.setBackgroundResource(attribute("android:selectableItemBackgroundBorderless").resourceId);
+        back.setOnClickListener(view -> finish());
+        bar.addView(back, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        TextView title = text("Fakh Patches", 20, false);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setPadding(dp(16), 0, 0, 0);
+        bar.addView(title);
+        return bar;
+    }
+
+    /** Adds a map to pick, with a line about it under its name. */
+    private RadioButton option(LinearLayout content, String name, String about) {
+        RadioButton button = new RadioButton(this);
+        button.setText(name);
+        button.setTextSize(18);
+        button.setTextColor(color("colorOnSurface"));
+        button.setPadding(dp(12), 0, 0, 0);
+        button.setMinHeight(dp(48));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(8);
+        content.addView(button, params);
+        TextView line = text(I18n.tr(about), 14, true);
+        line.setPadding(dp(44), 0, 0, 0);
+        line.setOnClickListener(view -> button.performClick());
+        content.addView(line);
+        return button;
+    }
+
+    /** The key's field, its Save button, and what Google Cloud asks for. */
+    private View setup() {
+        LinearLayout box = column();
+        box.setPadding(0, dp(24), 0, 0);
+        key = new EditText(this);
+        key.setHint(I18n.tr("Google Maps API key"));
+        key.setSingleLine(true);
+        key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        key.setText(Features.text(MapSettings.KEY, ""));
+        CheckBox eye = new CheckBox(this);
+        eye.setButtonDrawable(null);
+        eye.setForeground(getDrawable(getResources().getIdentifier("design_password_eye", "drawable", getPackageName())));
+        eye.setForegroundGravity(Gravity.CENTER);
+        eye.setForegroundTintList(ColorStateList.valueOf(color("colorOnSurface")));
+        eye.setContentDescription(I18n.tr("Show API key"));
+        eye.setOnCheckedChangeListener((view, shown) -> {
+            key.setTransformationMethod(shown ? null : PasswordTransformationMethod.getInstance());
+            key.setSelection(key.length());
+        });
+        LinearLayout field = new LinearLayout(this);
+        field.setGravity(Gravity.CENTER_VERTICAL);
+        field.addView(key, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        field.addView(eye, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        box.addView(field);
+        Button save = new Button(this);
+        save.setText(I18n.tr("Save"));
+        save.setTextColor(Color.WHITE);
+        save.setBackgroundTintList(ColorStateList.valueOf(color("android:colorControlActivated")));
+        save.setOnClickListener(view -> saveKey());
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setMargins(0, dp(8), 0, dp(24));
+        box.addView(save, params);
+        box.addView(text(I18n.tr("In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it."), 14, true));
+        box.addView(copyable(getPackageName()));
+        box.addView(copyable(sha1()));
+        Switch places = new Switch(this);
+        places.setText(I18n.tr("Google place suggestions"));
+        places.setTextSize(18);
+        places.setTextColor(color("colorOnSurface"));
+        places.setMinHeight(dp(48));
+        places.setChecked(Features.value(MapSettings.PLACES, false));
+        places.setOnCheckedChangeListener((view, on) -> {
+            Features.set(MapSettings.PLACES, on);
+            RestartBar.show(this, 0);
+        });
+        LinearLayout.LayoutParams below = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        below.topMargin = dp(16);
+        box.addView(places, below);
+        box.addView(text(I18n.tr("Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key."), 14, true));
+        return box;
+    }
+
+    private void check(boolean own) {
+        osm.setChecked(!own);
+        google.setChecked(own);
+        setup.setVisibility(own ? View.VISIBLE : View.GONE);
+    }
+
+    /** Google Maps is saved only once there is a key for it. */
+    private void pick(boolean own) {
+        check(own);
+        if (!own || !Features.text(MapSettings.KEY, "").isEmpty()) save(own);
+    }
+
+    private void saveKey() {
+        String typed = key.getText().toString().trim();
+        if (!typed.matches("AIza[\\w-]{35}")) {
+            key.setError(I18n.tr("This is not a Google API key. It starts with AIza and has 39 characters."));
+            key.requestFocus();
+            return;
+        }
+        Features.setText(MapSettings.KEY, typed);
+        save(true);
+    }
+
+    private void save(boolean own) {
+        Features.set(MapSettings.GOOGLE, own);
+        RestartBar.show(this, 0);
+    }
+
+    /** A line that copies itself when tapped. */
+    private TextView copyable(String content) {
+        TextView view = text(content, 14, false);
+        view.setTypeface(Typeface.MONOSPACE);
+        view.setPadding(0, dp(12), 0, dp(12));
+        view.setBackgroundResource(attribute("android:selectableItemBackground").resourceId);
+        view.setOnClickListener(v -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(null, content)));
+        return view;
+    }
+
+    /** The SHA-1 of the certificate this APK is signed with, as Google Cloud takes it. */
+    @SuppressWarnings("deprecation")
+    private String sha1() {
+        try {
+            Signature[] signers = Build.VERSION.SDK_INT >= 28
+                ? getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.getApkContentsSigners()
+                : getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES).signatures;
+            StringBuilder hex = new StringBuilder();
+            for (byte b : MessageDigest.getInstance("SHA-1").digest(signers[0].toByteArray())) {
+                hex.append(hex.length() == 0 ? "" : ":").append(String.format("%02X", b));
+            }
+            return hex.toString();
+        } catch (Exception e) {
+            Log.w("FakhMaps", "Could not read the signing certificate", e);
+            return "";
+        }
+    }
+
+    private LinearLayout column() {
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        return column;
+    }
+
+    private TextView text(String content, int size, boolean secondary) {
+        TextView view = new TextView(this);
+        view.setText(content);
+        view.setTextSize(size);
+        view.setTextColor(color("colorOnSurface"));
+        if (secondary) view.setAlpha(0.7f);
+        return view;
+    }
+
+    /** A color of Moovit's theme, which has a light and a dark version. */
+    private int color(String name) {
+        TypedValue value = attribute(name);
+        return value.resourceId != 0 ? getColor(value.resourceId) : value.data;
+    }
+
+    private TypedValue attribute(String name) {
+        TypedValue value = new TypedValue();
+        int id = name.startsWith("android:")
+                ? getResources().getIdentifier(name.substring(8), "attr", "android")
+                : getResources().getIdentifier(name, "attr", getPackageName());
+        getTheme().resolveAttribute(id, value, true);
+        return value;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}

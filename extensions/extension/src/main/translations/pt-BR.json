@@ -398,5 +398,15 @@
   "Opens a device without asking for the nearby devices permission.": "Abre um dispositivo sem pedir a permissão de dispositivos por perto.",
   "Background blur": "Desfoque do fundo",
   "Liquid Glass navigation bar": "Barra de navegação Liquid Glass",
-  "A floating, translucent navigation bar.": "Uma barra de navegação flutuante e translúcida."
+  "A floating, translucent navigation bar.": "Uma barra de navegação flutuante e translúcida.",
+  "// Moovit": "",
+  "Map": "Mapa",
+  "Works without setup. Street View opens in the Google Maps app.": "Funciona sem configuração. O Street View abre no app Google Maps.",
+  "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Precisa da sua própria chave de API. Traz de volta o trânsito e o Street View no Moovit.",
+  "Google Maps API key": "Chave de API do Google Maps",
+  "In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it.": "No Google Cloud, ative o Maps SDK for Android e restrinja a chave a este pacote e SHA-1. Toque em um para copiar.",
+  "This is not a Google API key. It starts with AIza and has 39 characters.": "Isto não é uma chave de API do Google. Ela começa com AIza e tem 39 caracteres.",
+  "Google place suggestions": "Sugestões de lugares do Google",
+  "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Mostra lugares do Google na busca. Ative a Places API (New) no Google Cloud e permita-a para a chave.",
+  "Show API key": "Mostrar chave de API"
 }

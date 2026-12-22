@@ -398,5 +398,15 @@
   "Opens a device without asking for the nearby devices permission.": "Mở thiết bị mà không hỏi quyền thiết bị ở gần.",
   "Background blur": "Làm mờ nền",
   "Liquid Glass navigation bar": "Thanh điều hướng Liquid Glass",
-  "A floating, translucent navigation bar.": "Thanh điều hướng nổi, trong mờ."
+  "A floating, translucent navigation bar.": "Thanh điều hướng nổi, trong mờ.",
+  "// Moovit": "",
+  "Map": "Bản đồ",
+  "Works without setup. Street View opens in the Google Maps app.": "Dùng được ngay, không cần thiết lập. Street View mở trong ứng dụng Google Maps.",
+  "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Cần khóa API của riêng bạn. Đưa giao thông và Street View trở lại trong Moovit.",
+  "Google Maps API key": "Khóa API Google Maps",
+  "In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it.": "Trong Google Cloud, bật Maps SDK for Android và giới hạn khóa cho gói và SHA-1 này. Chạm để sao chép.",
+  "This is not a Google API key. It starts with AIza and has 39 characters.": "Đây không phải khóa API của Google. Khóa bắt đầu bằng AIza và có 39 ký tự.",
+  "Google place suggestions": "Gợi ý địa điểm từ Google",
+  "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Hiển thị địa điểm từ Google trong tìm kiếm. Bật Places API (New) trong Google Cloud và cho phép khóa dùng API này.",
+  "Show API key": "Hiện khóa API"
 }

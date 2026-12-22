@@ -27,9 +27,12 @@ public final class ClassicTripPlanner {
         autoSearch = search;
     }
 
-    /** Opens the older screen in place of {@code activity}, and returns false when there is nothing to open it with. */
+    /**
+     * Opens the older screen in place of {@code activity}, and returns false when there is nothing to open it with
+     * or the app runs on Google Maps.
+     */
     public static boolean open(Activity activity) {
-        if (params == null) {
+        if (params == null || MapSettings.google()) {
             return false;
         }
         activity.startActivity(new Intent()

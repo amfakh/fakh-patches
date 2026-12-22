@@ -398,5 +398,15 @@
   "Opens a device without asking for the nearby devices permission.": "付近のデバイスの権限を求めずにデバイスを開きます。",
   "Background blur": "背景のぼかし",
   "Liquid Glass navigation bar": "Liquid Glass ナビゲーションバー",
-  "A floating, translucent navigation bar.": "浮いたような半透明のナビゲーションバー。"
+  "A floating, translucent navigation bar.": "浮いたような半透明のナビゲーションバー。",
+  "// Moovit": "",
+  "Map": "地図",
+  "Works without setup. Street View opens in the Google Maps app.": "設定なしで使えます。ストリートビューは Google マップ アプリで開きます。",
+  "Needs your own API key. Brings back traffic and Street View inside Moovit.": "自分の API キーが必要です。渋滞情報とストリートビューが Moovit 内で再び使えます。",
+  "Google Maps API key": "Google Maps API キー",
+  "In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it.": "Google Cloud で Maps SDK for Android を有効にし、キーをこのパッケージと SHA-1 に制限してください。タップするとコピーできます。",
+  "This is not a Google API key. It starts with AIza and has 39 characters.": "Google API キーではありません。AIza で始まる 39 文字のキーです。",
+  "Google place suggestions": "Google の場所の候補",
+  "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "検索に Google の場所を表示します。Google Cloud で Places API (New) を有効にし、キーで許可してください。",
+  "Show API key": "API キーを表示"
 }

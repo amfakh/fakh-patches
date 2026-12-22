@@ -6,25 +6,51 @@
 package app.fakh.patches.moovit
 
 import app.fakh.patches.moovit.shared.Constants.COMPATIBILITY_MOOVIT
+import app.fakh.patches.shared.checkHostActivities
+import app.fakh.patches.shared.hostedScreensPatch
 import app.fakh.patches.shared.printingStart
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.decode
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.string
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import org.w3c.dom.Element
 
 private const val MAP_TYPE = "Lcom/moovit/map/MapImplType;"
 private const val TRIP_PLAN_ARGS = "Lcom/moovit/feature/tripplan/TripPlanArgs;"
 private const val TRIP_PLANNER = "Lapp/fakh/extension/moovit/ClassicTripPlanner;"
 private const val STREET_VIEW = "Lapp/fakh/extension/moovit/StreetView;"
+private const val PAGE = "app.fakh.extension.moovit.FakhPatchesActivity"
+private const val PAGE_HOST = "com.braze.ui.activities.ContentCardsActivity"
+private const val MAP_SETTINGS = "Lapp/fakh/extension/moovit/MapSettings;"
 private const val LAT_LNG = "Lcom/google/android/gms/maps/model/LatLng;"
+
+private val applicationFingerprint = Fingerprint(
+    definingClass = "Lcom/moovit/app/MoovitAppApplication;",
+    name = "onCreate",
+)
+
+/** The side menu of the home screen, whose rows are in its layout. */
+private val menuCreatedFingerprint = Fingerprint(
+    definingClass = "Lcom/moovit/app/general/more/DrawerFragment;",
+    name = "onViewCreated",
+)
 
 /** The one converter every entry to the Trip planner goes through, from the older screen's parameters to the new one's. */
 private val tripPlanArgsFingerprint = Fingerprint(
@@ -54,18 +80,57 @@ private val mapFactoryFingerprint = Fingerprint(
     custom = { method, _ -> method.name == "onCreate" },
 )
 
+/** The search provider that asks Places API (New). The app's own switch picks it over the one for the legacy API. */
+private val placesProviderFingerprint = Fingerprint(
+    name = "<init>",
+    filters = listOf(string("google_place_autocomplete", StringComparisonType.EQUALS)),
+)
+
+/** Sends the API key with the requests to Google's web services, in a header or, from the constructor, in the address. */
+private val googleRequestFingerprint = Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ljava/net/HttpURLConnection;"),
+    filters = listOf(string("X-Android-Cert"), string("X-Goog-Api-Key"), methodCall(name = "setRequestProperty")),
+)
+
 @Suppress("unused")
-val fixMapsPatch = bytecodePatch(
+val fixMapsPatch = patch(
     name = "Fix maps",
-    description = "Shows Moovit's own non-Google map and its older Trip planner screen, and opens Street View in Google " +
-        "Maps, because Google Maps stays blank in the patched app.",
+    description = "Fixes the maps that stay blank in the patched app. Shows Moovit's own OpenStreetMap map, or Google Maps with your " +
+        "own API key.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MOOVIT)
     category("Fix")
+    dependsOn(hostedScreensPatch)
     extendWith("extensions/extension.mpe")
 
     execute {
+        document("AndroidManifest.xml").use { manifest ->
+            manifest.checkHostActivities(PAGE_HOST)
+            val activity = manifest.createElement("activity")
+            activity.setAttribute("android:name", PAGE)
+            activity.setAttribute("android:exported", "false")
+            activity.setAttribute("android:screenOrientation", "portrait")
+            activity.setAttribute("android:theme", "@style/MoovitTheme")
+            manifest.getElementsByTagName("application").item(0).appendChild(activity)
+        }
+        decode("res/layout/drawer_fragment_menu.xml")
+        document("res/layout/drawer_fragment_menu.xml").use { layout ->
+            val items = layout.getElementsByTagName("com.moovit.design.view.list.ListItemView")
+            val settings = (0 until items.length).map { items.item(it) as Element }
+                .singleOrNull { it.getAttribute("android:id").endsWith("/menu_settings") }
+                ?: throw PatchException("Moovit: Settings row not found in the menu")
+            val row = settings.cloneNode(true) as Element
+            row.removeAttribute("android:id")
+            row.setAttribute("android:tag", "fakh_patches")
+            row.setAttribute("android:icon", "@drawable/ic_map_24_control_normal")
+            row.setAttribute("app:title", "Fakh Patches")
+            settings.parentNode.insertBefore(row, settings.nextSibling)
+        }
+        menuCreatedFingerprint.method.addInstructions(0, "invoke-static/range { p1 .. p1 }, $MAP_SETTINGS->attach(Landroid/view/View;)V")
+        applicationFingerprint.method.addInstructions(0, "invoke-static/range { p0 .. p0 }, $MAP_SETTINGS->start(Landroid/content/Context;)V")
+
         streetViewCreateFingerprint.method.addInstructions(0, "invoke-static { p0 }, $STREET_VIEW->await(Landroid/app/Activity;)V")
         val marker = printingStart("StreetViewStopMarker(stopId=").singleOrNull()
             ?: throw PatchException("Moovit: Street View stop marker not found")
@@ -93,6 +158,38 @@ val fixMapsPatch = bytecodePatch(
             ExternalLabel("stay", onCreate.instructions.elementAt(1)),
         )
 
+        // Search asks Google with the app's own key too, which is rejected the same way.
+        val provider = placesProviderFingerprint.originalClassDef.type
+        val callback = mutableClassDefBy("Lcom/moovit/search/DefaultSearchLocationCallback;")
+        val addProviders = callback.methods.singleOrNull { it.indexOfNew(provider) >= 0 }
+            ?: throw PatchException("Moovit: Google search provider setup not found")
+        addProviders.useConfiguredOr(addProviders.indexOfNew(provider), 2)
+
+        val header = googleRequestFingerprint.instructionMatches.last()
+        val call35c = header.instruction as FiveRegisterInstruction
+        googleRequestFingerprint.method.addInstructions(
+            header.index,
+            """
+                invoke-static { v${call35c.registerC}, v${call35c.registerE} }, $MAP_SETTINGS->placesKey(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v${call35c.registerE}
+            """,
+        )
+        val request = googleRequestFingerprint.classDef.methods.single { it.name == "<init>" }
+        val name = request.instructions.indexOfFirst {
+            it.opcode == Opcode.CONST_STRING && ((it as ReferenceInstruction).reference as StringReference).string == "key"
+        }
+        val added = request.instructions.elementAtOrNull(name + 1) as? FiveRegisterInstruction
+        if (name < 0 || added == null || request.parameterTypes[1].toString() != "Landroid/net/Uri;") {
+            throw PatchException("Moovit: API key of the Google requests not found")
+        }
+        request.addInstructions(
+            name,
+            """
+                invoke-static { p2, v${added.registerE} }, $MAP_SETTINGS->placesKey(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v${added.registerE}
+            """,
+        )
+
         val method = mapFactoryFingerprint.method
         val call = mapFactoryFingerprint.instructionMatches.first().index
         // The read of the chosen type right before the call gives the registers to overwrite it with.
@@ -104,8 +201,31 @@ val fixMapsPatch = bytecodePatch(
         method.addInstructions(
             call,
             """
-                sget-object v${read.registerA}, $MAP_TYPE->NUTITEQ:$MAP_TYPE
+                invoke-static { v${read.registerA} }, $MAP_SETTINGS->mapType(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object v${read.registerA}
+                check-cast v${read.registerA}, $MAP_TYPE
                 iput-object v${read.registerA}, v${read.registerB}, $field
+            """,
+        )
+    }
+}
+
+/** The index of the instruction that creates a [type], or -1. */
+private fun MutableMethod.indexOfNew(type: String) = instructions.indexOfFirst {
+    it.opcode == Opcode.NEW_INSTANCE && (it as ReferenceInstruction).reference.toString() == type
+}
+
+/** Makes the [count] configuration switches read before [end] on whenever Google place suggestions are. */
+private fun MutableMethod.useConfiguredOr(end: Int, count: Int) {
+    val reads = instructions.take(end).withIndex().filter { it.value.opcode == Opcode.MOVE_RESULT }
+    if (reads.size != count) throw PatchException("Moovit: expected $count search switches, found ${reads.size}")
+    reads.reversed().forEach { (index, read) ->
+        val register = (read as OneRegisterInstruction).registerA
+        addInstructions(
+            index + 1,
+            """
+                invoke-static { v$register }, $MAP_SETTINGS->placesFlag(Z)Z
+                move-result v$register
             """,
         )
     }

@@ -398,5 +398,15 @@
   "Opens a device without asking for the nearby devices permission.": "Membuka perangkat tanpa meminta izin perangkat di sekitar.",
   "Background blur": "Blur latar",
   "Liquid Glass navigation bar": "Navigation bar Liquid Glass",
-  "A floating, translucent navigation bar.": "Navigation bar mengambang dan tembus pandang."
+  "A floating, translucent navigation bar.": "Navigation bar mengambang dan tembus pandang.",
+  "// Moovit": "",
+  "Map": "Peta",
+  "Works without setup. Street View opens in the Google Maps app.": "Langsung jalan tanpa pengaturan. Street View terbuka di aplikasi Google Maps.",
+  "Needs your own API key. Brings back traffic and Street View inside Moovit.": "Butuh API key kamu sendiri. Info lalu lintas dan Street View muncul lagi di dalam Moovit.",
+  "Google Maps API key": "API key Google Maps",
+  "In Google Cloud, turn on Maps SDK for Android and restrict the key to this package and SHA-1. Tap one to copy it.": "Di Google Cloud, aktifkan Maps SDK for Android dan batasi key ke package dan SHA-1 ini. Ketuk untuk menyalin.",
+  "This is not a Google API key. It starts with AIza and has 39 characters.": "Ini bukan API key Google. API key diawali AIza dan panjangnya 39 karakter.",
+  "Google place suggestions": "Saran tempat dari Google",
+  "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.": "Menampilkan tempat dari Google di pencarian. Aktifkan Places API (New) di Google Cloud dan izinkan untuk key ini.",
+  "Show API key": "Tampilkan API key"
 }
