@@ -42,6 +42,7 @@ private const val TRIP_PLAN_ARGS = "Lcom/moovit/feature/tripplan/TripPlanArgs;"
 private const val TRIP_PLANNER = "Lapp/fakh/extension/moovit/ClassicTripPlanner;"
 private const val STREET_VIEW = "Lapp/fakh/extension/moovit/StreetView;"
 private const val PAGE = "app.fakh.extension.moovit.FakhPatchesActivity"
+private const val KEY_CHECK = "app.fakh.extension.moovit.KeyCheckActivity"
 private const val PAGE_HOST = "com.braze.ui.activities.ContentCardsActivity"
 private const val MAP_SETTINGS = "Lapp/fakh/extension/moovit/MapSettings;"
 private const val LAT_LNG = "Lcom/google/android/gms/maps/model/LatLng;"
@@ -122,6 +123,13 @@ val fixMapsPatch = patch(
             activity.setAttribute("android:screenOrientation", "portrait")
             activity.setAttribute("android:theme", "@style/MoovitTheme")
             manifest.getElementsByTagName("application").item(0).appendChild(activity)
+            val check = manifest.createElement("activity")
+            check.setAttribute("android:name", KEY_CHECK)
+            check.setAttribute("android:exported", "false")
+            check.setAttribute("android:process", ":maps_check")
+            check.setAttribute("android:excludeFromRecents", "true")
+            check.setAttribute("android:theme", "@android:style/Theme.Translucent.NoTitleBar")
+            manifest.getElementsByTagName("application").item(0).appendChild(check)
         }
         decode("res/layout/drawer_fragment_menu.xml")
         document("res/layout/drawer_fragment_menu.xml").use { layout ->
@@ -139,7 +147,17 @@ val fixMapsPatch = patch(
             settings.parentNode.insertBefore(row, settings.nextSibling)
         }
         menuCreatedFingerprint.method.addInstructions(0, "invoke-static/range { p1 .. p1 }, $MAP_SETTINGS->attach(Landroid/view/View;)V")
-        applicationFingerprint.method.addInstructions(0, "invoke-static/range { p0 .. p0 }, $MAP_SETTINGS->start(Landroid/content/Context;)V")
+        val started = applicationFingerprint.method
+        started.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static/range { p0 .. p0 }, $MAP_SETTINGS->start(Landroid/content/Context;)Z
+                move-result v0
+                if-nez v0, :app
+                return-void
+            """,
+            ExternalLabel("app", started.instructions.first()),
+        )
 
         streetViewCreateFingerprint.method.addInstructions(0, "invoke-static { p0 }, $STREET_VIEW->await(Landroid/app/Activity;)V")
         val marker = printingStart("StreetViewStopMarker(stopId=").singleOrNull()

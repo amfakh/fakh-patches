@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-package app.fakh.extension.linkedin;
+package app.fakh.extension.shared;
 
 /**
  * Minimal SVG path data parser for Material icons: M L H V C S Z, absolute and relative.

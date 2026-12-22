@@ -24,6 +24,10 @@ public final class MapSettings {
     static final String KEY = "google_maps_api_key";
     /** Whether Google accepted the key for Places API (New) when it was saved. */
     static final String PLACES_WORK = "google_places_work";
+    /** What the Maps SDK did with the key when it was saved: WORKS, REFUSED, or empty when it could not be checked. */
+    static final String MAPS_CHECK = "google_maps_check";
+    static final String WORKS = "works";
+    static final String REFUSED = "refused";
     /** Where search takes place suggestions from: FROM_OSM, FROM_GOOGLE, or empty for nowhere. */
     static final String SUGGESTIONS = "place_suggestions";
     static final String FROM_OSM = "osm";
@@ -42,16 +46,26 @@ public final class MapSettings {
     }
 
     private static boolean chosen() {
-        return Features.value(GOOGLE, false) && !Features.text(KEY, "").isEmpty();
+        return Features.value(GOOGLE, false) && !Features.text(KEY, "").isEmpty() && !refused();
     }
 
-    /** Hands the user's key to Google Maps, which reads it from the manifest. Called first in Application.onCreate. */
-    public static void start(Context application) {
+    static boolean refused() {
+        return Features.text(MAPS_CHECK, "").equals(REFUSED);
+    }
+
+    /**
+     * Hands the user's key to Google Maps, which reads it from the manifest. Called first in Application.onCreate. False
+     * when the app must not start in this process.
+     */
+    public static boolean start(Context application) {
+        if (KeyCheckActivity.running()) return false;
         try {
-            if (google()) AppMetaData.set(application, "com.google.android.geo.API_KEY", Features.text(KEY, ""));
+            if (!google()) return true;
+            AppMetaData.set(application, "com.google.android.geo.API_KEY", Features.text(KEY, ""));
         } catch (Exception e) {
             Log.w(TAG, "Could not set the Google Maps API key", e);
         }
+        return true;
     }
 
     /** Whether search takes place suggestions from Google with the user's key. Google allows them only next to its own map. */

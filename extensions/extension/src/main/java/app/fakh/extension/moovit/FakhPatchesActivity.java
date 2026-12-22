@@ -15,20 +15,26 @@ import android.content.pm.Signature;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.method.PasswordTransformationMethod;
+import android.text.style.MetricAffectingSpan;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -45,6 +51,7 @@ import java.util.Scanner;
 import app.fakh.extension.shared.Features;
 import app.fakh.extension.shared.HostedScreens;
 import app.fakh.extension.shared.I18n;
+import app.fakh.extension.shared.IconDrawable;
 import app.fakh.extension.shared.MaterialYou;
 import app.fakh.extension.shared.RestartBar;
 
@@ -59,11 +66,13 @@ public final class FakhPatchesActivity extends Activity {
     private RadioButton osm;
     private RadioButton google;
     private TextView status;
-    private Button save;
+    private ImageButton save;
     private RadioButton off;
     private RadioButton photon;
     private RadioButton places;
     private EditText key;
+    /** Whether the Maps SDK is trying the key right now. */
+    private boolean checking;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -134,22 +143,22 @@ public final class FakhPatchesActivity extends Activity {
         link(content, "Create a project", "projectcreate");
         step(content, "2. Turn on billing", "Add a billing account and link it to the project. The map stays blank without one.");
         link(content, "Open Billing", "billing");
-        step(content, "3. Turn on the APIs", "Turn on Maps SDK for Android, which draws the map. Turn on Places API (New) too if you "
+        step(content, "3. Turn on the APIs", "Turn on `Maps SDK for Android`, which draws the map. Turn on `Places API (New)` too if you "
                 + "want Google's place suggestions in search.");
         link(content, "Maps SDK for Android", "apis/library/maps-android-backend.googleapis.com");
         link(content, "Places API (New)", "apis/library/places.googleapis.com");
-        step(content, "4. Create the key", "Tap Create credentials, then API key.");
+        step(content, "4. Create the key", "Tap `Create credentials`, then `API key`.");
         link(content, "Open Credentials", "apis/credentials");
-        step(content, "5. Restrict the key", "Under Application restrictions, pick Android apps and add this package name and SHA-1. Tap either one to copy it.");
+        step(content, "5. Restrict the key", "Under `Application restrictions`, pick `Android apps` and add this package name and SHA-1. Tap either one to copy it.");
         content.addView(copyable(getPackageName()));
         content.addView(copyable(sha1()));
-        content.addView(text("Under API restrictions, select the APIs you turned on in step 3, then save.", 14, true));
-        step(content, "6. Set daily limits", "These limits keep you within the free quota, so Google does not charge you. Set Street View "
-                + "Requests per day to 100. If you turned on Places API (New), set AutocompletePlacesRequest per day to 300. Map loads are free.");
+        content.addView(text("Under `API restrictions`, select the APIs you turned on in step 3, then save.", 14, true));
+        step(content, "6. Set daily limits", "These limits keep you within the free quota, so Google does not charge you. Set `Street View "
+                + "Requests per day` to `100`. If you turned on `Places API (New)`, set `AutocompletePlacesRequest per day` to `300`. Map loads are free.");
         link(content, "Maps SDK for Android quotas", "apis/api/maps-android-backend.googleapis.com/quotas");
         link(content, "Places API (New) quotas", "apis/api/places.googleapis.com/quotas");
-        step(content, "7. Add the key to Moovit", "Copy the key, paste it in Fakh Patches and tap Save. Moovit then checks it with Google. "
-                + "Pick Google Maps, and Google under Place suggestions if you want that too, then restart Moovit. "
+        step(content, "7. Add the key to Moovit", "Copy the key, paste it in Fakh Patches and tap the save icon. Moovit then checks it with Google. "
+                + "Pick `Google Maps`, and `Google` under `Place suggestions` if you want that too, then restart Moovit. "
                 + "Changes in Google Cloud can take up to 5 minutes to work.");
     }
 
@@ -221,7 +230,7 @@ public final class FakhPatchesActivity extends Activity {
         return button;
     }
 
-    /** The key's field, what is known about the key, its Save button and the link to the guide. */
+    /** The key's field with its buttons, what is known about the key and the link to the guide. */
     private View keyBox() {
         LinearLayout box = column();
         key = new EditText(this);
@@ -243,17 +252,12 @@ public final class FakhPatchesActivity extends Activity {
         field.setGravity(Gravity.CENTER_VERTICAL);
         field.addView(key, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         field.addView(eye, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        field.addView(button(IconDrawable.PASTE, "Paste", color("colorOnSurface"), color("colorOnSurface") & 0xFFFFFF | 0x26000000, view -> paste()));
+        save = button(IconDrawable.SAVE, "Save", Color.WHITE, color("android:colorControlActivated"), view -> saveKey());
+        field.addView(save);
         box.addView(field);
         status = text("", 14, true);
         box.addView(status);
-        save = new Button(this);
-        save.setText(I18n.tr("Save"));
-        save.setTextColor(Color.WHITE);
-        save.setBackgroundTintList(ColorStateList.valueOf(color("android:colorControlActivated")));
-        save.setOnClickListener(view -> saveKey());
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMargins(0, dp(8), 0, dp(8));
-        box.addView(save, params);
         LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         wide.bottomMargin = dp(8);
         box.addView(action(I18n.tr("How to get and restrict an API key"), view ->
@@ -261,16 +265,37 @@ public final class FakhPatchesActivity extends Activity {
         return box;
     }
 
+    private ImageButton button(String icon, String label, int color, int fill, View.OnClickListener tapped) {
+        ImageButton button = new ImageButton(this);
+        button.setImageDrawable(new IconDrawable(icon, color).withSize(dp(24)));
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(fill);
+        shape.setCornerRadius(dp(8));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(color("android:colorControlHighlight")), shape, null));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(44), dp(44));
+        params.setMarginStart(dp(8));
+        button.setLayoutParams(params);
+        button.setContentDescription(I18n.tr(label));
+        button.setOnClickListener(tapped);
+        return button;
+    }
+
+    private void paste() {
+        ClipData copied = getSystemService(ClipboardManager.class).getPrimaryClip();
+        if (copied == null || copied.getItemCount() == 0) return;
+        key.setText(copied.getItemAt(0).coerceToText(this).toString().trim());
+        key.setSelection(key.length());
+    }
+
     /** Shows what is saved, and lets Google be picked only where the key allows it. */
     private void refresh() {
         boolean saved = !Features.text(MapSettings.KEY, "").isEmpty();
         boolean checked = saved && Features.value(MapSettings.PLACES_WORK, false);
-        status.setText(I18n.tr(!saved ? "You only need a key for Google Maps and Google's place suggestions."
-                : checked ? "Google accepts this key, including for Places API (New)."
-                : "Google accepts this key, but not for Places API (New). If you want Google's place suggestions, turn that API on, allow it for the key and tap Save again."));
+        boolean refused = saved && MapSettings.refused();
+        status.setText(saved ? checklist(checked) : I18n.tr("You only need a key for Google Maps and Google's place suggestions."));
 
-        boolean own = saved && Features.value(MapSettings.GOOGLE, false);
-        enable(google, saved);
+        boolean own = saved && !refused && Features.value(MapSettings.GOOGLE, false);
+        enable(google, saved && !refused);
         google.setChecked(own);
         osm.setChecked(!own);
 
@@ -279,6 +304,13 @@ public final class FakhPatchesActivity extends Activity {
         photon.setChecked(source.equals(MapSettings.FROM_OSM));
         places.setChecked(places.isEnabled() && source.equals(MapSettings.FROM_GOOGLE));
         off.setChecked(!photon.isChecked() && !places.isChecked());
+    }
+
+    /** What Google accepts the saved key for. A dash means that the Maps SDK could not be checked. */
+    private String checklist(boolean places) {
+        String maps = Features.text(MapSettings.MAPS_CHECK, "");
+        return (checking ? "…" : maps.isEmpty() ? "–" : maps.equals(MapSettings.WORKS) ? "✓" : "✗") + " Maps SDK for Android"
+                + (places ? "\n✓" : "\n✗") + " Places API (New)";
     }
 
     private static void enable(RadioButton option, boolean usable) {
@@ -309,12 +341,12 @@ public final class FakhPatchesActivity extends Activity {
             refuse("This is not a Google API key. It starts with AIza and has 39 characters.");
             return;
         }
-        save.setEnabled(false);
+        busy(true);
         String certificate = sha1().replace(":", "");
         new Thread(() -> {
             String answer = ask(typed, certificate);
             runOnUiThread(() -> {
-                save.setEnabled(true);
+                busy(false);
                 if (answer == null) refuse("Could not reach Google to check the key. Try again.");
                 else if (answer.contains("API_KEY_INVALID")) refuse("Google does not know this key.");
                 else if (answer.contains("API_KEY_ANDROID_APP_BLOCKED")) refuse("This key only allows other apps. Step 5 of the guide shows how to add Moovit.");
@@ -332,13 +364,39 @@ public final class FakhPatchesActivity extends Activity {
     private void store(String typed, boolean placesWork) {
         Features.setText(MapSettings.KEY, typed);
         Features.set(MapSettings.PLACES_WORK, placesWork);
+        Features.setText(MapSettings.MAPS_CHECK, "");
+        Intent check = new Intent(this, KeyCheckActivity.class).putExtra(KeyCheckActivity.KEY, typed);
+        // Mount installs keep the stock manifest, which does not have the screen.
+        checking = !typed.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                && getPackageManager().resolveActivity(check, 0) != null;
+        refresh();
+        if (checking) {
+            busy(true);
+            startActivityForResult(check, 0);
+        } else {
+            RestartBar.show(this, 0);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        checking = false;
+        busy(false);
+        if (result == RESULT_OK) {
+            Features.setText(MapSettings.MAPS_CHECK, data.getBooleanExtra(KeyCheckActivity.WORKS, false) ? MapSettings.WORKS : MapSettings.REFUSED);
+        }
         refresh();
         RestartBar.show(this, 0);
     }
 
+    private void busy(boolean on) {
+        save.setEnabled(!on);
+        save.setAlpha(on ? 0.4f : 1);
+    }
+
     /**
      * Google's answer to a place search without a text, or null when there is none. Google checks the key before it
-     * misses the text, so this tells whether the key works without a search that counts. Maps SDK has nothing to ask.
+     * misses the text, so this tells whether the key works without a search that counts.
      */
     private String ask(String typed, String certificate) {
         HttpURLConnection connection = null;
@@ -353,7 +411,8 @@ public final class FakhPatchesActivity extends Activity {
             connection.setDoOutput(true);
             connection.getOutputStream().write("{\"input\":\"\"}".getBytes());
             int code = connection.getResponseCode();
-            if (code >= 500 || code == 429) {
+            // Code 429 is a used up quota, which Google counts only for a key it accepts.
+            if (code >= 500) {
                 Log.w("FakhMaps", "Could not check the API key, HTTP " + code);
                 return null;
             }
@@ -403,9 +462,42 @@ public final class FakhPatchesActivity extends Activity {
         return column;
     }
 
+    /** Text in monospace on a light tint. A TypefaceSpan is not enough: Samsung's own fonts take its place. */
+    private static final class Code extends MetricAffectingSpan {
+        private final int tint;
+
+        Code(int tint) {
+            this.tint = tint;
+        }
+
+        @Override
+        public void updateMeasureState(TextPaint paint) {
+            paint.setTypeface(Typeface.MONOSPACE);
+        }
+
+        @Override
+        public void updateDrawState(TextPaint paint) {
+            updateMeasureState(paint);
+            paint.bgColor = tint;
+        }
+    }
+
+    /** The text with what stands between backticks in monospace. */
+    private CharSequence monospaced(String content) {
+        int tint = color("colorOnSurface") & 0xFFFFFF | 0x33000000;
+        SpannableStringBuilder styled = new SpannableStringBuilder();
+        String[] parts = content.split("`", -1);
+        for (int i = 0; i < parts.length; i++) {
+            int start = styled.length();
+            styled.append(parts[i]);
+            if (i % 2 == 1) styled.setSpan(new Code(tint), start, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return styled;
+    }
+
     private TextView text(String content, int size, boolean secondary) {
         TextView view = new TextView(this);
-        view.setText(content);
+        view.setText(monospaced(content));
         view.setTextSize(size);
         view.setTextColor(color("colorOnSurface"));
         if (secondary) view.setAlpha(0.7f);
