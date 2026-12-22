@@ -266,6 +266,7 @@
   "Commits, issues, pull requests, and events.": "Commit’ler, konular, çekme istekleri ve olaylar.",
   "Dim read notifications": "Okunmuş bildirimleri soluklaştır",
   "Links and notifications": "Bağlantılar ve bildirimler",
+  "Hide age range prompt": "Yaş aralığı isteğini gizle",
   "Show labels in the header": "Etiketleri başlıkta göster",
   "Under the title of an issue or pull request.": "Bir konunun veya çekme isteğinin başlığı altında.",
   "Issues and pull requests": "Konular ve çekme istekleri",

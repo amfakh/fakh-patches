@@ -266,6 +266,7 @@
   "Commits, issues, pull requests, and events.": "คอมมิต อิชชู พูลรีเควสต์ และอีเวนต์",
   "Dim read notifications": "ทำให้การแจ้งเตือนที่อ่านแล้วจางลง",
   "Links and notifications": "ลิงก์และการแจ้งเตือน",
+  "Hide age range prompt": "ซ่อนคำขอช่วงอายุ",
   "Show labels in the header": "แสดงป้ายกำกับในส่วนหัว",
   "Under the title of an issue or pull request.": "ใต้ชื่อของอิชชูหรือพูลรีเควสต์",
   "Issues and pull requests": "อิชชูและพูลรีเควสต์",

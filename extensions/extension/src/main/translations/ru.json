@@ -266,6 +266,7 @@
   "Commits, issues, pull requests, and events.": "Коммиты, задачи, запросы на слияние и события.",
   "Dim read notifications": "Приглушать прочитанные уведомления",
   "Links and notifications": "Ссылки и уведомления",
+  "Hide age range prompt": "Скрывать запрос возрастного диапазона",
   "Show labels in the header": "Показывать метки в заголовке",
   "Under the title of an issue or pull request.": "Под названием задачи или запроса на слияние.",
   "Issues and pull requests": "Задачи и запросы на слияние",
