@@ -132,7 +132,9 @@ val fixMapsPatch = patch(
             val row = settings.cloneNode(true) as Element
             row.removeAttribute("android:id")
             row.setAttribute("android:tag", "fakh_patches")
-            row.setAttribute("android:icon", "@drawable/ic_map_24_control_normal")
+            row.setAttribute("android:icon", "@drawable/ic_poi_handyman_24_on_surface")
+            // The gray that the icons of the rows around it are drawn in.
+            row.setAttribute("app:iconTint", "#ff7a7c7f")
             row.setAttribute("app:title", "Fakh Patches")
             settings.parentNode.insertBefore(row, settings.nextSibling)
         }
@@ -171,7 +173,7 @@ val fixMapsPatch = patch(
         val callback = mutableClassDefBy("Lcom/moovit/search/DefaultSearchLocationCallback;")
         val addProviders = callback.methods.singleOrNull { it.indexOfNew(provider) >= 0 }
             ?: throw PatchException("Moovit: Google search provider setup not found")
-        addProviders.useConfiguredOr(addProviders.indexOfNew(provider), 2)
+        addProviders.turnOnSwitches(addProviders.indexOfNew(provider), 2)
         searchPhoton()
 
         val header = googleRequestFingerprint.instructionMatches.last()
@@ -224,7 +226,7 @@ private fun MutableMethod.indexOfNew(type: String) = instructions.indexOfFirst {
     it.opcode == Opcode.NEW_INSTANCE && (it as ReferenceInstruction).reference.toString() == type
 }
 
-/** Lets Photon answer in the Google search provider while OpenStreetMap place suggestions are on. */
+/** Lets Photon answer in the Google search provider unless place suggestions come from Google. */
 private fun searchPhoton() {
     val provider = placesProviderFingerprint.classDef
     // The provider keeps the search it inherits, so it gets an override that decides who answers.
@@ -252,9 +254,9 @@ private fun searchPhoton() {
             addInstructions(
                 0,
                 """
-                    invoke-static { }, $MAP_SETTINGS->photon()Z
+                    invoke-static { }, $MAP_SETTINGS->places()Z
                     move-result v0
-                    if-eqz v0, :google
+                    if-nez v0, :google
                     new-instance v0, $PHOTON
                     new-instance v1, $answer
                     invoke-direct { v1 }, $answer-><init>()V
@@ -288,18 +290,12 @@ private fun searchPhoton() {
     )
 }
 
-/** Makes the [count] configuration switches read before [end] on whenever place suggestions are. */
-private fun MutableMethod.useConfiguredOr(end: Int, count: Int) {
+/** Turns on the [count] configuration switches read before [end], which pick the search provider for Places API (New). */
+private fun MutableMethod.turnOnSwitches(end: Int, count: Int) {
     val reads = instructions.take(end).withIndex().filter { it.value.opcode == Opcode.MOVE_RESULT }
     if (reads.size != count) throw PatchException("Moovit: expected $count search switches, found ${reads.size}")
     reads.reversed().forEach { (index, read) ->
         val register = (read as OneRegisterInstruction).registerA
-        addInstructions(
-            index + 1,
-            """
-                invoke-static { v$register }, $MAP_SETTINGS->placesFlag(Z)Z
-                move-result v$register
-            """,
-        )
+        addInstructions(index + 1, "const/16 v$register, 0x1")
     }
 }

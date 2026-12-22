@@ -22,8 +22,12 @@ public final class MapSettings {
     private static final String TAG = "FakhMaps";
     static final String GOOGLE = "map_google";
     static final String KEY = "google_maps_api_key";
-    static final String PLACES = "google_places_new";
-    static final String PHOTON = "photon_places";
+    /** Whether Google accepted the key for Places API (New) when it was saved. */
+    static final String PLACES_WORK = "google_places_work";
+    /** Where search takes place suggestions from: FROM_OSM, FROM_GOOGLE, or empty for nowhere. */
+    static final String SUGGESTIONS = "place_suggestions";
+    static final String FROM_OSM = "osm";
+    static final String FROM_GOOGLE = "google";
 
     /** Whether this process runs on Google Maps. Read once, since a change applies after a restart. */
     private static Boolean google;
@@ -50,19 +54,14 @@ public final class MapSettings {
         }
     }
 
-    /** Whether search takes place suggestions from Google with the user's key. */
-    private static boolean places() {
-        return google() && Features.value(PLACES, false);
+    /** Whether search takes place suggestions from Google with the user's key. Google allows them only next to its own map. */
+    public static boolean places() {
+        return google() && Features.value(PLACES_WORK, false) && Features.text(SUGGESTIONS, "").equals(FROM_GOOGLE);
     }
 
     /** Whether search takes place suggestions from OpenStreetMap, in place of Google's. */
-    public static boolean photon() {
-        return !google() && Features.value(PHOTON, false);
-    }
-
-    /** The answer to use in place of {@code configured}, what the server's configuration says about a Google search feature. */
-    public static boolean placesFlag(boolean configured) {
-        return configured || places() || photon();
+    static boolean photon() {
+        return Features.text(SUGGESTIONS, "").equals(FROM_OSM);
     }
 
     /**

@@ -33,10 +33,14 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.ScrollView;
-import android.widget.Switch;
 import android.widget.TextView;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.security.MessageDigest;
+import java.util.Scanner;
 
 import app.fakh.extension.shared.Features;
 import app.fakh.extension.shared.HostedScreens;
@@ -54,8 +58,11 @@ public final class FakhPatchesActivity extends Activity {
 
     private RadioButton osm;
     private RadioButton google;
-    private View setup;
-    private LinearLayout photon;
+    private TextView status;
+    private Button save;
+    private RadioButton off;
+    private RadioButton photon;
+    private RadioButton places;
     private EditText key;
 
     @Override
@@ -94,42 +101,55 @@ public final class FakhPatchesActivity extends Activity {
     }
 
     private void addSettings(LinearLayout content) {
-        content.addView(text(I18n.tr("Map"), 14, true));
-        osm = option(content, "OpenStreetMap", "Works without setup. Street View opens in Google Maps or the browser, and search has no place suggestions from Google.");
-        google = option(content, "Google Maps", "Needs your own API key. Brings back traffic and Street View inside Moovit.");
-        setup = setup();
-        content.addView(setup);
-        photon = column();
-        toggle(photon, "OpenStreetMap place suggestions", MapSettings.PHOTON,
-                "Shows places from OpenStreetMap contributors in search. Sends what you type and your approximate location to photon.komoot.io.");
-        content.addView(photon);
+        content.addView(text(I18n.tr("Google Maps API key"), 14, true));
+        content.addView(keyBox());
+        heading(content, "Map");
+        osm = option(content, "OpenStreetMap", "Works without setup. Street View opens in Google Maps or the browser.");
+        google = option(content, "Google Maps", "Needs your own API key with Maps SDK for Android turned on. Brings back traffic and Street View inside Moovit.");
+        heading(content, "Place suggestions");
+        off = option(content, I18n.tr("Off"), "Search shows only Moovit's own places and stops.");
+        photon = option(content, "OpenStreetMap",
+                "Adds places from OpenStreetMap contributors to search. What you type and your approximate location go to photon.komoot.io.");
+        places = option(content, "Google",
+                "Adds places from Google to search. Needs Google Maps as the map and a key that allows Places API (New).");
         osm.setOnClickListener(view -> pick(false));
         google.setOnClickListener(view -> pick(true));
-        check(Features.value(MapSettings.GOOGLE, false));
+        off.setOnClickListener(view -> suggest(""));
+        photon.setOnClickListener(view -> suggest(MapSettings.FROM_OSM));
+        places.setOnClickListener(view -> suggest(MapSettings.FROM_GOOGLE));
+        refresh();
+    }
+
+    private void heading(LinearLayout content, String name) {
+        TextView heading = text(I18n.tr(name), 14, true);
+        heading.setPadding(0, dp(24), 0, 0);
+        content.addView(heading);
     }
 
     /** How to make a key in Google Cloud. In English only, like the names of the buttons it sends the user to. */
     private void addGuide(LinearLayout content) {
-        content.addView(text("You do this in Google Cloud, in a browser. Google asks for a payment card, but personal use normally stays "
-                + "within its free monthly quota.", 14, true));
-        step(content, "1. Create a project", "Sign in to Google Cloud and create a project with any name.");
+        content.addView(text("You do all of this in Google Cloud, in a browser. Google asks for a payment card, but personal use normally "
+                + "stays within the free monthly quota.", 14, true));
+        step(content, "1. Create a project", "Sign in to Google Cloud and create a project. Any name works.");
         link(content, "Create a project", "projectcreate");
-        step(content, "2. Turn on billing", "Add a billing account and link it to the project. The map does not load without one.");
+        step(content, "2. Turn on billing", "Add a billing account and link it to the project. The map stays blank without one.");
         link(content, "Open Billing", "billing");
-        step(content, "3. Turn on the APIs", "Tap Enable on each page. Places API (New) is only for Google place suggestions in search.");
+        step(content, "3. Turn on the APIs", "Turn on Maps SDK for Android, which draws the map. Turn on Places API (New) too if you "
+                + "want Google's place suggestions in search.");
         link(content, "Maps SDK for Android", "apis/library/maps-android-backend.googleapis.com");
         link(content, "Places API (New)", "apis/library/places.googleapis.com");
         step(content, "4. Create the key", "Tap Create credentials, then API key.");
         link(content, "Open Credentials", "apis/credentials");
-        step(content, "5. Restrict the key", "Under Application restrictions, pick Android apps and add this package and SHA-1. Tap one to copy it.");
+        step(content, "5. Restrict the key", "Under Application restrictions, pick Android apps and add this package name and SHA-1. Tap either one to copy it.");
         content.addView(copyable(getPackageName()));
         content.addView(copyable(sha1()));
-        content.addView(text("Under API restrictions, select only the APIs from step 3, then save.", 14, true));
-        step(content, "6. Set daily limits", "These keep you within the free quota, so you are not charged. Set AutocompletePlacesRequest per day "
-                + "to 300 and Street View Requests per day to 100. Map loads are free.");
-        link(content, "Places API (New) quotas", "apis/api/places.googleapis.com/quotas");
+        content.addView(text("Under API restrictions, select the APIs you turned on in step 3, then save.", 14, true));
+        step(content, "6. Set daily limits", "These limits keep you within the free quota, so Google does not charge you. Set Street View "
+                + "Requests per day to 100. If you turned on Places API (New), set AutocompletePlacesRequest per day to 300. Map loads are free.");
         link(content, "Maps SDK for Android quotas", "apis/api/maps-android-backend.googleapis.com/quotas");
-        step(content, "7. Add the key to Moovit", "Copy the key, go back to Fakh Patches, paste it, tap Save and restart Moovit. "
+        link(content, "Places API (New) quotas", "apis/api/places.googleapis.com/quotas");
+        step(content, "7. Add the key to Moovit", "Copy the key, paste it in Fakh Patches and tap Save. Moovit then checks it with Google. "
+                + "Pick Google Maps, and Google under Place suggestions if you want that too, then restart Moovit. "
                 + "Changes in Google Cloud can take up to 5 minutes to work.");
     }
 
@@ -181,7 +201,7 @@ public final class FakhPatchesActivity extends Activity {
         return bar;
     }
 
-    /** Adds a map to pick, with a line about it under its name. */
+    /** Adds an option to pick, with a line about it under its name. */
     private RadioButton option(LinearLayout content, String name, String about) {
         RadioButton button = new RadioButton(this);
         button.setText(name);
@@ -194,17 +214,18 @@ public final class FakhPatchesActivity extends Activity {
         content.addView(button, params);
         TextView line = text(I18n.tr(about), 14, true);
         line.setPadding(dp(44), 0, 0, 0);
-        line.setOnClickListener(view -> button.performClick());
+        line.setOnClickListener(view -> {
+            if (button.isEnabled()) button.performClick();
+        });
         content.addView(line);
         return button;
     }
 
-    /** The key's field, its Save button, the link to the guide, and the switch for place suggestions. */
-    private View setup() {
+    /** The key's field, what is known about the key, its Save button and the link to the guide. */
+    private View keyBox() {
         LinearLayout box = column();
-        box.setPadding(0, dp(24), 0, 0);
         key = new EditText(this);
-        key.setHint(I18n.tr("Google Maps API key"));
+        key.setHint("AIza…");
         key.setSingleLine(true);
         key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         key.setText(Features.text(MapSettings.KEY, ""));
@@ -223,7 +244,9 @@ public final class FakhPatchesActivity extends Activity {
         field.addView(key, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         field.addView(eye, new LinearLayout.LayoutParams(dp(48), dp(48)));
         box.addView(field);
-        Button save = new Button(this);
+        status = text("", 14, true);
+        box.addView(status);
+        save = new Button(this);
         save.setText(I18n.tr("Save"));
         save.setTextColor(Color.WHITE);
         save.setBackgroundTintList(ColorStateList.valueOf(color("android:colorControlActivated")));
@@ -235,56 +258,115 @@ public final class FakhPatchesActivity extends Activity {
         wide.bottomMargin = dp(8);
         box.addView(action(I18n.tr("How to get and restrict an API key"), view ->
                 startActivity(HostedScreens.intent(this, FakhPatchesActivity.class).putExtra(GUIDE, true))), wide);
-        toggle(box, "Google place suggestions", MapSettings.PLACES,
-                "Shows places from Google in search. Turn on Places API (New) in Google Cloud and allow it for the key.");
         return box;
     }
 
-    /** Adds a switch saved under {@code id}, with a line about it under its name. */
-    private void toggle(LinearLayout box, String name, String id, String about) {
-        Switch toggle = new Switch(this);
-        toggle.setText(I18n.tr(name));
-        toggle.setTextSize(18);
-        toggle.setTextColor(color("colorOnSurface"));
-        toggle.setMinHeight(dp(48));
-        toggle.setChecked(Features.value(id, false));
-        toggle.setOnCheckedChangeListener((view, on) -> {
-            Features.set(id, on);
-            RestartBar.show(this, 0);
-        });
-        LinearLayout.LayoutParams below = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        below.topMargin = dp(16);
-        box.addView(toggle, below);
-        box.addView(text(I18n.tr(about), 14, true));
-    }
+    /** Shows what is saved, and lets Google be picked only where the key allows it. */
+    private void refresh() {
+        boolean saved = !Features.text(MapSettings.KEY, "").isEmpty();
+        boolean checked = saved && Features.value(MapSettings.PLACES_WORK, false);
+        status.setText(I18n.tr(!saved ? "You only need a key for Google Maps and Google's place suggestions."
+                : checked ? "Google accepts this key, including for Places API (New)."
+                : "Google accepts this key, but not for Places API (New). If you want Google's place suggestions, turn that API on, allow it for the key and tap Save again."));
 
-    private void check(boolean own) {
-        osm.setChecked(!own);
+        boolean own = saved && Features.value(MapSettings.GOOGLE, false);
+        enable(google, saved);
         google.setChecked(own);
-        setup.setVisibility(own ? View.VISIBLE : View.GONE);
-        photon.setVisibility(own ? View.GONE : View.VISIBLE);
+        osm.setChecked(!own);
+
+        String source = Features.text(MapSettings.SUGGESTIONS, "");
+        enable(places, own && checked);
+        photon.setChecked(source.equals(MapSettings.FROM_OSM));
+        places.setChecked(places.isEnabled() && source.equals(MapSettings.FROM_GOOGLE));
+        off.setChecked(!photon.isChecked() && !places.isChecked());
     }
 
-    /** Google Maps is saved only once there is a key for it. */
+    private static void enable(RadioButton option, boolean usable) {
+        option.setEnabled(usable);
+        option.setAlpha(usable ? 1 : 0.4f);
+    }
+
     private void pick(boolean own) {
-        check(own);
-        if (!own || !Features.text(MapSettings.KEY, "").isEmpty()) save(own);
+        Features.set(MapSettings.GOOGLE, own);
+        refresh();
+        RestartBar.show(this, 0);
     }
 
+    private void suggest(String source) {
+        Features.setText(MapSettings.SUGGESTIONS, source);
+        refresh();
+        RestartBar.show(this, 0);
+    }
+
+    /** Saves the key once Google accepts it. An empty field removes the saved key. */
     private void saveKey() {
         String typed = key.getText().toString().trim();
-        if (!typed.matches("AIza[\\w-]{35}")) {
-            key.setError(I18n.tr("This is not a Google API key. It starts with AIza and has 39 characters."));
-            key.requestFocus();
+        if (typed.isEmpty()) {
+            store(typed, false);
             return;
         }
-        Features.setText(MapSettings.KEY, typed);
-        save(true);
+        if (!typed.matches("AIza[\\w-]{35}")) {
+            refuse("This is not a Google API key. It starts with AIza and has 39 characters.");
+            return;
+        }
+        save.setEnabled(false);
+        String certificate = sha1().replace(":", "");
+        new Thread(() -> {
+            String answer = ask(typed, certificate);
+            runOnUiThread(() -> {
+                save.setEnabled(true);
+                if (answer == null) refuse("Could not reach Google to check the key. Try again.");
+                else if (answer.contains("API_KEY_INVALID")) refuse("Google does not know this key.");
+                else if (answer.contains("API_KEY_ANDROID_APP_BLOCKED")) refuse("This key only allows other apps. Step 5 of the guide shows how to add Moovit.");
+                // A request that got as far as the missing search text passed every check of the key.
+                else store(typed, !answer.contains("PERMISSION_DENIED"));
+            });
+        }).start();
     }
 
-    private void save(boolean own) {
-        Features.set(MapSettings.GOOGLE, own);
+    private void refuse(String reason) {
+        key.setError(I18n.tr(reason));
+        key.requestFocus();
+    }
+
+    private void store(String typed, boolean placesWork) {
+        Features.setText(MapSettings.KEY, typed);
+        Features.set(MapSettings.PLACES_WORK, placesWork);
+        refresh();
         RestartBar.show(this, 0);
+    }
+
+    /**
+     * Google's answer to a place search without a text, or null when there is none. Google checks the key before it
+     * misses the text, so this tells whether the key works without a search that counts. Maps SDK has nothing to ask.
+     */
+    private String ask(String typed, String certificate) {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL("https://places.googleapis.com/v1/places:autocomplete").openConnection();
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(10000);
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("X-Goog-Api-Key", typed);
+            connection.setRequestProperty("X-Android-Package", getPackageName());
+            connection.setRequestProperty("X-Android-Cert", certificate);
+            connection.setDoOutput(true);
+            connection.getOutputStream().write("{\"input\":\"\"}".getBytes());
+            int code = connection.getResponseCode();
+            if (code >= 500 || code == 429) {
+                Log.w("FakhMaps", "Could not check the API key, HTTP " + code);
+                return null;
+            }
+            InputStream stream = code < 400 ? connection.getInputStream() : connection.getErrorStream();
+            try (Scanner body = new Scanner(stream, "UTF-8").useDelimiter("\\A")) {
+                return body.hasNext() ? body.next() : "";
+            }
+        } catch (IOException e) {
+            Log.w("FakhMaps", "Could not check the API key", e);
+            return null;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     /** A line that copies itself when tapped. */

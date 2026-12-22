@@ -31,8 +31,8 @@ import java.util.Set;
 import java.util.concurrent.Callable;
 
 /**
- * Place suggestions from OpenStreetMap through Photon, komoot's free search service. It takes the place of Moovit's
- * Google search provider: the answer is handed to the app in the shape of a Google one, and the position of a place
+ * Place suggestions from OpenStreetMap through Photon, komoot's free search service, or none while they are off. It
+ * takes the place of Moovit's Google search provider, whose own API key is rejected: the answer is handed to the app in the shape of a Google one, and the position of a place
  * travels in its id, since Moovit's server only knows Google ids.
  */
 @SuppressWarnings("unused")
@@ -60,6 +60,7 @@ public final class Photon implements Callable<Object> {
 
     @Override
     public Object call() throws Exception {
+        if (!MapSettings.photon()) return fill(new JSONArray());
         Uri.Builder address = Uri.parse("https://photon.komoot.io/api/").buildUpon()
             .appendQueryParameter("q", query)
             .appendQueryParameter("limit", "20")
@@ -77,21 +78,25 @@ public final class Photon implements Callable<Object> {
         connection.setConnectTimeout(3000);
         connection.setReadTimeout(3000);
         try (InputStream stream = connection.getInputStream(); Scanner body = new Scanner(stream, "UTF-8").useDelimiter("\\A")) {
-            JSONObject answer = new JSONObject().put("suggestions", suggestions(new JSONObject(body.next()), query, user));
-            for (Method method : result.getClass().getDeclaredMethods()) {
-                Class<?>[] types = method.getParameterTypes();
-                if (types.length == 3 && types[2] == JSONObject.class) {
-                    method.invoke(result, null, connection, answer);
-                    return result;
-                }
-            }
-            throw new NoSuchMethodException("Google answer parser");
+            return fill(suggestions(new JSONObject(body.next()), query, user));
         } catch (Exception e) {
             Log.w("FakhPhoton", "No place suggestions", e);
             throw e;
         } finally {
             connection.disconnect();
         }
+    }
+
+    /** Has the app read the places as an answer from Google, which it does with a connection at hand but unused. */
+    private Object fill(JSONArray suggestions) throws Exception {
+        for (Method method : result.getClass().getDeclaredMethods()) {
+            Class<?>[] types = method.getParameterTypes();
+            if (types.length == 3 && types[2] == JSONObject.class) {
+                method.invoke(result, null, new URL("https://photon.komoot.io").openConnection(), new JSONObject().put("suggestions", suggestions));
+                return result;
+            }
+        }
+        throw new NoSuchMethodException("Google answer parser");
     }
 
     /**
