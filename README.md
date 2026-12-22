@@ -63,6 +63,11 @@ https://github.com/amfakh/fakh-patches
 Or download the `.mpp` from [releases](https://github.com/amfakh/fakh-patches/releases/latest) and
 load it as a local patch file.
 
+On a mount install (root), the app keeps its original signature, so the patches that only undo what a new signature
+breaks start off there: GmsCore support in every app, Fix maps in Moovit, Fix sign-in in Goodreads, Fix song playback
+in DoDo Music, Fix playlist loading in Ion TV, and Fix push notifications in detikcom and KOMPAS.com. You can still
+turn them on.
+
 ## Build
 
 The Morphe Gradle plugin needs GitHub credentials for its package registry, even when building

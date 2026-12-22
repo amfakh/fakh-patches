@@ -8,6 +8,7 @@ package app.fakh.patches.moovit
 import app.fakh.patches.moovit.shared.Constants.COMPATIBILITY_MOOVIT
 import app.fakh.patches.shared.checkHostActivities
 import app.fakh.patches.shared.hostedScreensPatch
+import app.fakh.patches.shared.offOnMount
 import app.fakh.patches.shared.printingStart
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.StringComparisonType
@@ -111,6 +112,7 @@ val fixMapsPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_MOOVIT)
     category("Fix")
+    availability(offOnMount)
     dependsOn(hostedScreensPatch)
     extendWith("extensions/extension.mpe")
 
