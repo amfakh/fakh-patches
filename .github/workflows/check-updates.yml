@@ -1,6 +1,7 @@
 name: Check app updates
 
-# Keeps one issue, "App updates", listing apps with a build newer than patches-list.json supports.
+# Keeps one issue, "App updates", listing apps with a build newer than patches-list.json supports and how
+# many patches of the released bundle apply to it. That they apply does not mean the app works.
 # A comment is added only for rows the issue did not have yet, so each new build notifies once.
 on:
   schedule:
@@ -16,9 +17,7 @@ concurrency: check-updates
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -35,22 +34,38 @@ jobs:
         run: sh ./gradlew :cli:installDist -q
         working-directory: helper
 
+      - name: Download the patcher and the released bundle
+        run: |
+          curl -fsSL -o morphe-desktop.jar https://github.com/MorpheApp/morphe-desktop/releases/download/v2.8.0/morphe-desktop-2.8.0-all.jar
+          curl -fsSL -o patches.mpp "$(jq -r .download_url patches-bundle.json)"
+
+      - name: Read the issue
+        run: |
+          number=$(gh issue list --state all --author 'github-actions[bot]' --limit 100 --json number,title \
+            -q 'map(select(.title == "App updates"))[0].number // empty')
+          echo "ISSUE=$number" >> "$GITHUB_ENV"
+          touch old.md
+          if [ -n "$number" ]; then gh issue view "$number" --json body -q .body | tr -d '\r' > old.md; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Check every app
         run: |
-          python3 scripts/check-updates.py helper/cli/build/install/morphe-helper-cli/bin/morphe-helper-cli > report.md
+          python3 scripts/check-updates.py helper/cli/build/install/morphe-helper-cli/bin/morphe-helper-cli \
+            morphe-desktop.jar patches.mpp old.md > report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Update the issue
         run: |
-          number=$(gh issue list --state all --author 'app/github-actions' --limit 100 --json number,title \
-            -q 'map(select(.title == "App updates"))[0].number // empty')
-          if [ -z "$number" ]; then
+          if [ -z "$ISSUE" ]; then
             gh issue create --title 'App updates' --body-file report.md
             exit
           fi
-          gh issue view "$number" --json body -q .body | tr -d '\r' > old.md
-          gh issue edit "$number" --body-file report.md
-          if grep '^| ' report.md | grep -vxFf old.md > new.md; then
-            { printf '| App | Our newest target | Found | Source |\n|---|---|---|---|\n'; cat new.md; } > comment.md
-            gh issue comment "$number" --body-file comment.md
+          gh issue edit "$ISSUE" --body-file report.md
+          # Only app rows have backticks, so this leaves the table header out.
+          if grep '^| .*`' report.md | grep -vxFf old.md > new.md; then
+            { head -2 report.md; cat new.md; } > comment.md
+            gh issue comment "$ISSUE" --body-file comment.md
           fi
+        env:
+          GH_TOKEN: ${{ github.token }}
