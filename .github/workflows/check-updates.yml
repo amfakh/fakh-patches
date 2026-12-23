@@ -1,11 +1,11 @@
 name: Check app updates
 
-# Keeps one issue, "App updates", listing apps with a build newer than patches-list.json supports and how
+# Keeps one open issue, "App updates <date>", listing apps with a build newer than patches-list.json supports and how
 # many patches of the released bundle apply to it. That they apply does not mean the app works.
-# A comment is added only for rows the issue did not have yet, so each new build notifies once.
+# A row the last issue did not have opens a new issue and closes the last one, so each new build notifies once.
 on:
   schedule:
-    - cron: '17 22 * * *' # 05:17 WIB
+    - cron: '17 22 * * 2,5' # Wednesday and Saturday 05:17 WIB
   workflow_dispatch:
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
       - name: Read the issue
         run: |
           number=$(gh issue list --state all --author 'github-actions[bot]' --limit 100 --json number,title \
-            -q 'map(select(.title == "App updates"))[0].number // empty')
+            -q 'map(select(.title | startswith("App updates")))[0].number // empty')
           echo "ISSUE=$number" >> "$GITHUB_ENV"
           touch old.md
           if [ -n "$number" ]; then gh issue view "$number" --json body -q .body | tr -d '\r' > old.md; fi
@@ -53,19 +53,16 @@ jobs:
         run: |
           python3 scripts/check-updates.py helper/cli/build/install/morphe-helper-cli/bin/morphe-helper-cli \
             morphe-desktop.jar patches.mpp old.md > report.md
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          tee -a "$GITHUB_STEP_SUMMARY" < report.md
 
       - name: Update the issue
         run: |
-          if [ -z "$ISSUE" ]; then
-            gh issue create --title 'App updates' --body-file report.md
-            exit
-          fi
-          gh issue edit "$ISSUE" --body-file report.md
           # Only app rows have backticks, so this leaves the table header out.
-          if grep '^| .*`' report.md | grep -vxFf old.md > new.md; then
-            { head -2 report.md; cat new.md; } > comment.md
-            gh issue comment "$ISSUE" --body-file comment.md
+          if grep '^| .*`' report.md | grep -vxFf old.md; then
+            gh issue create --title "App updates $(TZ=Asia/Jakarta date +%F)" --body-file report.md
+            if [ -n "$ISSUE" ]; then gh issue close "$ISSUE"; fi
+          elif [ -n "$ISSUE" ]; then
+            gh issue edit "$ISSUE" --body-file report.md
           fi
         env:
           GH_TOKEN: ${{ github.token }}

@@ -49,6 +49,11 @@ def load_targets() -> dict[str, dict]:
     return targets
 
 
+def log(message: str) -> None:
+    """Write a line to the run's log. Stdout is the report."""
+    sys.stderr.write(f"{message}\n")
+
+
 def ask_cli(source: str, package: str, *flags: str, timeout: int) -> dict | None:
     """Return the CLI's answer about a package's latest build on one source, or None when it has no usable one."""
     process = subprocess.Popen(
@@ -64,15 +69,19 @@ def ask_cli(source: str, package: str, *flags: str, timeout: int) -> dict | None
     timer.cancel()
     process.kill()
     process.wait()
-    found = json.loads(line or '{"ok": false}')
-    if not found["ok"] or (package, found.get("versionName")) in IGNORED:
+    found = json.loads(line or '{"ok": false, "errors": ["the CLI gave no answer"]}')
+    if not found["ok"]:
+        log(f"{package}: {'; '.join(found['errors'])}")
         return None
-    return {
+    build = {
         "source": found["source"],
         "version": found.get("versionName") or "?",
         "code": found.get("versionCode"),
         "path": found.get("path"),
     }
+    ignored = (package, build["version"]) in IGNORED
+    log(f"{package}: {build['source']} has {build_label(build)}{', ignored' if ignored else ''}")
+    return None if ignored else build
 
 
 def build_label(build: dict) -> str:
@@ -83,10 +92,12 @@ def build_label(build: dict) -> str:
 def try_patches(package: str, patches: set[str], update: dict) -> str:
     """Download a build, apply every patch of its app to it and return the result as a table cell."""
     with tempfile.TemporaryDirectory() as folder:
+        log(f"\n{package}: downloading {build_label(update)}")
         apk = ask_cli(update["source"].lower(), package, "-o", folder, timeout=900)
         if not apk or build_label(apk) != build_label(update):
             return NOT_TESTED
         report = Path(folder, "result.json")
+        log(f"::group::Patcher output for {package}")
         subprocess.run(
             [f"{os.environ['JAVA_HOME']}/bin/java", "-jar", sys.argv[2], "patch", "-p", sys.argv[3], "--exclusive"]
             + [argument for name in sorted(patches) for argument in ("-e", name)]
@@ -95,6 +106,7 @@ def try_patches(package: str, patches: set[str], update: dict) -> str:
             stdout=sys.stderr,
             stderr=sys.stderr,
         )
+        log("::endgroup::")
         if not report.exists():
             return "patcher crashed"
         result = json.loads(report.read_text())
@@ -120,6 +132,7 @@ def check(package: str, target: dict, sources: tuple[str, ...]) -> tuple[bool, d
         if found := ask_cli(source, package, "--url-only", timeout=90):
             answered = True
             if is_newer(found, target):
+                log(f"{package}: newer than our {build_label(target)}")
                 return True, found
     return answered, None
 
@@ -127,9 +140,12 @@ def check(package: str, target: dict, sources: tuple[str, ...]) -> tuple[bool, d
 def main() -> None:
     """Check every app and print the report."""
     targets = load_targets()
+    log(f"Checking {len(targets)} apps on {', '.join(FAST_SOURCES)}")
     with ThreadPoolExecutor(4) as pool:
         results = dict(zip(targets, pool.map(lambda item: check(*item, FAST_SOURCES), targets.items())))
-    for package in [package for package, (_, update) in results.items() if not update]:
+    remaining = [package for package, (_, update) in results.items() if not update]
+    log(f"\nChecking {len(remaining)} apps without a newer build on apkmirror, one every {APKMIRROR_PAUSE_SECONDS}s")
+    for package in remaining:
         answered, update = check(package, targets[package], ("apkmirror",))
         results[package] = (answered or results[package][0], update)
         time.sleep(APKMIRROR_PAUSE_SECONDS)
