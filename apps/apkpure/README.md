@@ -1,6 +1,6 @@
 # APKPure
 
-Patches for **APKPure** (`com.apkpure.aegon`), version `3.20.8605`, as an APK from APKPure.
+Patches for **APKPure** (`com.apkpure.aegon`), versions `3.20.8605` and `3.20.8606`, as an APK from APKPure.
 
 ## Patches
 
@@ -51,5 +51,5 @@ See the [repo README](../../README.md).
 With [morphe-desktop](https://github.com/MorpheApp/morphe-cli/releases) (needs Java 21):
 
 ```bash
-java -jar morphe-desktop-2.2.0-all.jar patch -p patches/build/libs/patches-<version>.mpp -o apkpure-patched.apk <APKPure 3.20.8605 APK>
+java -jar morphe-desktop-2.2.0-all.jar patch -p patches/build/libs/patches-<version>.mpp -o apkpure-patched.apk <APKPure 3.20.8606 APK>
 ```
