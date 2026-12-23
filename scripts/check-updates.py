@@ -29,6 +29,9 @@ APKMIRROR_PAUSE_SECONDS = 30
 UNLISTED = {"com.dopaminetv", "com.ion.tv", "com.rblive.app"}
 # Versions a source lists that are not an update of the app we patch.
 IGNORED = {("com.linkedin.android", "6.1.1")}
+# Apps whose latest APKMirror build the CLI gets wrong, with versions that count up in the third number.
+# The CLI does find a build by its version, so the next few versions after our target are looked up instead.
+COUNTED = {"com.linkedin.android"}
 # Result of a build that could not be downloaded. The next run tries it again.
 NOT_TESTED = "not tested, download failed"
 
@@ -79,7 +82,8 @@ def ask_cli(source: str, package: str, *flags: str, timeout: int) -> dict | None
         "code": found.get("versionCode"),
         "path": found.get("path"),
     }
-    ignored = (package, build["version"]) in IGNORED
+    # APKMirror answers with the watch build for an app that has both.
+    ignored = (package, build["version"]) in IGNORED or build["version"].endswith(".watch")
     log(f"{package}: {build['source']} has {build_label(build)}{', ignored' if ignored else ''}")
     return None if ignored else build
 
@@ -93,7 +97,11 @@ def try_patches(package: str, patches: set[str], update: dict) -> str:
     """Download a build, apply every patch of its app to it and return the result as a table cell."""
     with tempfile.TemporaryDirectory() as folder:
         log(f"\n{package}: downloading {build_label(update)}")
-        apk = ask_cli(update["source"].lower(), package, "-o", folder, timeout=900)
+        # A source can name another build as its latest a minute later, so ask for this one. APKPure cuts some
+        # names short ("receiver.phone"), and those do not match the name in the APK.
+        pin = ["-v", update["version"]] if update["version"][0].isdigit() else []
+        pin += ["-c", str(update["code"])] if update["code"] else []
+        apk = ask_cli(update["source"].lower(), package, *pin, "-o", folder, timeout=900)
         if not apk or build_label(apk) != build_label(update):
             return NOT_TESTED
         report = Path(folder, "result.json")
@@ -117,24 +125,40 @@ def try_patches(package: str, patches: set[str], update: dict) -> str:
     return cell if result["success"] else f"{cell}, but the APK was not rebuilt"
 
 
-def is_newer(found: dict, target: dict) -> bool:
-    """Compare build codes, or the numbers in the version names when the source gives no code."""
+def compare(found: dict, target: dict) -> int:
+    """Return 1, 0 or -1 when the found build is newer than, the same as or older than the target.
+
+    Compares build codes, or the numbers in the version names when the source gives no code.
+    """
     if found["code"] is not None:
-        return found["code"] > target["code"]
-    ours, theirs = ([int(n) for n in re.findall(r"\d+", build["version"])] for build in (target, found))
-    return theirs > ours
+        ours, theirs = target["code"], found["code"]
+    else:
+        ours, theirs = ([int(n) for n in re.findall(r"\d+", build["version"])] for build in (target, found))
+    return (theirs > ours) - (theirs < ours)
 
 
-def check(package: str, target: dict, sources: tuple[str, ...]) -> tuple[bool, dict | None]:
-    """Return whether any source answered, and the first build newer than the target."""
-    answered = False
+def check(package: str, target: dict, sources: tuple[str, ...]) -> tuple[int | None, dict | None]:
+    """Return how the newest answer compares with the target (None without one), and the first newer build."""
+    best = None
     for source in sources:
         if found := ask_cli(source, package, "--url-only", timeout=90):
-            answered = True
-            if is_newer(found, target):
+            order = compare(found, target)
+            if order > 0:
                 log(f"{package}: newer than our {build_label(target)}")
-                return True, found
-    return answered, None
+                return order, found
+            best = order if best is None else max(best, order)
+    return best, None
+
+
+def probe_next(package: str, target: dict) -> dict | None:
+    """Return the newest of the five versions after the target that APKMirror has. Some numbers are never released."""
+    major, minor, number = target["version"].split(".")[:3]
+    newest = None
+    for version in (f"{major}.{minor}.{int(number) + step}" for step in range(1, 6)):
+        time.sleep(APKMIRROR_PAUSE_SECONDS)
+        log(f"{package}: looking up {version}")
+        newest = ask_cli("apkmirror", package, "-v", version, "--url-only", timeout=90) or newest
+    return newest
 
 
 def main() -> None:
@@ -143,11 +167,14 @@ def main() -> None:
     log(f"Checking {len(targets)} apps on {', '.join(FAST_SOURCES)}")
     with ThreadPoolExecutor(4) as pool:
         results = dict(zip(targets, pool.map(lambda item: check(*item, FAST_SOURCES), targets.items())))
-    remaining = [package for package, (_, update) in results.items() if not update]
-    log(f"\nChecking {len(remaining)} apps without a newer build on apkmirror, one every {APKMIRROR_PAUSE_SECONDS}s")
+    # A source that has our newest target keeps up, and APKMirror's latest is often older than that.
+    remaining = [package for package, (best, _) in results.items() if best is None or best < 0]
+    log(f"\nChecking {len(remaining)} apps the others lack or are behind on, on apkmirror")
     for package in remaining:
-        answered, update = check(package, targets[package], ("apkmirror",))
-        results[package] = (answered or results[package][0], update)
+        best, update = check(package, targets[package], ("apkmirror",))
+        if package in COUNTED and not update:
+            update = probe_next(package, targets[package])
+        results[package] = (results[package][0] if best is None else best, update)
         time.sleep(APKMIRROR_PAUSE_SECONDS)
 
     previous = Path(sys.argv[4]).read_text().splitlines()
@@ -157,7 +184,7 @@ def main() -> None:
             row = f"| {target['app']} (`{package}`) | {build_label(target)} | {build_label(update)} | {update['source']} | "
             tested = [line for line in previous if line.startswith(row) and NOT_TESTED not in line]
             print(tested[0] if tested else f"{row}{try_patches(package, target['patches'], update)} |", flush=True)
-    if unchecked := sorted(targets[package]["app"] for package, (answered, _) in results.items() if not answered):
+    if unchecked := sorted(targets[package]["app"] for package, (best, _) in results.items() if best is None):
         print(f"\nNo source has these, check them by hand: {', '.join(unchecked)}.")
     if len(unchecked) == len(targets):
         sys.exit("no source answered for any app")
