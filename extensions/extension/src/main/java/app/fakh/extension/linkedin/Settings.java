@@ -112,7 +112,6 @@ public final class Settings {
     static final String MORE_ITEM_PREFIX = "more_item_";
     static final String SANITIZE_SHARE_LINKS = "sanitize_share_links";
     static final String RESOLVE_SHORT_LINKS = "resolve_short_links";
-    static final String ADD_TO_GOOGLE_WALLET = "add_to_google_wallet";
     static final String DOWNLOAD_BASE_DIR = "download_base_dir";
     static final String DOWNLOAD_FOLDER = "download_folder";
     static final String DOWNLOAD_SPLIT_BY_TYPE = "download_split_by_type";
@@ -170,10 +169,6 @@ public final class Settings {
 
     static boolean resolveShortLinks() {
         return Features.on(RESOLVE_SHORT_LINKS);
-    }
-
-    static boolean addToGoogleWallet() {
-        return Features.on(ADD_TO_GOOGLE_WALLET);
     }
 
     public static boolean isDisableDoubleTapLikeIncluded() {
@@ -379,6 +374,10 @@ public final class Settings {
     }
 
     public static boolean isGmsCoreSupportIncluded() {
+        return false;
+    }
+
+    public static boolean isAddToGoogleWalletIncluded() {
         return false;
     }
 

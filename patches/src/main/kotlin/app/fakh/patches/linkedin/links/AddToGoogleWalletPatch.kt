@@ -5,11 +5,10 @@
 
 package app.fakh.patches.linkedin.links
 
-import app.fakh.patches.linkedin.shared.Constants.ADD_TO_GOOGLE_WALLET
 import app.fakh.patches.linkedin.shared.Constants.COMPATIBILITY_LINKEDIN
 import app.fakh.patches.linkedin.shared.Constants.EXTENSION_PACKAGE
+import app.fakh.patches.linkedin.shared.markIncluded
 import app.fakh.patches.linkedin.shared.settingsPatch
-import app.fakh.patches.shared.register
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -54,7 +53,7 @@ val addToGoogleWalletPatch = patch(
     default = true
 ) {
     compatibleWith(COMPATIBILITY_LINKEDIN)
-    category("Chat & privacy")
+    category("Feature")
     dependsOn(settingsPatch)
 
     execute {
@@ -89,6 +88,6 @@ val addToGoogleWalletPatch = patch(
             )
         }
 
-        register(ADD_TO_GOOGLE_WALLET)
+        markIncluded("isAddToGoogleWalletIncluded")
     }
 }

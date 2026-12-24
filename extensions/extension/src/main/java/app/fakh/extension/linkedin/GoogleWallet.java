@@ -27,7 +27,6 @@ public final class GoogleWallet {
      * @return whether the page opened; LinkedIn goes on with its own way otherwise
      */
     public static boolean save(Activity activity, String jwt) {
-        if (!Settings.addToGoogleWallet()) return false;
         try {
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://pay.google.com/gp/v/save/" + jwt));
             try {
