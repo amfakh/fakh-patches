@@ -433,7 +433,9 @@ public final class SettingsActivity extends Activity {
                 .feature(Settings.OPEN_LINKS_DIRECTLY, true, "Open links directly",
                         "Skip LinkedIn's warning page in posts and chats.")
                 .feature(Settings.RESOLVE_SHORT_LINKS, true, "Expand lnkd.in links",
-                        "Open the real address instead of the redirect.");
+                        "Open the real address instead of the redirect.")
+                .feature(Settings.ADD_TO_GOOGLE_WALLET, true, "Add to Google Wallet",
+                        "Save your business card through Google's page.");
         if (Settings.isSanitizeShareLinksIncluded()) {
             chat.toggle(Settings.SANITIZE_SHARE_LINKS, true, "Clean share links",
                     "Strip tracking from LinkedIn links you copy or share.");
@@ -889,6 +891,7 @@ public final class SettingsActivity extends Activity {
                 {"Mark as read when you reply", Features.has(Settings.MARK_READ_AFTER_REPLY)},
                 {"Open links directly", Settings.isOpenLinksDirectlyIncluded()},
                 {"Expand lnkd.in links", Features.has(Settings.RESOLVE_SHORT_LINKS)},
+                {"Add to Google Wallet", Features.has(Settings.ADD_TO_GOOGLE_WALLET)},
                 {"Sanitize share links", Settings.isSanitizeShareLinksIncluded()},
                 {"Disable analytics", Settings.isBlockTrackingIncluded()},
                 {"Anonymous profile viewing", Settings.isAnonymousProfileViewingIncluded()},

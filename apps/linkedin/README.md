@@ -57,6 +57,7 @@ Morphe Manager groups them by category, named after the pages of Fakh Patches.
 | Chat & privacy | Mark as read when you reply | On | With Ghost mode on, a chat you reply to is marked as read. |
 | Chat & privacy | Open links directly | On | Opens outside links without LinkedIn's warning page. |
 | Chat & privacy | Expand lnkd.in links | On | Opens the real address of `lnkd.in` short links instead of the redirect. |
+| Chat & privacy | Add to Google Wallet | On | Makes "Add to Google Wallet" on your business card work by opening Google's page for saving the card. |
 | Chat & privacy | Sanitize share links | On | Strips tracking parameters from LinkedIn links you copy or share. |
 | Chat & privacy | Disable analytics | On | Stops most LinkedIn analytics events, video analytics, ad conversion and measurement tracking, performance counters and the advertising ID from being sent. |
 | Chat & privacy | Anonymous profile viewing | On | Stops the app from reporting your visits to profiles, so they are not listed in "Who viewed your profile". |

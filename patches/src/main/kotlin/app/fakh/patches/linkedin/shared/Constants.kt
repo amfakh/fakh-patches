@@ -146,6 +146,7 @@ object Constants {
     val MARK_READ_AFTER_REPLY = Feature("mark_read_after_reply", "Mark as read when you reply", "Messaging", dependsOn = GHOST_MODE, default = false)
     val OPEN_LINKS_DIRECTLY = Feature("open_links_directly", "Open links directly", "Privacy")
     val RESOLVE_SHORT_LINKS = Feature("resolve_short_links", "Expand lnkd.in links", "Privacy")
+    val ADD_TO_GOOGLE_WALLET = Feature("add_to_google_wallet", "Add to Google Wallet", "Privacy")
     val SANITIZE_SHARE_LINKS = Feature("sanitize_share_links", "Clean share links", "Privacy")
     val BLOCK_TRACKING = Feature("block_tracking", "Disable analytics", "Privacy")
     val ANONYMOUS_PROFILE_VIEWING = Feature("anonymous_profile_viewing", "Anonymous profile viewing", "Privacy", default = false)

@@ -107,6 +107,8 @@
   "Skip LinkedIn's warning page in posts and chats.": "Пропускает страницу предупреждения LinkedIn в публикациях и сообщениях.",
   "Expand lnkd.in links": "Раскрывать ссылки lnkd.in",
   "Open the real address instead of the redirect.": "Открывать настоящий адрес вместо перенаправления.",
+  "Add to Google Wallet": "Добавить в Google Wallet",
+  "Save your business card through Google's page.": "Сохранять визитку через страницу Google.",
   "Clean share links": "Очищать ссылки при отправке",
   "Strip tracking from LinkedIn links you copy or share.": "Убирать отслеживание из ссылок LinkedIn, которые вы копируете или отправляете.",
   "Disable analytics": "Отключить аналитику",
