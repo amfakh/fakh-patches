@@ -1,6 +1,6 @@
 # stats.fm
 
-Patches for **stats.fm for Spotify** (`dev.netlob.spotistats`, "Spotistats" on APKMirror), version `2.18.0`, as an APKM.
+Patches for **stats.fm for Spotify** (`dev.netlob.spotistats`, "Spotistats" on APKMirror), version `2.19.0`, as an APKM.
 
 ## Patches
 
@@ -51,7 +51,7 @@ Only the 64-bit ARM library is patched, so the patched app is meant for arm64 ph
 
 ## Getting the APK
 
-Download the `2.18.0` APKM from APKMirror.
+Download the `2.19.0` APKM from APKMirror.
 
 ## Build
 

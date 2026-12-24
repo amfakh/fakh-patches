@@ -31,14 +31,14 @@ Each app has its own README with the full patch list.
 | Ion TV | `com.ion.tv` | `1.1.11` | APK | [apps/iontv](apps/iontv/README.md) |
 | Jira | `com.atlassian.android.jira.core` | `2026.23.5`, `2026.23.6`, `2026.23.7` | APKM from APKMirror | [apps/jira](apps/jira/README.md) |
 | KOMPAS.com | `com.ertanto.kompas.official` | `9.8.7`, `9.8.9` | XAPK from APKPure | [apps/kompas](apps/kompas/README.md) |
-| LinkedIn | `com.linkedin.android` | `4.1.1264`, `4.1.1267`, `4.1.1269`, `4.1.1270`, `4.1.1272`, `4.1.1275`, `4.1.1276`, `4.1.1278`, `4.1.1280`, `4.1.1281`, `4.1.1282.1`, `4.1.1283`, `4.1.1284`, `4.1.1285`, `4.1.1287` | APKM from APKMirror | [apps/linkedin](apps/linkedin/README.md) |
+| LinkedIn | `com.linkedin.android` | `4.1.1264`, `4.1.1267`, `4.1.1269`, `4.1.1270`, `4.1.1272`, `4.1.1275`, `4.1.1276`, `4.1.1278`, `4.1.1280`, `4.1.1281`, `4.1.1282.1`, `4.1.1283`, `4.1.1284`, `4.1.1285`, `4.1.1287`, `4.1.1288` | APKM from APKMirror | [apps/linkedin](apps/linkedin/README.md) |
 | Mazii: Japanese Dictionary | `com.mazii.dictionary` | `6.8.64`, `6.8.68` | XAPK from APKPure, APKS from APKCube | [apps/mazii](apps/mazii/README.md) |
 | Moovit | `com.tranzmate` | `5.207.1.1819` | APKM from APKMirror | [apps/moovit](apps/moovit/README.md) |
 | Muslim Pro | `com.bitsmedia.android.muslimpro` | `17.12.3`, `17.12.4` | XAPK from APKPure | [apps/muslimpro](apps/muslimpro/README.md) |
 | Radio Indonesia | `com.appmind.radios.id` | `4.4.0` | APKS from APKCube | [apps/radio](apps/radio/README.md) |
 | RBTV+ | `com.rblive.app` | `3.0.324` | APK | [apps/rbtv](apps/rbtv/README.md) |
 | Smart Life | `com.tuya.smartlife` | `7.12.3-877`, `7.12.6-880`, `7.14.0-891`, `7.14.3-893`, `7.14.3-894` | XAPK from APKPure, APKM from APKMirror | [apps/smartlife](apps/smartlife/README.md) |
-| stats.fm | `dev.netlob.spotistats` | `2.18.0` | APKM from APKMirror | [apps/spotistats](apps/spotistats/README.md) |
+| stats.fm | `dev.netlob.spotistats` | `2.19.0` | APKM from APKMirror | [apps/spotistats](apps/spotistats/README.md) |
 | SYNC by Krisbow | `com.kawanlama.smartklic` | `3.1.2` | XAPK from APKPure | [apps/smartlife](apps/smartlife/README.md) |
 | Todaii Super | `com.eup.todaiisuper` | `1.1.6` | APKS from APKCube | [apps/todaiisuper](apps/todaiisuper/README.md) |
 | Todaii: Learn German A1-C1 | `mobi.eup.easygerman` | `2.8.2`, `2.8.3`, `2.8.4`, `2.8.6` | XAPK from APKPure, APKS from APKCube | [apps/todaiigerman](apps/todaiigerman/README.md) |
