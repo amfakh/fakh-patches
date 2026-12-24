@@ -65,28 +65,6 @@ Morphe Manager groups them by category, named after the pages of Fakh Patches.
 Settings are in **Fakh Patches** on LinkedIn's Settings screen (profile menu → Settings & Privacy), or long press
 the Home tab. Each category opens its own page; search looks through all of them.
 
-## How the patches work
-
-**Download media** hands the file to Android's download manager, so it shows a notification when
-it is done. Files go to `Download/LinkedIn` unless you pick another folder in Fakh Patches, where
-you can also split photos into `Pictures` and videos into `Movies`. Videos download in the highest
-resolution LinkedIn offers. For a document, Download media in the ⋯ menu saves the original PDF when the author
-allows downloads. Otherwise it puts the pages LinkedIn shows together into one PDF.
-
-**Expand lnkd.in links** needs the real target of a `lnkd.in` short link, which LinkedIn only shows
-on its warning page. When the feed loads posts with short links, the patch fetches those pages in
-the background and remembers the targets, so a tap opens the site right away. A short link that is
-not resolved yet opens LinkedIn's warning page as usual, and is ready the next time.
-
-**Ghost mode** only blocks the read receipts the chat screen sends by itself. Marking a
-chat as read or unread from the chat list still works. With **Mark as read when you reply** on, the
-chat screen's next read receipt after your reply is sent.
-
-**Muted words** and **Muted authors** take one entry per line (or separated by commas) and match
-whole words in any case. Muted words looks at the text of a post and of the post it reposts, and
-Muted authors at the names of their authors. **Show exact post time** reads the time from the post's id, and keeps the age when
-no id fits it.
-
 ## Test on desktop
 
 With [morphe-desktop](https://github.com/MorpheApp/morphe-cli/releases) (needs Java 21):
