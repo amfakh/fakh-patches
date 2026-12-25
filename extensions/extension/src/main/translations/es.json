@@ -343,7 +343,7 @@
   "Makes URLs and owner/repo#123 clickable.": "Permite tocar las URL y owner/repo#123.",
   "Add Preview menu to HTML files": "Añadir menú de vista previa a archivos HTML",
   "Add Preview menu to SVG files": "Añadir menú de vista previa a archivos SVG",
-  "Pinch to zoom images": "Pellizcar para ampliar imágenes",
+  "Enable zoom on images": "Activar zoom en imágenes",
   "Pinch or double tap an image file.": "Pellizca o toca dos veces un archivo de imagen.",
   "Files and downloads": "Archivos y descargas",
   "Files": "Archivos",

@@ -247,13 +247,13 @@ object Constants {
         "fakh_html_preview", "Add Preview menu to HTML files", "Files and downloads", restart = false,
         group = "Files",
     )
-    val ZOOM_IMAGES = Feature(
-        "fakh_zoom_images", "Pinch to zoom images", "Files and downloads", restart = false,
-        description = "Pinch or double tap an image file.",
-        group = "Files",
-    )
     val SVG_IMAGES = Feature(
         "fakh_svg_images", "Add Preview menu to SVG files", "Files and downloads", restart = false,
+        group = "Files",
+    )
+    val ZOOM_IMAGES = Feature(
+        "fakh_zoom_images", "Enable zoom on images", "Files and downloads", restart = false,
+        description = "Pinch or double tap an image file.",
         group = "Files",
     )
     val FILE_DOWNLOAD_MENU = Feature(
