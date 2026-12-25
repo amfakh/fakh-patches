@@ -342,6 +342,7 @@
   "Linkify code": "ทำลิงก์ในโค้ด",
   "Makes URLs and owner/repo#123 clickable.": "ทำให้แตะ URL และ owner/repo#123 ได้",
   "Add Preview menu to HTML files": "เพิ่มเมนูแสดงตัวอย่างให้ไฟล์ HTML",
+  "Add Preview menu to SVG files": "เพิ่มเมนูแสดงตัวอย่างให้ไฟล์ SVG",
   "Pinch to zoom images": "บีบนิ้วเพื่อซูมรูปภาพ",
   "Pinch or double tap an image file.": "บีบนิ้วหรือแตะสองครั้งที่ไฟล์รูปภาพ",
   "Files and downloads": "ไฟล์และการดาวน์โหลด",

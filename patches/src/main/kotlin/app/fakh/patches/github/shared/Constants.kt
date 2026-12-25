@@ -252,6 +252,10 @@ object Constants {
         description = "Pinch or double tap an image file.",
         group = "Files",
     )
+    val SVG_IMAGES = Feature(
+        "fakh_svg_images", "Add Preview menu to SVG files", "Files and downloads", restart = false,
+        group = "Files",
+    )
     val FILE_DOWNLOAD_MENU = Feature(
         "fakh_download_files", "Add download menu to every file", "Files and downloads", restart = false,
         group = "Downloads",

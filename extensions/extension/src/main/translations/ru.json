@@ -342,6 +342,7 @@
   "Linkify code": "Ссылки в коде",
   "Makes URLs and owner/repo#123 clickable.": "Делает URL и owner/repo#123 нажимаемыми.",
   "Add Preview menu to HTML files": "Меню предпросмотра для HTML-файлов",
+  "Add Preview menu to SVG files": "Добавить меню предпросмотра для SVG",
   "Pinch to zoom images": "Масштабирование изображений жестом",
   "Pinch or double tap an image file.": "Сведите или разведите пальцы либо дважды коснитесь файла изображения.",
   "Files and downloads": "Файлы и загрузки",

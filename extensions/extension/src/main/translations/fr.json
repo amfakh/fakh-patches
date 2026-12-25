@@ -342,6 +342,7 @@
   "Linkify code": "Liens cliquables dans le code",
   "Makes URLs and owner/repo#123 clickable.": "Rend cliquables les URL et owner/repo#123.",
   "Add Preview menu to HTML files": "Ajouter un menu Aperçu aux fichiers HTML",
+  "Add Preview menu to SVG files": "Ajouter un menu Aperçu aux fichiers SVG",
   "Pinch to zoom images": "Pincer pour zoomer les images",
   "Pinch or double tap an image file.": "Pincez ou touchez deux fois un fichier image.",
   "Files and downloads": "Fichiers et téléchargements",
