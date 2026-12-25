@@ -344,6 +344,8 @@
   "Add Preview menu to HTML files": "Ajouter un menu Aperçu aux fichiers HTML",
   "Add Preview menu to SVG files": "Ajouter un menu Aperçu aux fichiers SVG",
   "Enable zoom on images": "Activer le zoom sur les images",
+  "Monospace font style": "Style de police à chasse fixe",
+  "The font used for code.": "La police utilisée pour le code.",
   "Pinch or double tap an image file.": "Pincez ou touchez deux fois un fichier image.",
   "Files and downloads": "Fichiers et téléchargements",
   "Files": "Fichiers",
