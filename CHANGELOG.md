@@ -1,3 +1,15 @@
+## [2.36.1](https://github.com/amfakh/fakh-patches/compare/v2.36.0...v2.36.1) (2026-12-28)
+
+### Bug Fixes
+
+* **APKPure:** fix splash ad skipping with large register counts ([6191da9](https://github.com/amfakh/fakh-patches/commit/6191da9))
+* **GitHub:** add spacing around commit tag labels ([3a070ed](https://github.com/amfakh/fakh-patches/commit/3a070ed))
+* **GitHub:** align Liquid Glass navigation icons ([0005198](https://github.com/amfakh/fakh-patches/commit/0005198)), Closes #67
+
+### Updated App Support
+
+* **Warung Life Simulator:** add support for `2.0` ([7335422](https://github.com/amfakh/fakh-patches/commit/7335422)), Closes #64
+
 ## [2.36.0](https://github.com/amfakh/fakh-patches/compare/v2.35.1...v2.36.0) (2026-12-27)
 
 ### New Apps
