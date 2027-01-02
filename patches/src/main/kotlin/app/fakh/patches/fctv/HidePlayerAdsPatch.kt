@@ -6,6 +6,8 @@
 package app.fakh.patches.fctv
 
 import app.fakh.patches.fctv.shared.Constants.COMPATIBILITY_FCTV
+import app.fakh.patches.rbtv.shared.Constants.COMPATIBILITY_RBTV
+import app.fakh.patches.rbtv.shared.fixSignatureCheckPatch
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
@@ -32,8 +34,9 @@ val hidePlayerAdsPatch = bytecodePatch(
     description = "Skips AdMaven player interstitials on mobile and TV.",
     default = true,
 ) {
-    compatibleWith(COMPATIBILITY_FCTV)
+    compatibleWith(COMPATIBILITY_FCTV, COMPATIBILITY_RBTV)
     category("Ads & promotions")
+    dependsOn(fixSignatureCheckPatch)
 
     execute {
         preloadPlayerAd.method.addInstructions(0, "return-void")
